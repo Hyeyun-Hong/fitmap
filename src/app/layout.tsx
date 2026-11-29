@@ -6,6 +6,8 @@ import { brands, products } from "@/lib/data";
 export const metadata: Metadata = {
   title: "FIT MAP",
   description: "내가 만족했던 옷을 기준으로 다른 브랜드 옷의 핏을 비교해요",
+  // 수업 과제용 사이트: 검색 엔진에 노출하지 않는다(브랜드 사진·데이터 보호)
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

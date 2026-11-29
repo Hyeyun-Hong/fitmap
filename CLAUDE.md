@@ -82,7 +82,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 측정 기준이 단면이 아니면 `measurementBasis`에 적는다. 예: 유니클로 허리 둘레 → `{ "waist": "circumference" }`, 인심 → `{ "length": "inseam" }`, 화장 → `{ "sleeve": "center_back" }`.
 - `source.url`, `source.checkedAt`(YYYY-MM-DD)을 채운다. 모르면 `null`로 두고 `note`에 이유를 적는다.
 - `imageUrl`은 사용 권한이 확인된 경우에만 넣는다. 아니면 `null`로 두고 화면에서는 플레이스홀더를 보여준다. 파일은 `public/images/products/<상품ID>.jpg`에 두고 `imageUrl`에 `/images/products/<상품ID>.jpg`로 적는다. 권한 근거는 `source.note`에 남긴다.
-- 트레이싱지 사진(`overlay-photos.json`)도 사용 권한이 확인된 것만 넣고 `note`에 근거를 적는다. 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다.
+- 트레이싱지 사진(`overlay-photos.json`)은 수업 과제 시연용(비상업)으로만 브랜드 공식 사진을 쓴다. `note`에 출처를 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다. 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다.
 - 리뷰 분석은 `REVIEW_ANALYSIS_PROMPT`로 만든 JSON을 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
 
 ## 계산 규칙 (src/lib/fit.ts)

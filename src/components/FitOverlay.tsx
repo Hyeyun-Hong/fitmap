@@ -245,7 +245,7 @@ export default function FitOverlay({
       </div>
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
         숫자는 기준 옷보다 큰(+) 또는 작은(−) cm예요.{" "}
-        {pic ? `사진은 ${category === "top" ? "총장" : "허리단면"} 실측에 맞춰 크기를 조절했어요.` : "옷 색은 종류를 보여주는 예시예요."}
+        {pic ? `사진은 ${category === "top" ? "총장" : "허리단면"} 실측에 맞춰 크기를 조절했어요. ${photo?.note ?? ""}` : "옷 색은 종류를 보여주는 예시예요."}
         {approx.length ? (
           <>
             {" "}
