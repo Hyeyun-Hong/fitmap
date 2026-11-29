@@ -5,7 +5,7 @@ import type { Product, ReviewSummary } from "@/types/fitmap";
 import { PART_LABEL, DEFAULT_BASIS } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { compareProduct, partsOf } from "@/lib/fit";
-import { CATEGORY_LABEL, SUB_LABEL, won, getOverlayPhoto } from "@/lib/data";
+import { CATEGORY_LABEL, SUB_LABEL, won, getOverlayPhoto, sourceProductOf } from "@/lib/data";
 import ProductImage from "@/components/ProductImage";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
@@ -76,6 +76,7 @@ export default function ProductDetail({ product, review }: { product: Product; r
                 lengthBasis={product.measurementBasis?.length}
                 refLengthBasis={reference?.measurementBasis?.length}
                 photo={getOverlayPhoto(product.id)}
+                refPhoto={reference ? getOverlayPhoto(sourceProductOf(reference)?.id ?? "") : null}
               />
             ) : null}
             {best ? (

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { compareProduct } from "@/lib/fit";
-import { CATEGORY_LABEL, getOverlayPhoto } from "@/lib/data";
+import { CATEGORY_LABEL, getOverlayPhoto, sourceProductOf } from "@/lib/data";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
@@ -72,6 +72,7 @@ export default function CompareView({ product, review }: { product: Product; rev
                 lengthBasis={product.measurementBasis?.length}
                 refLengthBasis={reference?.measurementBasis?.length}
                 photo={getOverlayPhoto(product.id)}
+                refPhoto={reference ? getOverlayPhoto(sourceProductOf(reference)?.id ?? "") : null}
               />
               <div className="rounded-xl bg-white p-3">
                 <p className="mb-3 text-sm font-semibold">부위별 차이</p>
