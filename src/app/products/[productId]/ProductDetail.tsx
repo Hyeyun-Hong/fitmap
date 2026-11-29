@@ -10,11 +10,11 @@ import ProductImage from "@/components/ProductImage";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
+import FitVerdict from "@/components/FitVerdict";
 import LikeButton from "@/components/LikeButton";
 import RecentTracker from "@/components/RecentTracker";
 import ReviewCard from "@/components/ReviewCard";
 import OpinionCard from "@/components/OpinionCard";
-import { simText } from "@/components/SimilarityBadge";
 
 const BASIS_TEXT: Record<string, string> = { circumference: "둘레", inseam: "인심", center_back: "화장" };
 
@@ -66,22 +66,28 @@ export default function ProductDetail({ product, review }: { product: Product; r
         )}
         {result && product.sizes.length > 0 ? (
           <>
-            {best && best.similarity !== null ? (
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-xs text-neutral-500">추천 사이즈</p>
-                  <p className="text-3xl font-bold">{best.sizeLabel}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-neutral-500">핏 유사도</p>
-                  <p className={`text-3xl font-bold ${simText(best.similarity)}`}>{best.similarity}%</p>
-                </div>
-              </div>
+            {best && best.similarity !== null ? <FitVerdict size={best} recommended /> : null}
+            {best ? (
+              <FitOverlay
+                category={product.category}
+                subCategory={product.subCategory}
+                diffs={best.diffs}
+                sizeLabel={best.sizeLabel}
+                lengthBasis={product.measurementBasis?.length}
+                refLengthBasis={reference?.measurementBasis?.length}
+              />
             ) : null}
             {best ? (
-              <FitOverlay category={product.category} diffs={best.diffs} sizeLabel={best.sizeLabel} lengthBasis={product.measurementBasis?.length} refLengthBasis={reference?.measurementBasis?.length} />
+              <details className="group rounded-xl bg-white p-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+                  부위별 자세히 보기
+                  <span className="text-neutral-400 transition group-open:rotate-180">⌄</span>
+                </summary>
+                <div className="mt-3">
+                  <DiffList diffs={best.diffs} />
+                </div>
+              </details>
             ) : null}
-            {best ? <DiffList diffs={best.diffs} /> : null}
             {result.warnings.map((w) => (
               <p key={w} className="text-xs text-amber-700">
                 {w}

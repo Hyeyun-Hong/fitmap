@@ -1,15 +1,14 @@
 "use client";
-import { useState } from "react";
-import type { Basis, Category, Part, PartDiff } from "@/types/fitmap";
+import { useId, useState } from "react";
+import type { Basis, Category, Part, PartDiff, SubCategory } from "@/types/fitmap";
 import { eunNeun } from "@/lib/prompts";
+import { BottomDetails, bottomGeo, FabricPattern, PALETTE, TopDetails, topGeo, type BottomGeo, type Dims, type TopGeo } from "./GarmentDrawing";
 
 /**
- * 트레이싱지 겹치기: 상품 실측(회색)을 깔고 기준 옷(초록 반투명)을 위에 겹친다.
- * 숫자 비교는 fit.ts가 만든 PartDiff 값을 그대로 쓰고, 여기서는 그림 좌표만 만든다.
+ * 트레이싱지 겹쳐 보기: 상품을 실사 느낌 도식으로 그리고, 그 위에 기준 옷 윤곽을 반투명 트레이싱지처럼 겹친다.
+ * 부위별 차이(+/−cm)는 그림 위 치수선에 바로 표시한다. 숫자는 fit.ts가 만든 PartDiff 값을 그대로 쓴다.
  * 비교할 수 없는 부위는 그림이 그려지도록 상대 값이나 비율로 채우고, 아래에 따로 표시한다.
  */
-type Dims = Partial<Record<Part, number>>;
-
 const FALLBACK: Record<Category, (d: Dims) => Dims> = {
   top: (d) => {
     const chest = d.chest ?? (d.shoulder ? d.shoulder / 0.9 : 55);
@@ -44,54 +43,50 @@ function shapes(diffs: PartDiff[], category: Category) {
   return { ref: FALLBACK[category](ref), tgt: FALLBACK[category](tgt), approx };
 }
 
-function topPath(d: Dims) {
-  const S = d.shoulder!, C = d.chest!, L = d.length!, SL = d.sleeve!;
-  const n = S * 0.18;
-  const P = [S / 2, 2];
-  const ang = (35 * Math.PI) / 180;
-  const dir = [Math.cos(ang), Math.sin(ang)];
-  const nor = [-Math.sin(ang), Math.cos(ang)];
-  const w = Math.max(9, C * 0.3);
-  const E = [P[0] + SL * dir[0], P[1] + SL * dir[1]];
-  const F = [E[0] + w * nor[0], E[1] + w * nor[1]];
-  const ah = 2 + C * 0.42;
-  const A = [C / 2, ah];
-  const right = [P, E, F, A, [C / 2, L]];
-  const left = right.map(([x, y]) => [-x, y]).reverse();
-  const pts = [...right, ...left].map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  return { d: `M${-n},0 Q0,7 ${n},0 ${pts} Z`, maxX: Math.max(F[0], E[0], C / 2), maxY: Math.max(L, F[1]) };
+/** 치수선 위치: [시작점, 끝점, 라벨 위치] */
+type Dim = { a: [number, number]; b: [number, number]; at: [number, number] };
+
+function topDims(g: TopGeo): Partial<Record<Part, Dim>> {
+  const { S, C, A, hemSide, P, E, nor, dir, SL } = g;
+  const off = (p: [number, number], k: number): [number, number] => [p[0] - nor[0] * k, p[1] - nor[1] * k];
+  const mid: [number, number] = [P[0] + dir[0] * SL * 0.5, P[1] + dir[1] * SL * 0.5];
+  const lx = -C / 2 + 4.5;
+  return {
+    shoulder: { a: [-S / 2, -3.5], b: [S / 2, -3.5], at: [0, -3.5] },
+    chest: { a: [-C / 2, A[1] + 2], b: [C / 2, A[1] + 2], at: [C * 0.12, A[1] + 2] },
+    length: { a: [lx, 1.5], b: [lx, hemSide], at: [lx, hemSide * 0.66] },
+    sleeve: { a: off(P, 3), b: off(E, 3), at: off(mid, 3) },
+  };
 }
 
-function bottomPath(d: Dims, lengthBasis: Basis) {
-  const W = d.waist!, T = d.thigh!, R = d.rise!, H = d.hem!;
-  const L = lengthBasis === "inseam" ? R + d.length! : d.length!;
-  const c = T / 2; // 한쪽 다리의 가운데
-  const Tx = T * 0.96; // 가랑이 높이의 바깥선
-  // 허리 → 엉덩이 → 허벅지로 부드럽게 넓어지도록 중간점을 하나 둔다(마름모처럼 꺾이지 않게)
-  const hipY = R * 0.55;
-  const hipX = W / 2 + (Tx - W / 2) * 0.8;
-  const inner = Math.max(c - H / 2, 1);
-  const right = [
-    [W / 2, 0],
-    [hipX, hipY],
-    [Tx, R + 2],
-    [c + H / 2, L],
-    [inner, L],
-  ];
-  const left = right.map(([x, y]) => [-x, y]).reverse();
-  const pts = [...right, [0, R + 1], ...left];
-  return { d: "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L") + " Z", maxX: Math.max(Tx, W / 2, hipX), maxY: L };
+function bottomDims(g: BottomGeo, inseam: boolean): Partial<Record<Part, Dim>> {
+  const { W, R, L, Tx, c, H, inner } = g;
+  const lx = Tx + 5;
+  return {
+    waist: { a: [-W / 2, -3.5], b: [W / 2, -3.5], at: [0, -3.5] },
+    thigh: { a: [0.8, R + 5], b: [Tx - 0.3, R + 5], at: [Tx * 0.55, R + 5] },
+    rise: { a: [-lx, 0], b: [-lx, R], at: [-lx, R / 2] },
+    hem: { a: [-(c + H / 2), L + 4], b: [-inner, L + 4], at: [-c, L + 4] },
+    length: { a: [lx, inseam ? R : 0], b: [lx, L], at: [lx, inseam ? (R + L) / 2 : L / 2] },
+  };
 }
 
+const TONE = { same: "#059669", slight: "#d97706", big: "#e11d48" };
+const toneOf = (d: PartDiff) =>
+  d.status === "same" ? TONE.same : d.status === "slightly_larger" || d.status === "slightly_smaller" ? TONE.slight : TONE.big;
+const textOf = (d: PartDiff) => (d.status === "same" ? "같음" : `${(d.diff as number) > 0 ? "+" : "−"}${Math.abs(d.diff as number)}`);
 
 export default function FitOverlay({
   category,
+  subCategory,
   diffs,
   sizeLabel,
   lengthBasis = "total",
   refLengthBasis = "total",
 }: {
   category: Category;
+  /** 옷 종류별 그림(티셔츠·셔츠·니트·데님·슬랙스 …) */
+  subCategory: SubCategory;
   diffs: PartDiff[];
   sizeLabel: string;
   /** 상품 하의 길이 기준(총장/인심) */
@@ -99,15 +94,27 @@ export default function FitOverlay({
   /** 기준 옷 하의 길이 기준 */
   refLengthBasis?: Basis;
 }) {
+  const uid = useId().replace(/:/g, "");
+  const [paper, setPaper] = useState(18);
+  const [labels, setLabels] = useState(true);
   // 길이를 비교할 수 없으면 양쪽 모두 기준 옷 값으로 그리므로 기준 옷의 길이 기준을 쓴다
   const lengthMismatch = diffs.some((d) => d.part === "length" && d.status === "basis_mismatch");
   const drawBasis = lengthMismatch ? refLengthBasis : lengthBasis;
-  const [paper, setPaper] = useState(45);
   const { ref, tgt, approx } = shapes(diffs, category);
-  const a = category === "top" ? topPath(tgt) : bottomPath(tgt, drawBasis);
-  const b = category === "top" ? topPath(ref) : bottomPath(ref, drawBasis);
-  const mx = Math.max(a.maxX, b.maxX) + 4;
-  const my = Math.max(a.maxY, b.maxY) + 4;
+  const col = PALETTE[subCategory];
+
+  const tg = category === "top" ? topGeo(tgt, subCategory) : bottomGeo(tgt, drawBasis);
+  const rg = category === "top" ? topGeo(ref, subCategory) : bottomGeo(ref, drawBasis);
+  const dims = category === "top" ? topDims(tg as TopGeo) : bottomDims(tg as BottomGeo, drawBasis === "inseam");
+  const comparable = diffs.filter((d) => d.status !== "missing" && d.status !== "basis_mismatch" && dims[d.part]);
+
+  const margin = category === "top" ? 6 : 14;
+  const mx = Math.max(tg.maxX, rg.maxX) + margin;
+  const top = Math.min(tg.minY, rg.minY) - 8;
+  const bottom = Math.max(tg.maxY, rg.maxY) + (category === "bottom" ? 9 : 5);
+  const k = (mx * 2) / 320; // 화면 1px이 몇 cm인지
+  const fs = 10.5 * k;
+  const ph = 15 * k;
 
   return (
     <div className="rounded-xl bg-white p-3">
@@ -115,7 +122,7 @@ export default function FitOverlay({
         <p className="text-sm font-bold">트레이싱지 겹쳐 보기</p>
         <div className="flex gap-3 text-[11px] text-neutral-500">
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-neutral-300" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm border" style={{ background: col.fill, borderColor: col.line }} />
             상품 {sizeLabel}
           </span>
           <span className="flex items-center gap-1">
@@ -123,24 +130,78 @@ export default function FitOverlay({
           </span>
         </div>
       </div>
-      <svg viewBox={`${-mx} -4 ${mx * 2} ${my + 4}`} className="mx-auto mt-2 block h-64 w-full">
-        <path d={a.d} fill="#e5e5e5" stroke="#737373" strokeWidth={0.6} strokeLinejoin="round" />
-        <path
-          d={b.d}
-          fill="#34d399"
-          fillOpacity={paper / 100}
-          stroke="#059669"
-          strokeWidth={0.7}
-          strokeDasharray="2 1.5"
-          strokeLinejoin="round"
-        />
+      <svg viewBox={`${-mx} ${top} ${mx * 2} ${bottom - top}`} className="mx-auto mt-2 block max-h-[26rem] w-full" role="img" aria-label="상품과 내 기준 옷을 겹친 그림">
+        <defs>
+          <linearGradient id={`${uid}-side`} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity="0.16" />
+            <stop offset="0.22" stopColor="#000" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0.1" />
+            <stop offset="0.78" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.16" />
+          </linearGradient>
+          <linearGradient id={`${uid}-top`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
+            <stop offset="0.4" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.08" />
+          </linearGradient>
+          <FabricPattern id={`${uid}-fab`} sub={subCategory} />
+          <filter id={`${uid}-shadow`} x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="0.8" stdDeviation="0.9" floodColor="#000" floodOpacity="0.18" />
+          </filter>
+        </defs>
+
+        {/* 상품: 실사 느낌 도식 */}
+        <g filter={`url(#${uid}-shadow)`}>
+          <path d={tg.outline} fill={col.fill} stroke={col.line} strokeWidth={0.5} strokeLinejoin="round" />
+        </g>
+        <path d={tg.outline} fill={`url(#${uid}-fab)`} />
+        <path d={tg.outline} fill={`url(#${uid}-side)`} />
+        <path d={tg.outline} fill={`url(#${uid}-top)`} />
+        {category === "top" ? <TopDetails g={tg as TopGeo} sub={subCategory} /> : <BottomDetails g={tg as BottomGeo} sub={subCategory} />}
+
+        {/* 내 기준 옷: 트레이싱지 */}
+        <path d={rg.outline} fill="#34d399" fillOpacity={paper / 100} stroke="#047857" strokeWidth={0.75} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+
+        {/* 부위별 차이 치수선 */}
+        {labels
+          ? comparable.map((d) => {
+              const m = dims[d.part]!;
+              const color = toneOf(d);
+              const t = textOf(d);
+              const pw = t.length * fs * 0.62 + fs * 1.1;
+              return (
+                <g key={d.part}>
+                  <line x1={m.a[0]} y1={m.a[1]} x2={m.b[0]} y2={m.b[1]} stroke={color} strokeWidth={0.45} strokeOpacity={0.75} />
+                  <circle cx={m.a[0]} cy={m.a[1]} r={0.6} fill={color} />
+                  <circle cx={m.b[0]} cy={m.b[1]} r={0.6} fill={color} />
+                  <rect x={m.at[0] - pw / 2} y={m.at[1] - ph / 2} width={pw} height={ph} rx={ph / 2} fill="#fff" stroke={color} strokeWidth={0.4} />
+                  <text x={m.at[0]} y={m.at[1] + fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight={700} fill={color}>
+                    {t}
+                  </text>
+                </g>
+              );
+            })
+          : null}
       </svg>
-      <label className="mt-1 flex items-center gap-2 text-[11px] text-neutral-500">
-        트레이싱지 진하기
-        <input type="range" min={10} max={80} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="flex-1 accent-emerald-600" />
-      </label>
-      {approx.length ? <p className="mt-1 text-[11px] text-neutral-400">{approx.join(", ")}
-          {eunNeun(approx.at(-1) ?? "")} 비교할 수 없어 같은 크기로 그렸어요.</p> : null}
+      <div className="mt-2 flex items-center gap-3 text-[11px] text-neutral-500">
+        <label className="flex flex-1 items-center gap-2">
+          트레이싱지
+          <input type="range" min={0} max={70} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="flex-1 accent-emerald-600" />
+        </label>
+        <button type="button" onClick={() => setLabels(!labels)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
+          치수 {labels ? "숨기기" : "보기"}
+        </button>
+      </div>
+      <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
+        숫자는 기준 옷보다 큰(+) 또는 작은(−) cm예요. 옷 색은 종류를 보여주는 예시예요.
+        {approx.length ? (
+          <>
+            {" "}
+            {approx.join(", ")}
+            {eunNeun(approx.at(-1) ?? "")} 비교할 수 없어 같은 크기로 그렸어요.
+          </>
+        ) : null}
+      </p>
     </div>
   );
 }

@@ -50,6 +50,8 @@ src/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
+    GarmentDrawing.tsx          # 실사 느낌 옷 도식(옷 종류별 모양·디테일, 실측 비례)
+    FitVerdict.tsx              # 핏 비교 결론: 사이즈 · 유사도 · 한 줄 요약 · 유사도 기준
     …                           # 그 밖의 공통 UI
   lib/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)

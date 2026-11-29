@@ -129,3 +129,50 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
     fallback: true,
   };
 }
+
+/** 유사도 숫자 아래에 붙이는 계산 기준 한 줄(자세한 설명은 서비스 안내) */
+export const SIMILARITY_ONE_LINER = "같은 부위끼리 cm 차이를 점수로 바꾸고, 핏에 중요한 부위일수록 크게 반영한 평균이에요.";
+
+const SHORT: Record<string, string> = {
+  shoulder: "어깨",
+  chest: "가슴",
+  length: "기장",
+  sleeve: "소매",
+  waist: "허리",
+  thigh: "허벅지",
+  rise: "밑위",
+  hem: "밑단",
+};
+/** 크면/작으면 쓰는 말 [이어쓰기, 끝맺기] */
+const WORDS: Record<string, { big: [string, string]; small: [string, string] }> = {
+  shoulder: { big: ["넓고", "넓어요"], small: ["좁고", "좁아요"] },
+  chest: { big: ["넉넉하고", "넉넉해요"], small: ["타이트하고", "타이트해요"] },
+  waist: { big: ["넉넉하고", "넉넉해요"], small: ["타이트하고", "타이트해요"] },
+  thigh: { big: ["넉넉하고", "넉넉해요"], small: ["타이트하고", "타이트해요"] },
+  hem: { big: ["넓고", "넓어요"], small: ["좁고", "좁아요"] },
+  length: { big: ["길고", "길어요"], small: ["짧고", "짧아요"] },
+  sleeve: { big: ["길고", "길어요"], small: ["짧고", "짧아요"] },
+  rise: { big: ["깊고", "깊어요"], small: ["얕고", "얕아요"] },
+};
+
+/**
+ * 부위별 차이를 한 문장으로: "기준 옷과 비교하면 어깨는 비슷하고, 가슴은 조금 넉넉하고, 기장은 짧아요."
+ * 숫자는 fit.ts가 정한 상태(same/slightly/larger…)만 보고 말로 바꾼다.
+ */
+export function fitSummary(diffs: ComparisonResult["bySize"][number]["diffs"]): string | null {
+  const ok = diffs.filter((d) => d.diff !== null && SHORT[d.part]);
+  if (ok.length === 0) return null;
+  if (ok.every((d) => d.status === "same")) return "비교한 부위가 모두 기준 옷과 거의 같아요.";
+  const body = ok
+    .map((d, i) => {
+      const last = i === ok.length - 1;
+      const name = SHORT[d.part];
+      if (d.status === "same") return `${name}${eunNeun(name)} ${last ? "비슷해요" : "비슷하고"}`;
+      const big = (d.diff as number) > 0;
+      const slight = d.status === "slightly_larger" || d.status === "slightly_smaller";
+      const w = WORDS[d.part][big ? "big" : "small"][last ? 1 : 0];
+      return `${name}${eunNeun(name)} ${slight ? "조금 " : ""}${w}`;
+    })
+    .join(", ");
+  return `기준 옷과 비교하면 ${body}.`;
+}
