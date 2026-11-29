@@ -2,7 +2,8 @@
 import productsJson from "../../data/products.json";
 import brandsJson from "../../data/brands.json";
 import reviewsJson from "../../data/review-summaries.json";
-import type { Brand, Category, Product, ReviewSummary, SubCategory } from "../types/fitmap";
+import overlayPhotosJson from "../../data/overlay-photos.json";
+import type { Brand, Category, OverlayPhoto, Product, ReviewSummary, SubCategory } from "../types/fitmap";
 
 export const products = productsJson as Product[];
 export const brands = brandsJson as Brand[];
@@ -10,6 +11,9 @@ const reviews = reviewsJson as ReviewSummary[];
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
 export const getBrand = (id: string) => brands.find((b) => b.id === id);
+const overlayPhotos = overlayPhotosJson as OverlayPhoto[];
+/** 트레이싱지에 깔 상품 평면 사진. 없으면 도식 그림을 쓴다 */
+export const getOverlayPhoto = (productId: string) => overlayPhotos.find((o) => o.productId === productId) ?? null;
 export const getReview = (productId: string) => reviews.find((r) => r.productId === productId) ?? null;
 
 export const brandsByCategory = (category: Category) => brands.filter((b) => b.categories.includes(category));
