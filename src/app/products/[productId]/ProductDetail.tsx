@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { PART_LABEL, DEFAULT_BASIS } from "@/types/fitmap";
-import { primaryOf, useReferences } from "@/lib/storage";
+import { primaryOf, useCompareUsage, useReferences } from "@/lib/storage";
+import { isCompared } from "@/lib/grade";
 import { compareProduct, partsOf } from "@/lib/fit";
 import { CATEGORY_LABEL, SUB_LABEL, won } from "@/lib/data";
 import ProductImage from "@/components/ProductImage";
@@ -15,6 +16,7 @@ import RecentTracker from "@/components/RecentTracker";
 import ReviewCard from "@/components/ReviewCard";
 import OpinionCard from "@/components/OpinionCard";
 import { simText } from "@/components/SimilarityBadge";
+import CompareGate from "@/components/CompareGate";
 
 const BASIS_TEXT: Record<string, string> = { circumference: "둘레", inseam: "인심", center_back: "화장" };
 
@@ -27,6 +29,9 @@ export default function ProductDetail({ product, review }: { product: Product; r
   const result = useMemo(() => (reference ? compareProduct(reference, product) : null), [reference, product]);
   const best = result?.bySize.find((s) => s.sizeLabel === result.recommendedSize);
   const parts = partsOf(product.category);
+  // "핏 비교하기"를 눌러 이번 달 비교 횟수를 쓴 상품만 추천 사이즈·차이·AI 분석을 연다
+  const usage = useCompareUsage();
+  const unlocked = usage !== null && isCompared(usage, product.id);
 
   return (
     <div className="space-y-5 px-5 py-5">
@@ -61,6 +66,7 @@ export default function ProductDetail({ product, review }: { product: Product; r
         )}
         {result && product.sizes.length > 0 ? (
           <>
+            <CompareGate productId={product.id} similarity={best?.similarity ?? null}>
             {best && best.similarity !== null ? (
               <div className="flex items-end justify-between">
                 <div>
@@ -77,6 +83,7 @@ export default function ProductDetail({ product, review }: { product: Product; r
               <FitOverlay category={product.category} diffs={best.diffs} sizeLabel={best.sizeLabel} lengthBasis={product.measurementBasis?.length} refLengthBasis={reference?.measurementBasis?.length} />
             ) : null}
             {best ? <DiffList diffs={best.diffs} /> : null}
+            </CompareGate>
             {result.warnings.map((w) => (
               <p key={w} className="text-xs text-amber-700">
                 {w}
@@ -90,7 +97,7 @@ export default function ProductDetail({ product, review }: { product: Product; r
 
       <section className="space-y-3">
         <h3 className="text-sm font-bold">AI 비교 분석</h3>
-        {reference && result && result.recommendedSize ? (
+        {reference && result && result.recommendedSize && unlocked ? (
           <OpinionCard reference={reference} product={product} result={result} review={review} />
         ) : null}
         <ReviewCard review={review} />
@@ -117,7 +124,7 @@ export default function ProductDetail({ product, review }: { product: Product; r
               </thead>
               <tbody>
                 {product.sizes.map((s) => (
-                  <tr key={s.label} className={`border-b border-neutral-100 ${s.label === result?.recommendedSize ? "bg-emerald-50 font-bold" : ""}`}>
+                  <tr key={s.label} className={`border-b border-neutral-100 ${unlocked && s.label === result?.recommendedSize ? "bg-emerald-50 font-bold" : ""}`}>
                     <td className="py-2 text-left">{s.label}</td>
                     {parts.map((p) => (
                       <td key={p} className="py-2">
@@ -136,10 +143,12 @@ export default function ProductDetail({ product, review }: { product: Product; r
         </section>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link href={`/compare/${product.id}`} className="rounded-xl border border-neutral-900 py-3 text-center text-sm font-bold">
-          비교 결과 자세히
-        </Link>
+      <div className={`grid gap-2 ${unlocked ? "grid-cols-2" : "grid-cols-1"}`}>
+        {unlocked ? (
+          <Link href={`/compare/${product.id}`} className="rounded-xl border border-neutral-900 py-3 text-center text-sm font-bold">
+            비교 결과 자세히
+          </Link>
+        ) : null}
         <a href={product.officialUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-neutral-900 py-3 text-center text-sm font-bold text-white">
           공식 페이지에서 보기
         </a>

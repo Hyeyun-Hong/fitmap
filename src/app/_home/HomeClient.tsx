@@ -182,7 +182,6 @@ function HeroCarousel({ items, hasRef }: { items: Scored[]; hasRef: boolean }) {
           <p className="mt-0.5 text-xs text-neutral-500">
             내 기준 옷 대비 핏 유사도{" "}
             <span className={`text-sm font-bold ${simText(cur.similarity)}`}>{cur.similarity}%</span>
-            {cur.size ? ` (${cur.size} 사이즈)` : ""}
           </p>
         ) : null}
       </Link>

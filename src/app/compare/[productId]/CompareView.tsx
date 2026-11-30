@@ -10,6 +10,7 @@ import FitOverlay from "@/components/FitOverlay";
 import OpinionCard from "@/components/OpinionCard";
 import { simText } from "@/components/SimilarityBadge";
 import ReviewCard from "@/components/ReviewCard";
+import CompareGate from "@/components/CompareGate";
 
 export default function CompareView({ product, review }: { product: Product; review: ReviewSummary | null }) {
   const refs = useReferences();
@@ -20,6 +21,7 @@ export default function CompareView({ product, review }: { product: Product; rev
   const result = useMemo(() => (reference ? compareProduct(reference, product) : null), [reference, product]);
   const shownLabel = size && result?.bySize.some((s) => s.sizeLabel === size) ? size : result?.recommendedSize;
   const shown = result?.bySize.find((s) => s.sizeLabel === shownLabel);
+  const best = result?.bySize.find((s) => s.sizeLabel === result.recommendedSize);
 
   if (refs === null) return null;
 
@@ -42,6 +44,8 @@ export default function CompareView({ product, review }: { product: Product; rev
             </div>
           </div>
 
+          {/* 주소로 바로 들어와도 "핏 비교하기"를 눌러야 열린다. 사이즈 바꿔 보기는 차감하지 않는다 */}
+          <CompareGate productId={product.id} similarity={best?.similarity ?? null}>
           {result.bySize.length > 0 ? (
             <section>
               <p className="mb-2 text-xs text-neutral-500">사이즈를 눌러 비교해 보세요</p>
@@ -90,6 +94,7 @@ export default function CompareView({ product, review }: { product: Product; rev
             {result.recommendedSize ? <OpinionCard reference={reference} product={product} result={result} review={review} /> : null}
             <ReviewCard review={review} />
           </section>
+          </CompareGate>
 
           <p className="text-[11px] leading-relaxed text-neutral-400">
             핏 유사도는 기준 옷과 실측이 얼마나 비슷한지를 나타낸 값이에요. 실측이 비슷해도 소재, 신축성, 디자인에 따라 착용감은 다를 수 있어요.

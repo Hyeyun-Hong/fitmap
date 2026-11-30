@@ -6,7 +6,7 @@ import SimilarityBadge from "./SimilarityBadge";
 import LikeButton from "./LikeButton";
 
 export default function ProductCard({ item, className = "" }: { item: Scored; className?: string }) {
-  const { product: p, similarity, size } = item;
+  const { product: p, similarity } = item;
   const price = displayPrice(p);
   return (
     <Link href={`/products/${p.id}`} className={`block ${className}`}>
@@ -23,7 +23,6 @@ export default function ProductCard({ item, className = "" }: { item: Scored; cl
       )}
       <div className="mt-1 flex flex-wrap items-center gap-1">
         {p.sizes.length === 0 ? <span className="text-xs text-neutral-400">실측 없음</span> : <SimilarityBadge value={similarity} />}
-        {size ? <span className="text-xs text-neutral-500">{size}</span> : null}
       </div>
     </Link>
   );

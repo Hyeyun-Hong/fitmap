@@ -3,7 +3,8 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
-import { addReference, updateReference, useReferences } from "@/lib/storage";
+import { addReference, getTier, updateReference, useReferences, useTier } from "@/lib/storage";
+import { canAddRef, countRefs, refLimitOf } from "@/lib/grade";
 import { getProduct, hasMeasurements, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
 import { partsOf } from "@/lib/fit";
 import type { Basis, Category, MeasurementBasis, Part, ReferenceGarment, SubCategory } from "@/types/fitmap";
@@ -123,6 +124,11 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const [method, setMethod] = useState<"manual" | "from_product">(initial?.inputMethod ?? "manual");
   const [sourceId, setSourceId] = useState<string | undefined>(initial?.sourceProductId);
   const [error, setError] = useState("");
+  // 등급별 기준 옷 등록 한도(상의·하의 따로). 수정은 한도와 상관없다
+  const tier = useTier();
+  const refs = useReferences();
+  const limit = tier ? refLimitOf(tier, category) : null;
+  const full = !editing && tier !== null && refs !== null && !canAddRef(tier, refs, category);
 
   const pickCandidate = pickedFromUrl ?? (initial?.sourceProductId ? getProduct(initial.sourceProductId) : undefined);
   // 다른 카테고리이거나 실측이 없는 상품은 불러오지 않는다
@@ -165,6 +171,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
       const n = Number(values[part]);
       if (values[part] && !Number.isNaN(n) && n > 0) measurements[part] = n;
     }
+    if (!initial && !canAddRef(getTier(), refs ?? [], category)) return setError("현재 등급의 등록 한도에 도달했어요.");
     if (!name.trim()) return setError("옷 이름을 적어 주세요.");
     if (Object.keys(measurements).length < 2) return setError("실측을 2개 항목 이상 입력해 주세요.");
     const fields = {
@@ -210,6 +217,16 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
             ))}
           </div>
           {editing ? <p className="mt-2 text-xs text-neutral-400">수정할 때는 상의/하의를 바꿀 수 없어요. 바꾸려면 새로 등록해 주세요.</p> : null}
+          {full && tier ? (
+            <div className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+              <p>
+                현재 등급({tier.name})에서는 {CATEGORY_LABEL[category]} {limit}벌까지 등록할 수 있어요. 지금 {countRefs(refs ?? [], category)}벌 등록돼 있어요.
+              </p>
+              <Link href="/mypage/grade" className="mt-1 inline-block font-semibold underline">
+                등급을 올리면 더 등록할 수 있어요 ›
+              </Link>
+            </div>
+          ) : null}
         </div>
 
         <section className="rounded-xl bg-neutral-50 p-4">
@@ -299,7 +316,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
         </section>
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <button onClick={save} className="w-full rounded-xl bg-neutral-900 py-4 font-bold text-white">
+        <button onClick={save} disabled={full} className="w-full rounded-xl bg-neutral-900 py-4 font-bold text-white disabled:bg-neutral-300">
           {editing ? "수정 완료" : "등록 완료"}
         </button>
       </div>
