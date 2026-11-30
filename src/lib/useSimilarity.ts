@@ -5,7 +5,8 @@ import { displayPrice } from "./data";
 import { compareProduct } from "./fit";
 import { primaryOf, useReferences } from "./storage";
 
-export type Scored = { product: Product; similarity: number | null; size: string | null };
+/** 목록 카드용. 추천 사이즈는 "핏 비교하기"를 눌러야 보이므로 유사도만 붙인다 */
+export type Scored = { product: Product; similarity: number | null };
 
 /** 상품 목록마다 대표 기준 옷과의 유사도를 붙인다. 계산은 fit.ts가 한다. */
 export function useScored(items: Product[]): { refs: ReturnType<typeof useReferences>; scored: Scored[] } {
@@ -14,10 +15,10 @@ export function useScored(items: Product[]): { refs: ReturnType<typeof useRefere
     () =>
       items.map((p) => {
         const ref = primaryOf(refs, p.category);
-        if (!ref) return { product: p, similarity: null, size: null };
+        if (!ref) return { product: p, similarity: null };
         const r = compareProduct(ref, p);
         const best = r.bySize.find((s) => s.sizeLabel === r.recommendedSize);
-        return { product: p, similarity: best?.similarity ?? null, size: r.recommendedSize };
+        return { product: p, similarity: best?.similarity ?? null };
       }),
     [items, refs],
   );

@@ -3,8 +3,8 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
-import { removeReference, setPrimary, useBrandLikes, useLikes, useRecent, useReferences } from "@/lib/storage";
-import { GRADES, gradeOf } from "@/lib/grade";
+import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useRecent, useReferences, useTier } from "@/lib/storage";
+import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, SUB_LABEL, getBrand, getProduct } from "@/lib/data";
 import { PART_LABEL } from "@/types/fitmap";
 import { partsOf } from "@/lib/fit";
@@ -12,7 +12,8 @@ import type { Brand, Category, Product } from "@/types/fitmap";
 
 export default function MyPage() {
   const refs = useReferences();
-  const grade = gradeOf(refs ?? []);
+  const tier = useTier();
+  const usage = useCompareUsage();
   const likes = useLikes();
   const brandLikes = useBrandLikes();
   // 데이터에서 빠진 상품·브랜드 ID는 보여줄 수 없으므로 뺀다
@@ -28,20 +29,35 @@ export default function MyPage() {
     <main className="flex-1">
       <Header title="마이페이지" />
       <div className="space-y-8 px-5 pb-6 pt-2">
-        <section className="rounded-2xl bg-neutral-900 p-5 text-white">
-          <p className="text-xs text-neutral-400">내 등급</p>
-          <div className="mt-1 flex items-end justify-between">
-            <p className="text-2xl font-bold">{refs === null ? "" : grade.name}</p>
-            <div className="flex gap-1">
-              {GRADES.map((g) => (
-                <span key={g.level} className={`h-1.5 w-6 rounded-full ${g.level <= grade.level ? "bg-emerald-400" : "bg-neutral-700"}`} />
-              ))}
-            </div>
+        <section>
+          <div className="rounded-2xl bg-neutral-900 p-5 text-white">
+            <p className="text-xs text-neutral-400">내 등급</p>
+            {tier === null || refs === null || usage === null ? (
+              <div className="h-[156px]" />
+            ) : (
+              <>
+                <div className="mt-1 flex items-end justify-between">
+                  <p className="text-2xl font-bold">{tier.name}</p>
+                  <p className="text-sm text-neutral-300">월 {formatPrice(tier.monthlyPrice)}</p>
+                </div>
+                <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                  {[
+                    { label: "상의", value: formatUsage(countRefs(refs, "top"), tier.topLimit, "벌") },
+                    { label: "하의", value: formatUsage(countRefs(refs, "bottom"), tier.bottomLimit, "벌") },
+                    { label: "이번 달 핏 비교", value: tier.monthlyCompareLimit === null ? "무제한" : formatUsage(usage.productIds.length, tier.monthlyCompareLimit, "회") },
+                  ].map((it) => (
+                    <div key={it.label} className="rounded-xl bg-neutral-800 px-1 py-2">
+                      <dt className="text-[11px] text-neutral-400">{it.label}</dt>
+                      <dd className="mt-0.5 text-sm font-bold">{it.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link href="/mypage/grade" className="mt-4 inline-block rounded-full border border-neutral-600 px-3 py-1.5 text-xs text-neutral-200">
+                  등급 기준 조회 및 변경 ›
+                </Link>
+              </>
+            )}
           </div>
-          <p className="mt-2 text-sm text-neutral-300">{grade.next ?? "모든 등급을 달성했어요."}</p>
-          <Link href="/mypage/grade" className="mt-4 inline-block rounded-full border border-neutral-600 px-3 py-1.5 text-xs text-neutral-200">
-            등급 기준 보기 ›
-          </Link>
         </section>
 
         <section>

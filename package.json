@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/fit.test.ts",
+    "test": "tsx --test src/lib/fit.test.ts src/lib/grade.test.ts",
     "check:data": "tsx scripts/check-data.ts"
   },
   "dependencies": {
