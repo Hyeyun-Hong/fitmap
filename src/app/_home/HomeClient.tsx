@@ -44,7 +44,7 @@ export default function HomeClient() {
     return (
       <div className="mx-5 mt-4 rounded-2xl bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">
         <p>설정한 유사도 {minSimilarity}% 이상인 상품이 없어요.</p>
-        <Link href="/mypage" className="mt-3 inline-block font-semibold text-neutral-700 underline underline-offset-2">
+        <Link href="/mypage/recommend" className="mt-3 inline-block font-semibold text-neutral-700 underline underline-offset-2">
           기준 바꾸기
         </Link>
       </div>

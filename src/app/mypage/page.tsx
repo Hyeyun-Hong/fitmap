@@ -3,8 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
-import SimilarityThreshold from "./SimilarityThreshold";
-import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useRecent, useReferences, useTier } from "@/lib/storage";
+import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, SUB_LABEL, getBrand, getProduct } from "@/lib/data";
 import { PART_LABEL } from "@/types/fitmap";
@@ -21,8 +20,10 @@ export default function MyPage() {
   const likedProducts = (likes ?? []).map(getProduct).filter((p): p is Product => Boolean(p));
   const likedBrands = (brandLikes ?? []).map(getBrand).filter((b): b is Brand => Boolean(b));
   const recent = useRecent();
+  const minSimilarity = useMinSimilarity();
   const menu = [
     { label: "최근 본 상품", href: "/mypage/recent", note: recent ? String(recent.length) : "" },
+    { label: "홈 추천 기준", href: "/mypage/recommend", note: minSimilarity === null ? "" : `${minSimilarity}% 이상` },
     { label: "설정", href: "/settings", note: "" },
   ];
 
@@ -124,8 +125,6 @@ export default function MyPage() {
             })}
           </div>
         </section>
-
-        <SimilarityThreshold hasRef={(refs ?? []).length > 0} />
 
         <section>
           <div className="mb-3 flex items-center justify-between">

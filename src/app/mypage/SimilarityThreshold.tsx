@@ -29,9 +29,8 @@ export default function SimilarityThreshold({ hasRef }: { hasRef: boolean }) {
   };
 
   return (
-    <section className="rounded-2xl border border-neutral-200 p-5">
-      <h2 className="text-lg font-bold">홈 추천 기준</h2>
-      <p className="mt-1 text-sm text-neutral-500">설정한 핏 유사도 이상인 상품만 홈에서 추천해 드려요.</p>
+    <section className="rounded-2xl border border-neutral-200 p-5" aria-label="홈 추천 기준">
+      <p className="text-sm text-neutral-500">설정한 핏 유사도 이상인 상품만 홈에서 추천해 드려요.</p>
 
       {value === null ? (
         <div className="h-[104px]" />
