@@ -278,3 +278,49 @@ export function useCompareUsage(): CompareUsage | null {
   const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(USAGE) ?? "", getServerSnapshot);
   return useMemo(() => (raw === null ? null : getCompareUsage()), [raw]);
 }
+
+// ---------- 홈 추천 최소 핏 유사도 (0~100 정수) ----------
+// 0이면 거르지 않는다. 홈 추천 슬라이드에만 쓴다.
+
+const MIN_SIM = "fitmap.minSimilarity.v1";
+const MIN_SIM_EVT = "fitmap-min-similarity";
+
+/** 0~100으로 맞추고 반올림한다 */
+const clampPercent = (v: number) => Math.min(100, Math.max(0, Math.round(v)));
+
+/** 저장값 해석. 없거나 숫자가 아니거나 0~100 정수가 아니면 0 */
+function parseMinSimilarity(raw: string | null): number {
+  if (raw === null || raw.trim() === "") return 0;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 100 ? n : 0;
+}
+
+/** 홈 추천 최소 핏 유사도(%) */
+export const getMinSimilarity = (): number => {
+  try {
+    return parseMinSimilarity(localStorage.getItem(MIN_SIM));
+  } catch {
+    return 0;
+  }
+};
+
+/** 저장 전에 반올림하고 0~100으로 맞춘다. 숫자가 아니면 저장하지 않는다 */
+export function setMinSimilarity(v: number) {
+  if (!Number.isFinite(v)) return;
+  localStorage.setItem(MIN_SIM, String(clampPercent(v)));
+  window.dispatchEvent(new Event(MIN_SIM_EVT));
+}
+
+const subscribeMinSim = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(MIN_SIM_EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(MIN_SIM_EVT, cb);
+  };
+};
+
+/** 홈 추천 최소 핏 유사도(%). 서버 렌더링 중에는 null */
+export function useMinSimilarity(): number | null {
+  return useSyncExternalStore(subscribeMinSim, getMinSimilarity, getServerSnapshot);
+}

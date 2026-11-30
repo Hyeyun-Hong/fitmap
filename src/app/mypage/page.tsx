@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
+import SimilarityThreshold from "./SimilarityThreshold";
 import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useRecent, useReferences, useTier } from "@/lib/storage";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, SUB_LABEL, getBrand, getProduct } from "@/lib/data";
@@ -123,6 +124,8 @@ export default function MyPage() {
             })}
           </div>
         </section>
+
+        <SimilarityThreshold hasRef={(refs ?? []).length > 0} />
 
         <section>
           <div className="mb-3 flex items-center justify-between">
