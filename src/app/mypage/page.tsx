@@ -3,7 +3,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
-import TierTable from "./TierTable";
 import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useRecent, useReferences, useTier } from "@/lib/storage";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, SUB_LABEL, getBrand, getProduct } from "@/lib/data";
@@ -30,7 +29,7 @@ export default function MyPage() {
     <main className="flex-1">
       <Header title="마이페이지" />
       <div className="space-y-8 px-5 pb-6 pt-2">
-        <section className="space-y-4">
+        <section>
           <div className="rounded-2xl bg-neutral-900 p-5 text-white">
             <p className="text-xs text-neutral-400">내 등급</p>
             {tier === null || refs === null || usage === null ? (
@@ -54,12 +53,11 @@ export default function MyPage() {
                   ))}
                 </dl>
                 <Link href="/mypage/grade" className="mt-4 inline-block rounded-full border border-neutral-600 px-3 py-1.5 text-xs text-neutral-200">
-                  등급 변경하기 ›
+                  등급 기준 조회 및 변경 ›
                 </Link>
               </>
             )}
           </div>
-          <TierTable current={tier?.id ?? null} />
         </section>
 
         <section>
