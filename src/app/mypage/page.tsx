@@ -3,11 +3,10 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
-import { removeReference, setPrimary, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import ReferenceCard from "./ReferenceCard";
+import { primaryOf, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
-import { CATEGORY_LABEL, SUB_LABEL, getBrand, getProduct } from "@/lib/data";
-import { PART_LABEL } from "@/types/fitmap";
-import { partsOf } from "@/lib/fit";
+import { CATEGORY_LABEL, getBrand, getProduct } from "@/lib/data";
 import type { Brand, Category, Product } from "@/types/fitmap";
 
 export default function MyPage() {
@@ -78,52 +77,23 @@ export default function MyPage() {
           ) : null}
           <div className="space-y-5">
             {(["top", "bottom"] as Category[]).map((c) => {
-              const list = (refs ?? []).filter((r) => r.category === c);
-              if (list.length === 0) return null;
+              const primary = primaryOf(refs, c);
+              if (!primary) return null;
               return (
                 <div key={c}>
                   <p className="mb-2 text-xs font-semibold text-neutral-400">{CATEGORY_LABEL[c]}</p>
-                  <ul className="space-y-2">
-                    {list.map((r) => (
-                      <li key={r.id} className={`rounded-xl border p-4 ${r.isPrimary ? "border-neutral-900" : "border-neutral-200"}`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-xs text-neutral-500">{[r.brandName, SUB_LABEL[r.subCategory], r.size].filter(Boolean).join(" · ")}</p>
-                            <p className="font-semibold">{r.name}</p>
-                          </div>
-                          {r.isPrimary ? (
-                            <span className="shrink-0 rounded-full bg-neutral-900 px-2 py-0.5 text-xs text-white">대표</span>
-                          ) : (
-                            <button onClick={() => setPrimary(r.id)} className="shrink-0 rounded-full border border-neutral-300 px-2 py-0.5 text-xs">
-                              대표로
-                            </button>
-                          )}
-                        </div>
-                        <p className="mt-2 text-xs text-neutral-500">
-                          {partsOf(c)
-                            .filter((p) => r.measurements[p] != null)
-                            .map((p) => `${PART_LABEL[c][p]} ${r.measurements[p]}`)
-                            .join(" · ")}
-                        </p>
-                        <div className="mt-3 flex gap-2">
-                          <Link
-                            href={`/register?edit=${encodeURIComponent(r.id)}`}
-                            className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold"
-                          >
-                            수정
-                          </Link>
-                          <button onClick={() => removeReference(r.id)} className="rounded-full px-3 py-1 text-xs text-neutral-400 underline"
-                          >
-                            삭제
-                          </button>
-                        </div>
-                      </li>
-                    ))}
+                  <ul>
+                    <ReferenceCard r={primary} />
                   </ul>
                 </div>
               );
             })}
           </div>
+          {refs !== null && refs.length > 0 ? (
+            <Link href="/mypage/references" className="mt-3 flex items-center justify-center gap-1 rounded-xl border border-neutral-200 py-3 text-sm text-neutral-600">
+              더보기 <span className="text-xs text-neutral-400">(전체 {refs.length}벌 · 대표 변경)</span> ›
+            </Link>
+          ) : null}
         </section>
 
         <section>
