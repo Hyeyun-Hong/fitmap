@@ -196,6 +196,8 @@ export default function FitOverlay({
   const hatch = labels; // 치수 끄기를 누르면 차이 빗금도 같이 끈다
   const [usePhoto, setUsePhoto] = useState(true);
   const [boost, setBoost] = useState(true);
+  // 기준 옷만 보기: 사진을 흐리게 숨기고 상품 실선 윤곽과 기준 옷 윤곽만 또렷하게 비교한다
+  const [refOnly, setRefOnly] = useState(false);
   // 길이를 비교할 수 없으면 양쪽 모두 기준 옷 값으로 그리므로 기준 옷의 길이 기준을 쓴다
   const lengthMismatch = diffs.some((d) => d.part === "length" && d.status === "basis_mismatch");
   const drawBasis = lengthMismatch ? refLengthBasis : lengthBasis;
@@ -350,7 +352,7 @@ export default function FitOverlay({
 
         {pic && photo ? (
           /* 상품: 실제 평면 사진 */
-          <image href={photo.src} x={pic.x} y={pic.y} width={pic.w} height={pic.h} preserveAspectRatio="none" filter={`url(#${uid}-shadow)`} />
+          <image href={photo.src} x={pic.x} y={pic.y} width={pic.w} height={pic.h} preserveAspectRatio="none" filter={refOnly ? undefined : `url(#${uid}-shadow)`} opacity={refOnly ? 0.1 : 1} />
         ) : (
           /* 상품: 실사 느낌 도식 */
           <>
@@ -402,7 +404,7 @@ export default function FitOverlay({
         <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={0.6} strokeLinejoin="round" />
         {/* 내 기준 옷: 트레이싱지 */}
         <path d={refOutline} fill="none" stroke="#fff" strokeWidth={1.8} strokeOpacity={0.9} strokeLinejoin="round" />
-        <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#047857" strokeWidth={0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+        <path d={refOutline} fill="#34d399" fillOpacity={refOnly && pic ? Math.max(0.3, paper / 100) : paper / 100} stroke="#047857" strokeWidth={refOnly && pic ? 1 : 0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
 
         {/* 부위별 차이 치수선 */}
         {labels
@@ -424,11 +426,20 @@ export default function FitOverlay({
             })
           : null}
       </svg>
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-neutral-500">
-        <label className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-neutral-500">
+        <label className="flex min-w-[9rem] flex-1 items-center gap-2">
           <span className="shrink-0">트레이싱지</span>
           <input type="range" min={0} max={45} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
         </label>
+        {pic ? (
+          <button
+            type="button"
+            onClick={() => setRefOnly(!refOnly)}
+            className={`shrink-0 rounded-full border px-2 py-0.5 ${refOnly ? "border-emerald-700 bg-emerald-700 text-white" : "border-neutral-200"}`}
+          >
+            기준 옷만 보기
+          </button>
+        ) : null}
         {photo ? (
           <button type="button" onClick={() => setUsePhoto(!usePhoto)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
             {usePhoto ? "그림" : "사진"}
@@ -468,15 +479,10 @@ export default function FitOverlay({
         </p>
       ) : null}
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
-        검은 실선이 상품, 초록 점선이 내 기준 옷이에요. 빨간 빗금은 상품이 내 옷보다 더 나온 부분, 파란 빗금은 모자란 부분이에요. 숫자는 내 기준 옷보다 큰(+) 또는 작은(−) 실제 cm예요.{" "}
-        {boost ? "작은 차이도 눈에 띄게 그림에서는 차이를 최대 3배로 키워 그렸어요('차이 강조'를 끄면 실제 크기). " : ""}
         {pic
-          ? [
-              `사진은 ${category === "top" ? "총장" : "허리단면"} 실측에 맞춰 크기를 조절했어요.`,
-            ]
-              .filter(Boolean)
-              .join(" ")
-          : "옷 색은 종류를 보여주는 예시예요."}
+          ? "검은 실선은 상품, 초록 점선은 내 기준 옷이에요. 기준 옷은 상품 사진 모양을 기준 옷 실측에 맞춰 그려서, 치수가 같은 부위는 겹쳐 보여요."
+          : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
+        숫자는 실제 cm 차이예요.{boost ? " 그림은 작은 차이가 보이도록 최대 3배로 키웠어요." : ""}
         {approx.length ? (
           <>
             {" "}
