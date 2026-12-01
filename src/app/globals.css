@@ -4,3 +4,24 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   word-break: keep-all;
 }
+
+/* 스플래시: 이번 세션에 이미 봤으면 그리기 전에 숨긴다(layout.tsx 인라인 스크립트) */
+html[data-splash="seen"] .fm-splash {
+  display: none;
+}
+.fm-splash {
+  animation: fm-splash-out 0.35s ease-in 1.15s forwards;
+}
+.fm-splash-in {
+  animation: fm-splash-in 0.6s ease-out both;
+}
+@keyframes fm-splash-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fm-splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-splash, .fm-splash-in { animation-duration: 0.01s; }
+}

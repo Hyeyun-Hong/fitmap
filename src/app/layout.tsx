@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AppHeader from "@/components/AppHeader";
+import Splash from "@/components/Splash";
 import { brands, products } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -14,8 +15,17 @@ const drawerBrands = brands.map((b) => ({ id: b.id, name: b.name, count: product
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full antialiased">
+    <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            // storage.ts의 SPLASH_KEY와 같은 키
+            __html: `try{if(sessionStorage.getItem("fitmap.splashSeen"))document.documentElement.dataset.splash="seen"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full bg-neutral-100 text-neutral-900">
+        <Splash />
         <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white pb-10 shadow-sm">
           <AppHeader brands={drawerBrands} />
           {children}

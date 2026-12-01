@@ -12,7 +12,7 @@
 
 **시간이 남으면**: 비교함, 측정 가이드 그림, 실제 브랜드 프로모션(제휴 확인 후), 등급 기준 확정.
 
-**만들지 않는다**: 로그인·회원가입(비회원 + localStorage로 대체), 데이터베이스, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
+**만들지 않는다**: 실제 로그인·회원가입(시연용 로그인 화면만 두고 이 기기 localStorage에 이메일만 저장), 데이터베이스, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
 
 ## 기술 스택
 
@@ -29,6 +29,7 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
+    login/page.tsx              # 시연용 로그인 · 비회원으로 둘러보기(서버 인증 없음, 비밀번호 저장 안 함)
     search/page.tsx             # 검색
     category/[slug]/page.tsx    # 카테고리별 상품 (top, tshirt, bottom, denim, outer …)
     brands/page.tsx             # 브랜드 전체
@@ -39,7 +40,7 @@ src/
     mypage/likes/page.tsx       # 찜
     mypage/recent/page.tsx      # 최근 본 상품
     register/page.tsx           # 기준 의류 등록
-    settings/page.tsx           # 설정 메뉴: 측정 가이드 · 서비스 안내 · 문의 · 로그아웃(준비 중)
+    settings/page.tsx           # 설정 메뉴: 측정 가이드 · 서비스 안내 · 문의 · 로그인/로그아웃
     settings/guide/page.tsx     # 측정 가이드
     settings/about/page.tsx     # 서비스 안내
     settings/contact/page.tsx   # 문의(준비 중)
@@ -48,6 +49,7 @@ src/
     api/opinion/route.ts        # AI 종합 의견
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
+    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 이후 /login으로)
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
     …                           # 그 밖의 공통 UI

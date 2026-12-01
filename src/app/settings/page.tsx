@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Header from "@/components/Header";
+import LogoutRow from "./LogoutRow";
 
 const ITEMS = [
   { label: "측정 가이드", href: "/settings/guide" },
@@ -20,10 +21,7 @@ export default function SettingsPage() {
             </Link>
           </li>
         ))}
-        <li className="flex items-center justify-between py-4 text-[15px] text-neutral-400">
-          <span>로그아웃</span>
-          <span className="text-xs">로그인 기능 준비 중</span>
-        </li>
+        <LogoutRow />
       </ul>
     </main>
   );
