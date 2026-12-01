@@ -376,4 +376,3 @@ const subscribeMinSim = (cb: () => void) => {
 export function useMinSimilarity(): number | null {
   return useSyncExternalStore(subscribeMinSim, getMinSimilarity, getServerSnapshot);
 }
-
