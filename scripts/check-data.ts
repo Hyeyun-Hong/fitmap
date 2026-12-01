@@ -87,10 +87,32 @@ if (!Array.isArray(reviews)) {
   });
 }
 
+// ---------- 트레이싱지 사진 ----------
+const photos = read("overlay-photos.json");
+if (!Array.isArray(photos)) err("overlay-photos.json", "맨 바깥이 [ ] 배열이어야 해요");
+else
+  photos.forEach((o: any, i: number) => {
+    const at = `트레이싱지 사진 ${o?.productId ?? `#${i + 1}`}`;
+    const p = products.find((x) => x.id === o?.productId);
+    if (!p) err(at, "productId가 products.json에 없어요");
+    if (!isStr(o?.src) || !o.src.startsWith("/")) err(at, "src는 /images/overlay/… 처럼 /로 시작해야 해요");
+    else if (!existsSync(join(root, "public", o.src))) err(at, `public${o.src} 파일이 없어요`);
+    if (!(o?.width > 0 && o?.height > 0)) err(at, "width, height(사진 픽셀 크기)를 적어 주세요");
+    const c = o?.calib ?? {};
+    if (c.by === "length") {
+      if (p && p.category !== "top") err(at, '하의는 calib.by를 "waist"로 적어 주세요');
+      if (!(c.bottomY > c.topY)) err(at, "calib.bottomY가 topY보다 커야 해요");
+    } else if (c.by === "waist") {
+      if (p && p.category !== "bottom") err(at, '상의는 calib.by를 "length"로 적어 주세요');
+      if (!(c.rightX > c.leftX)) err(at, "calib.rightX가 leftX보다 커야 해요");
+    } else err(at, 'calib.by는 "length"(상의) 또는 "waist"(하의)여야 해요');
+    if (!isStr(o?.note) || !o.note) err(at, "note에 사진 출처와 사용 권한 근거를 적어 주세요");
+  });
+
 // ---------- 결과 ----------
 const imageCount = products.filter((p) => p.imageUrl).length;
 const reviewCount = Array.isArray(reviews) ? reviews.length : 0;
-console.log(`상품 ${products.length}개 (이미지 있는 상품 ${imageCount}개) · 리뷰 분석 ${reviewCount}개`);
+console.log(`상품 ${products.length}개 (이미지 있는 상품 ${imageCount}개) · 리뷰 분석 ${reviewCount}개 · 트레이싱지 사진 ${Array.isArray(photos) ? photos.length : 0}개`);
 warns.forEach((w) => console.log(w));
 errors.forEach((e) => console.log(e));
 if (errors.length) {

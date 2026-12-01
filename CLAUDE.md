@@ -50,6 +50,8 @@ src/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
+    GarmentDrawing.tsx          # 실사 느낌 옷 도식(옷 종류별 모양·디테일, 실측 비례)
+    FitVerdict.tsx              # 핏 비교 결론: 사이즈 · 유사도 · 한 줄 요약 · 유사도 기준
     …                           # 그 밖의 공통 UI
   lib/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)
@@ -64,7 +66,9 @@ data/
   brands.json
   products.json
   review-summaries.json         # 리뷰 분석 결과(상품당 1개, 없으면 화면에서 숨김)
+  overlay-photos.json           # 트레이싱지에 깔 상품 평면 사진(배율 맞춤점·윤곽). 없으면 도식 그림
 public/images/products/         # 사용 권한 확인된 상품 이미지(<상품ID>.jpg)
+public/images/overlay/          # 사용 권한 확인된 트레이싱지용 평면 사진(배경 제거, <상품ID>.webp)
 scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 ```
 
@@ -78,6 +82,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 측정 기준이 단면이 아니면 `measurementBasis`에 적는다. 예: 유니클로 허리 둘레 → `{ "waist": "circumference" }`, 인심 → `{ "length": "inseam" }`, 화장 → `{ "sleeve": "center_back" }`.
 - `source.url`, `source.checkedAt`(YYYY-MM-DD)을 채운다. 모르면 `null`로 두고 `note`에 이유를 적는다.
 - `imageUrl`은 사용 권한이 확인된 경우에만 넣는다. 아니면 `null`로 두고 화면에서는 플레이스홀더를 보여준다. 파일은 `public/images/products/<상품ID>.jpg`에 두고 `imageUrl`에 `/images/products/<상품ID>.jpg`로 적는다. 권한 근거는 `source.note`에 남긴다.
+- 트레이싱지 사진(`overlay-photos.json`)은 수업 과제 시연용(비상업)으로만 브랜드 공식 사진을 쓴다. `note`에 출처를 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다. 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다.
 - 리뷰 분석은 `REVIEW_ANALYSIS_PROMPT`로 만든 JSON을 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
 
 ## 계산 규칙 (src/lib/fit.ts)

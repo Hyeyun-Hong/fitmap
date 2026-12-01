@@ -55,7 +55,7 @@ export default function AboutPage() {
           <p>핏 유사도는 실측이 얼마나 비슷한지를 보여줄 뿐, 착용감을 보장하지는 않아요. 실측이 비슷해도 소재와 신축성에 따라 착용감은 다를 수 있어요.</p>
         </section>
         <section>
-          <h2 className="mb-2 font-bold text-neutral-900">핏 유사도는 이렇게 계산해요</h2>
+          <h2 id="similarity" className="mb-2 scroll-mt-16 font-bold text-neutral-900">핏 유사도는 이렇게 계산해요</h2>
           <ol className="space-y-3">
             {STEPS.map((st, i) => (
               <li key={st.title} className="flex gap-3">

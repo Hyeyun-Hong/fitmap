@@ -2,7 +2,8 @@
 import productsJson from "../../data/products.json";
 import brandsJson from "../../data/brands.json";
 import reviewsJson from "../../data/review-summaries.json";
-import type { Brand, Category, Product, ReviewSummary, SubCategory } from "../types/fitmap";
+import overlayPhotosJson from "../../data/overlay-photos.json";
+import type { Brand, Category, OverlayPhoto, Product, ReviewSummary, SubCategory } from "../types/fitmap";
 
 export const products = productsJson as Product[];
 export const brands = brandsJson as Brand[];
@@ -10,6 +11,13 @@ const reviews = reviewsJson as ReviewSummary[];
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
 export const getBrand = (id: string) => brands.find((b) => b.id === id);
+const overlayPhotos = overlayPhotosJson as OverlayPhoto[];
+/** 트레이싱지에 깔 상품 평면 사진. 없으면 도식 그림을 쓴다 */
+export const getOverlayPhoto = (productId: string) => overlayPhotos.find((o) => o.productId === productId) ?? null;
+/** 기준 옷이 FIT MAP 상품에서 불러온 옷이면 그 상품(예전에 저장한 기준 옷은 이름·브랜드로 찾는다) */
+export const sourceProductOf = (ref: { sourceProductId?: string; name: string; brandName?: string }) =>
+  (ref.sourceProductId ? getProduct(ref.sourceProductId) : undefined) ??
+  products.find((p) => p.name === ref.name && (!ref.brandName || p.brandName === ref.brandName));
 export const getReview = (productId: string) => reviews.find((r) => r.productId === productId) ?? null;
 
 export const brandsByCategory = (category: Category) => brands.filter((b) => b.categories.includes(category));

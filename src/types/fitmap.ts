@@ -197,3 +197,23 @@ export interface AiOpinion {
   /** API 실패로 고정 문장을 썼으면 true */
   fallback: boolean;
 }
+
+/**
+ * 트레이싱지에 깔 상품 평면 사진. 사진 픽셀 위치 몇 개로 실측과 배율을 맞춘다.
+ * - 상의(by: "length"): 목 가운데 x(centerX), 목 옆 맨 위 y(topY), 밑단 가운데 y(bottomY) → 총장으로 배율
+ * - 하의(by: "waist"): 허리 윗선 왼쪽·오른쪽 끝 x(leftX, rightX), 허리 윗선 y(topY) → 허리단면으로 배율
+ */
+export interface OverlayPhoto {
+  productId: string;
+  /** public 기준 경로. 예: /images/overlay/P024.webp (배경을 지운 PNG/WebP) */
+  src: string;
+  width: number;
+  height: number;
+  calib:
+    | { by: "length"; centerX: number; topY: number; bottomY: number }
+    | { by: "waist"; leftX: number; rightX: number; topY: number };
+  /** 사진 속 옷의 윤곽(픽셀 좌표 다각형). 기준 옷 트레이싱지를 같은 자세로 그릴 때 쓴다 */
+  outline: [number, number][];
+  /** 사진 출처와 사용 권한 근거 */
+  note: string;
+}

@@ -3,12 +3,12 @@ import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { compareProduct } from "@/lib/fit";
-import { CATEGORY_LABEL } from "@/lib/data";
+import { CATEGORY_LABEL, getOverlayPhoto } from "@/lib/data";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
+import FitVerdict from "@/components/FitVerdict";
 import OpinionCard from "@/components/OpinionCard";
-import { simText } from "@/components/SimilarityBadge";
 import ReviewCard from "@/components/ReviewCard";
 import CompareGate from "@/components/CompareGate";
 
@@ -66,26 +66,22 @@ export default function CompareView({ product, review }: { product: Product; rev
           ) : null}
 
           {shown ? (
-            <section className="rounded-xl border border-neutral-200 p-4">
-              <div className="mb-4 flex items-end justify-between">
-                <p className="text-2xl font-bold">{shown.sizeLabel}</p>
-                <p className="text-right">
-                  <span className="block text-xs text-neutral-500">핏 유사도</span>
-                  <span className={`text-2xl font-bold ${simText(shown.similarity)}`}>{shown.similarity === null ? "-" : `${shown.similarity}%`}</span>
-                </p>
+            <section className="space-y-4 rounded-xl bg-neutral-50 p-4">
+              <FitVerdict size={shown} recommended={shown.sizeLabel === result.recommendedSize} />
+              <FitOverlay
+                category={product.category}
+                subCategory={product.subCategory}
+                diffs={shown.diffs}
+                sizeLabel={shown.sizeLabel}
+                lengthBasis={product.measurementBasis?.length}
+                refLengthBasis={reference?.measurementBasis?.length}
+                photo={getOverlayPhoto(product.id)}
+              />
+              <div className="rounded-xl bg-white p-3">
+                <p className="mb-3 text-sm font-semibold">부위별 차이</p>
+                <DiffList diffs={shown.diffs} />
               </div>
-              {shown.similarity !== null && shown.similarity < 50 ? (
-                <p className="mb-3 rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
-                  유사도가 낮아요. 기준 옷과 핏이 다른 옷일 수 있어요.
-                </p>
-              ) : null}
-              <DiffList diffs={shown.diffs} />
             </section>
-          ) : null}
-          {shown ? (
-            <div className="rounded-xl bg-neutral-50 p-1">
-              <FitOverlay category={product.category} diffs={shown.diffs} sizeLabel={shown.sizeLabel} lengthBasis={product.measurementBasis?.length} refLengthBasis={reference?.measurementBasis?.length} />
-            </div>
           ) : null}
 
           {result.warnings.map((w) => (
