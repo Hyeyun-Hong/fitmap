@@ -311,7 +311,7 @@ export default function FitOverlay({
         <p className="text-sm font-bold">트레이싱지 겹쳐 보기</p>
         <div className="flex gap-3 text-[11px] text-neutral-500">
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border" style={pic ? { background: "#d4d4d4", borderColor: "#a3a3a3" } : { background: col.fill, borderColor: col.line }} />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm border" style={pic ? { background: "#d4d4d4", borderColor: "#262626" } : { background: col.fill, borderColor: "#262626" }} />
             상품 {sizeLabel}
           </span>
           <span className="flex items-center gap-1">
@@ -334,9 +334,10 @@ export default function FitOverlay({
             <stop offset="1" stopColor="#000" stopOpacity="0.08" />
           </linearGradient>
           <FabricPattern id={`${uid}-fab`} sub={subCategory} />
-          <pattern id={`${uid}-hatch-big`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="1.6" height="1.6" fill="#e11d48" fillOpacity="0.45" />
-            <line x1="0" y1="0" x2="0" y2="1.6" stroke="#e11d48" strokeWidth="0.8" />
+          {/* 상품이 더 큰 곳은 상품(사진) 위에 칠하므로 사진이 비쳐 보이게 옅은 빗금으로 */}
+          <pattern id={`${uid}-hatch-big`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.14" />
+            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.55" strokeOpacity="0.95" />
           </pattern>
           <pattern id={`${uid}-hatch-small`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
             <rect width="1.6" height="1.6" fill="#2563eb" fillOpacity="0.45" />
@@ -396,6 +397,9 @@ export default function FitOverlay({
             <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.ref} y2={riseBand.ref} stroke="#047857" strokeWidth={0.7} strokeDasharray="1.8 1.2" />
           </g>
         ) : null}
+        {/* 상품 가장자리(실선): 빨간 빗금까지가 상품이라는 걸 보여준다 */}
+        <path d={prodOutline} fill="none" stroke="#fff" strokeWidth={1.4} strokeOpacity={0.9} strokeLinejoin="round" />
+        <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={0.6} strokeLinejoin="round" />
         {/* 내 기준 옷: 트레이싱지 */}
         <path d={refOutline} fill="none" stroke="#fff" strokeWidth={1.8} strokeOpacity={0.9} strokeLinejoin="round" />
         <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#047857" strokeWidth={0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
@@ -423,7 +427,7 @@ export default function FitOverlay({
       <div className="mt-2 flex items-center gap-2 text-[11px] text-neutral-500">
         <label className="flex min-w-0 flex-1 items-center gap-2">
           <span className="shrink-0">트레이싱지</span>
-          <input type="range" min={0} max={70} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
+          <input type="range" min={0} max={45} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
         </label>
         {photo ? (
           <button type="button" onClick={() => setUsePhoto(!usePhoto)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
@@ -464,7 +468,7 @@ export default function FitOverlay({
         </p>
       ) : null}
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
-        숫자는 내 기준 옷보다 큰(+) 또는 작은(−) 실제 cm예요.{" "}
+        검은 실선이 상품, 초록 점선이 내 기준 옷이에요. 빨간 빗금은 상품이 내 옷보다 더 나온 부분, 파란 빗금은 모자란 부분이에요. 숫자는 내 기준 옷보다 큰(+) 또는 작은(−) 실제 cm예요.{" "}
         {boost ? "작은 차이도 눈에 띄게 그림에서는 차이를 최대 3배로 키워 그렸어요('차이 강조'를 끄면 실제 크기). " : ""}
         {pic
           ? [
