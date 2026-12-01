@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
 import ReferenceCard from "./ReferenceCard";
-import { primaryOf, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import { primaryOf, useAuth, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, getBrand, getProduct } from "@/lib/data";
 import type { Brand, Category, Product } from "@/types/fitmap";
@@ -12,6 +12,7 @@ import type { Brand, Category, Product } from "@/types/fitmap";
 export default function MyPage() {
   const refs = useReferences();
   const tier = useTier();
+  const auth = useAuth();
   const usage = useCompareUsage();
   const likes = useLikes();
   const brandLikes = useBrandLikes();
@@ -30,6 +31,14 @@ export default function MyPage() {
     <main className="flex-1">
       <Header title="마이페이지" />
       <div className="space-y-8 px-5 pb-6 pt-2">
+        {auth === undefined ? null : auth?.mode === "member" ? (
+          <p className="text-lg font-bold">{auth.name}님, 반가워요</p>
+        ) : (
+          <Link href="/login" className="flex items-center justify-between rounded-xl bg-neutral-50 px-4 py-3 text-sm">
+            <span>로그인하고 내 기준 옷을 관리해 보세요</span>
+            <span className="font-semibold">로그인 ›</span>
+          </Link>
+        )}
         <section>
           <div className="rounded-2xl bg-neutral-900 p-5 text-white">
             <p className="text-xs text-neutral-400">내 등급</p>

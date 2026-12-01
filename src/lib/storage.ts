@@ -216,6 +216,58 @@ export const useBrandLikes = () => useIds(BRAND_LIKES);
 /** 최근 본 상품 ID(최신순). 서버 렌더링 중에는 null */
 export const useRecent = () => useIds(RECENT);
 
+// ---------- 시연용 로그인(실제 계정 없음) ----------
+// 비밀번호는 받기만 하고 저장하지 않는다. 이 기기에 이메일·이름만 남긴다.
+
+const AUTH = "fitmap.auth.v1";
+const AUTH_EVT = "fitmap-auth";
+export type Auth = { mode: "member"; email: string; name: string } | { mode: "guest" };
+
+function readAuth(): Auth | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(AUTH) ?? "null") as Auth | null;
+    return v && (v.mode === "guest" || (v.mode === "member" && typeof v.email === "string")) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeAuth(v: Auth | null) {
+  if (v) localStorage.setItem(AUTH, JSON.stringify(v));
+  else localStorage.removeItem(AUTH);
+  window.dispatchEvent(new Event(AUTH_EVT));
+}
+
+/** 로그인 여부. 아직 고르지 않았으면 null */
+export const getAuth = readAuth;
+export const loginDemo = (email: string) => writeAuth({ mode: "member", email: email.trim(), name: email.trim().split("@")[0] });
+export const continueAsGuest = () => writeAuth({ mode: "guest" });
+export const logout = () => writeAuth(null);
+
+const subscribeAuth = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(AUTH_EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(AUTH_EVT, cb);
+  };
+};
+
+/** 로그인 상태. 서버 렌더링 중에는 undefined, 고르지 않았으면 null */
+export function useAuth(): Auth | null | undefined {
+  const raw = useSyncExternalStore(subscribeAuth, () => localStorage.getItem(AUTH) ?? "", () => undefined);
+  return useMemo(() => (raw === undefined ? undefined : readAuth()), [raw]);
+}
+
+// ---------- 스플래시(세션당 한 번) ----------
+// layout.tsx의 인라인 스크립트도 같은 키를 읽는다(그리기 전에 숨기려고)
+export const SPLASH_KEY = "fitmap.splashSeen";
+export function markSplashSeen() {
+  try {
+    sessionStorage.setItem(SPLASH_KEY, "1");
+  } catch {}
+}
+
 // ---------- 구독 등급(목업) · 월 핏 비교 사용량 ----------
 // 결제 없이 고른 등급만 저장한다. 등급 정의와 한도 계산은 grade.ts
 
