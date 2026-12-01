@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
-import { primaryOf, useReferences } from "@/lib/storage";
+import { primaryOf, useReferences, useShownReview } from "@/lib/storage";
 import { compareProduct } from "@/lib/fit";
 import { CATEGORY_LABEL, getOverlayPhoto } from "@/lib/data";
 import RefPicker from "@/components/RefPicker";
@@ -12,7 +12,9 @@ import OpinionCard from "@/components/OpinionCard";
 import ReviewCard from "@/components/ReviewCard";
 import CompareGate from "@/components/CompareGate";
 
-export default function CompareView({ product, review }: { product: Product; review: ReviewSummary | null }) {
+export default function CompareView({ product, review: published }: { product: Product; review: ReviewSummary | null }) {
+  // 편집자가 이 기기에 적용한 요약이 있으면 그것을 먼저 보여준다
+  const review = useShownReview(product.id, published);
   const refs = useReferences();
   const sameCat = useMemo(() => (refs ?? []).filter((r) => r.category === product.category), [refs, product.category]);
   const [picked, setPicked] = useState("");

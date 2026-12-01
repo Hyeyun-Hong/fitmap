@@ -1,0 +1,271 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { ReviewSummary } from "@/types/fitmap";
+import { removeEditorReview, saveEditorReview, useEditorReviews } from "@/lib/storage";
+import ReviewCard from "@/components/ReviewCard";
+
+type Item = { id: string; label: string; published: ReviewSummary | null };
+type Usage = { model: string; input: number; output: number; usd: number | null };
+
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+
+/** AI 없이 편집자가 한 줄만 직접 쓸 때의 빈 요약 */
+const blank = (productId: string): ReviewSummary => ({
+  productId,
+  reviewCount: null,
+  oneLine: "",
+  sizeFit: { overall: "언급 없음", ratio: { small: 0, true: 0, large: 0 }, byPart: [], stretch: "언급 없음" },
+  materialQuality: { pros: [], cons: [] },
+  cautions: [],
+  confidence: "보통",
+  source: { description: "편집자가 모은 리뷰를 읽고 정리한 내용", collectedAt: today() },
+});
+
+const SIZE_FEEL: ReviewSummary["sizeFit"]["overall"][] = ["언급 없음", "작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림"];
+
+export default function EditorView({ items }: { items: Item[] }) {
+  const local = useEditorReviews();
+  const [password, setPassword] = useState("");
+  const [query, setQuery] = useState("");
+  const [productId, setProductId] = useState(items[0]?.id ?? "");
+  const [reviews, setReviews] = useState("");
+  const [draft, setDraft] = useState<ReviewSummary | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const [busy, setBusy] = useState<"" | "ai" | "publish">("");
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string; href?: string } | null>(null);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase().replace(/\s+/g, "");
+    return q ? items.filter((it) => (it.id + it.label).toLowerCase().replace(/\s+/g, "").includes(q)) : items;
+  }, [items, query]);
+  const current = items.find((it) => it.id === productId);
+
+  const pickProduct = (id: string) => {
+    setProductId(id);
+    setDraft(null);
+    setUsage(null);
+    setMsg(null);
+  };
+
+  async function summarize() {
+    setBusy("ai");
+    setMsg(null);
+    try {
+      const res = await fetch("/api/reviews/summarize", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password, productId, reviews }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "요약에 실패했어요.");
+      setDraft(data.summary);
+      setUsage(data.usage);
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "요약에 실패했어요." });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function publish() {
+    if (!draft) return;
+    setBusy("publish");
+    setMsg(null);
+    try {
+      const res = await fetch("/api/reviews/publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password, review: draft }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "공개 반영에 실패했어요.");
+      setMsg({ tone: "ok", text: "공개 반영 PR에 올렸어요. 팀원이 병합하면 1~2분 뒤 모두에게 보여요.", href: data.prUrl ?? undefined });
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "공개 반영에 실패했어요." });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const ready = !!draft && (draft.oneLine ?? "").trim().length > 0;
+  const appliedIds = Object.keys(local ?? {});
+
+  return (
+    <div className="space-y-5 px-5 pb-10 pt-2">
+      <p className="text-sm text-neutral-500">
+        상품을 고르고 모은 리뷰를 붙여 넣으면 AI가 한두 줄로 요약해요. 확인하고 고친 뒤에 화면에 반영해요.
+      </p>
+
+      <label className="block space-y-1">
+        <span className="text-xs font-semibold text-neutral-500">편집자 비밀번호</span>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+          autoComplete="off"
+        />
+      </label>
+
+      <div className="space-y-1">
+        <span className="text-xs font-semibold text-neutral-500">상품</span>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="브랜드·상품명·ID로 찾기"
+          className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+        />
+        <select
+          value={productId}
+          onChange={(e) => pickProduct(e.target.value)}
+          className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+        >
+          {(shown.some((it) => it.id === productId) || !current ? shown : [current, ...shown]).map((it) => (
+            <option key={it.id} value={it.id}>
+              {it.id} · {it.label}
+              {local?.[it.id] ? " (이 기기 적용됨)" : it.published ? " (요약 있음)" : ""}
+            </option>
+          ))}
+        </select>
+        {current?.published?.oneLine ? (
+          <p className="rounded-lg bg-neutral-50 p-2 text-xs text-neutral-500">지금 공개된 요약: {current.published.oneLine}</p>
+        ) : null}
+      </div>
+
+      <label className="block space-y-1">
+        <span className="flex justify-between text-xs font-semibold text-neutral-500">
+          <span>모은 리뷰</span>
+          <span className="font-normal">{reviews.length.toLocaleString()} / 30,000자</span>
+        </span>
+        <textarea
+          value={reviews}
+          onChange={(e) => setReviews(e.target.value)}
+          rows={8}
+          placeholder="무신사·공식몰 등에서 모은 리뷰를 그대로 붙여 넣어 주세요. 한 줄에 하나씩이면 더 좋아요."
+          className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+        />
+      </label>
+
+      <div className="flex gap-2">
+        <button
+          onClick={summarize}
+          disabled={busy !== "" || !password || reviews.trim().length < 20}
+          className="flex-1 rounded-xl bg-neutral-900 py-3 text-sm font-bold text-white disabled:opacity-40"
+        >
+          {busy === "ai" ? "요약하는 중이에요…" : "AI로 요약하기"}
+        </button>
+        <button
+          onClick={() => {
+            setDraft(current?.published ? { ...current.published, source: blank(productId).source } : blank(productId));
+            setUsage(null);
+          }}
+          className="rounded-xl border border-neutral-200 px-3 text-sm"
+        >
+          직접 쓰기
+        </button>
+      </div>
+      {usage ? (
+        <p className="text-[11px] text-neutral-400">
+          {usage.model} · 입력 {usage.input.toLocaleString()} · 출력 {usage.output.toLocaleString()} 토큰
+          {usage.usd !== null ? ` · 약 $${usage.usd.toFixed(4)} (${Math.max(1, Math.round(usage.usd * 1450))}원 안팎)` : ""}
+        </p>
+      ) : null}
+
+      {msg ? (
+        <p className={`rounded-lg p-3 text-sm ${msg.tone === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`}>
+          {msg.text}{" "}
+          {msg.href ? (
+            <a href={msg.href} target="_blank" rel="noreferrer" className="underline">
+              PR 보기
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+
+      {draft ? (
+        <section className="space-y-3 rounded-xl bg-neutral-50 p-4">
+          <h2 className="text-sm font-bold">확인하고 고치기</h2>
+          <label className="block space-y-1">
+            <span className="flex justify-between text-xs font-semibold text-neutral-500">
+              <span>한두 줄 요약</span>
+              <span className="font-normal">{(draft.oneLine ?? "").length} / 160자</span>
+            </span>
+            <textarea
+              value={draft.oneLine ?? ""}
+              maxLength={160}
+              rows={3}
+              onChange={(e) => setDraft({ ...draft, oneLine: e.target.value })}
+              className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-xs font-semibold text-neutral-500">사이즈 느낌</span>
+            <select
+              value={draft.sizeFit.overall}
+              onChange={(e) =>
+                setDraft({ ...draft, sizeFit: { ...draft.sizeFit, overall: e.target.value as ReviewSummary["sizeFit"]["overall"] } })
+              }
+              className="rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm"
+            >
+              {SIZE_FEEL.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-neutral-500">미리보기</p>
+          <div className="rounded-xl bg-white">
+            <ReviewCard review={draft} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              disabled={!ready}
+              onClick={() => {
+                saveEditorReview({ ...draft, oneLine: draft.oneLine?.trim() });
+                setMsg({ tone: "ok", text: "이 기기 화면에 바로 적용했어요.", href: undefined });
+              }}
+              className="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-40"
+            >
+              이 기기에 바로 적용
+            </button>
+            <button
+              disabled={!ready || busy !== "" || !password}
+              onClick={publish}
+              className="rounded-xl border border-neutral-900 py-3 text-sm font-bold disabled:opacity-40"
+            >
+              {busy === "publish" ? "올리는 중이에요…" : "모두에게 공개(PR)"}
+            </button>
+          </div>
+          <button
+            onClick={() => navigator.clipboard?.writeText(JSON.stringify(draft, null, 1))}
+            className="w-full text-center text-xs text-neutral-500 underline"
+          >
+            JSON 복사(팀원에게 직접 전달할 때)
+          </button>
+          <Link href={`/products/${productId}`} className="block text-center text-sm text-neutral-700 underline">
+            상품 상세에서 확인하기
+          </Link>
+        </section>
+      ) : null}
+
+      {appliedIds.length ? (
+        <section className="space-y-2">
+          <h2 className="text-sm font-bold">이 기기에만 적용된 요약</h2>
+          <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
+            {appliedIds.map((id) => (
+              <li key={id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <button onClick={() => pickProduct(id)} className="truncate text-left">
+                  {items.find((it) => it.id === id)?.label ?? id}
+                </button>
+                <button onClick={() => removeEditorReview(id)} className="shrink-0 text-xs text-rose-600">
+                  되돌리기
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-neutral-400">이 기기에 적용한 요약은 이 브라우저에서만 보여요. 모두에게 보이려면 공개(PR)를 눌러 주세요.</p>
+        </section>
+      ) : null}
+    </div>
+  );
+}

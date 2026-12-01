@@ -45,7 +45,10 @@ src/
     settings/contact/page.tsx   # 문의(준비 중)
     basket/page.tsx             # 비교함(준비 중, 메뉴에서는 빠짐)
     closet/page.tsx             # 예전 주소 → /mypage 로 이동만 함
+    editor/page.tsx             # 편집자: 모은 리뷰 붙여넣기 → AI 요약 → 확인 후 적용·공개(PR)
     api/opinion/route.ts        # AI 종합 의견
+    api/reviews/summarize/route.ts  # 편집자용 리뷰 AI 요약(EDITOR_PASSWORD 필요)
+    api/reviews/publish/route.ts    # 편집자 요약을 review-summaries.json PR로 올림(GITHUB_TOKEN 필요)
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
@@ -57,7 +60,8 @@ src/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)
     useSimilarity.ts            # 상품 목록에 유사도 붙이기(fit.ts 호출)
     grade.ts                    # 마이페이지 등급(시안)
-    prompts.ts                  # AI 프롬프트, 고정 문장
+    prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
+    editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
     storage.ts                  # localStorage 접근
     data.ts                     # JSON 데이터 읽기, 카테고리 주소 정의(CATEGORY_SLUGS)
   types/
@@ -65,10 +69,9 @@ src/
 data/
   brands.json
   products.json
-  review-summaries.json         # 리뷰 분석 결과(상품당 1개, 없으면 화면에서 숨김)
+  review-summaries.json         # 리뷰 요약(상품당 1개, oneLine이 화면 맨 위 한두 줄. 없으면 화면에서 숨김)
   overlay-photos.json           # 트레이싱지에 깔 상품 평면 사진(배율 맞춤점·윤곽). 없으면 도식 그림
-public/images/products/         # 사용 권한 확인된 상품 이미지(<상품ID>.jpg)
-public/images/overlay/          # 사용 권한 확인된 트레이싱지용 평면 사진(배경 제거, <상품ID>.webp)
+public/images/products/         # 상품 사진(배경 제거, <상품ID>.webp). 상품 카드와 트레이싱지에 같이 쓴다
 scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 ```
 
@@ -81,9 +84,11 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 실측이 없는 항목은 키를 빼거나 `null`. 다른 사이즈나 다른 상품 값으로 추정해서 채우지 않는다.
 - 측정 기준이 단면이 아니면 `measurementBasis`에 적는다. 예: 유니클로 허리 둘레 → `{ "waist": "circumference" }`, 인심 → `{ "length": "inseam" }`, 화장 → `{ "sleeve": "center_back" }`.
 - `source.url`, `source.checkedAt`(YYYY-MM-DD)을 채운다. 모르면 `null`로 두고 `note`에 이유를 적는다.
-- `imageUrl`은 사용 권한이 확인된 경우에만 넣는다. 아니면 `null`로 두고 화면에서는 플레이스홀더를 보여준다. 파일은 `public/images/products/<상품ID>.jpg`에 두고 `imageUrl`에 `/images/products/<상품ID>.jpg`로 적는다. 권한 근거는 `source.note`에 남긴다.
-- 트레이싱지 사진(`overlay-photos.json`)은 수업 과제 시연용(비상업)으로만 브랜드 공식 사진을 쓴다. `note`에 출처를 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다. 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다.
-- 리뷰 분석은 `REVIEW_ANALYSIS_PROMPT`로 만든 JSON을 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
+- 상품 데이터 원본은 팀 구글 시트(상품 실측 CSV)다. 시트 값을 그대로 옮기고, 시트에 없는 값은 채우지 않는다.
+- 상품 사진은 팀이 공식 상품 페이지에서 모은 사진을 수업 과제 시연용(비상업)으로만 쓴다. 배경을 지운 파일을 `public/images/products/<상품ID>.webp`에 두고 `imageUrl`에 적는다. 출처는 `source.note`와 `overlay-photos.json`의 `note`에 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다.
+- 트레이싱지 사진(`overlay-photos.json`)은 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다. 잘라내기가 어색한 사진은 항목을 빼서 도식 그림으로 보여준다.
+- 리뷰 요약은 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 리뷰 개수를 모르면 `reviewCount: null`, 리뷰에 언급이 없는 항목은 빈 배열이나 "언급 없음"으로 둔다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
+- 편집자는 `/editor`에서 리뷰를 붙여 넣어 AI 요약을 만들 수 있다. AI 결과는 사람이 읽고 고친 뒤에만 적용한다. '이 기기에 바로 적용'은 그 브라우저에서만 보이고, 모두에게는 '공개(PR)' → 병합으로만 반영된다.
 
 ## 계산 규칙 (src/lib/fit.ts)
 
@@ -98,8 +103,9 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 ## AI 규칙
 
 - AI는 계산 결과를 설명만 한다. 숫자를 AI에게 계산시키지 않는다.
-- 상품별 리뷰 분석은 미리 만들어 `data/review-summaries.json`에 저장한다(`REVIEW_ANALYSIS_PROMPT`). 앱이 실행 중에 리뷰를 수집하거나 AI로 분석하지 않는다.
-- 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
+- 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`, 기본 모델 Haiku)로 요약한다. 상품당 1~2원 수준이다.
+- 사용자 화면의 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
+- 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
 - API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
 - API 호출이 실패하거나 키가 없으면 `fallbackOpinion()`으로 고정 문장을 보여준다. 화면이 깨지면 안 된다.
 - 리뷰 요약이 없는 상품은 AI 리뷰 영역을 숨기고, 종합 의견은 실측만으로 만든다.
@@ -110,7 +116,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 모든 문구는 한국어 존댓말(~요체).
 - "핏 정확도"가 아니라 **"핏 유사도"**. "딱 맞아요", "보장" 같은 단정 표현 금지.
 - 비교 결과 화면에는 항상 한 줄 안내를 둔다: "실측이 비슷해도 소재와 신축성에 따라 착용감은 다를 수 있어요."
-- 상품 상세에 실측 출처(공식 페이지 링크)와 확인일을 보여준다.
+- 상품 상세에 실측 출처(공식 페이지 링크)를 보여준다. 확인일은 데이터에 있을 때만 보여준다(팀 시트 데이터는 확인일을 비워 둔다).
 - 프로모션 영역에 실제 브랜드 할인·기획전을 지어내 넣지 않는다. 제휴가 확인되기 전에는 서비스 안내나 빈 자리로 둔다.
 - 비교할 수 없는 항목은 숨기지 말고 "비교 불가"로 표시한다.
 
@@ -135,7 +141,7 @@ npm run build                          # 배포 전 빌드 확인
 
 - 새 라이브러리 추가 (필요하면 PR 설명에 이유를 쓴다)
 - DB, 인증, 크롤러 코드 추가
-- 브랜드 사이트 이미지를 직접 링크하거나 다운로드해서 쓰기
+- 브랜드 사이트 이미지를 직접 링크하기. 다운로드한 사진은 데이터 규칙의 '수업 시연용 상품 사진' 예외로만 쓰고 발표 후 지운다
 - 다른 팀원 담당 폴더를 대규모로 고치기 (필요하면 먼저 이야기한다)
 
 
