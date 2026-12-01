@@ -3,25 +3,15 @@
 // NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY가 없으면(로컬·설정 전 미리보기) 예전 시연용 로그인으로 동작한다.
 // 세션 토큰은 Supabase 라이브러리가 브라우저 localStorage("fitmap.supabase.auth")에 직접 저장한다(storage.ts 규칙의 예외).
 import { useSyncExternalStore } from "react";
-import { createClient, type AuthError, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import type { AuthError, Session } from "@supabase/supabase-js";
+import { supabaseBrowser, supabaseEnabled } from "./supabase";
 import { continueAsGuest, loginDemo, logout as clearLocalAuth, useAuth as useLocalAuth, getAuth as getLocalAuth, type Auth } from "./storage";
 
 export type { Auth };
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
 /** 실제 회원 서버(Supabase)가 연결돼 있는지 */
-export const authEnabled = Boolean(URL && KEY);
-
-let client: SupabaseClient | null = null;
-function supabase(): SupabaseClient | null {
-  if (!authEnabled || typeof window === "undefined") return null;
-  client ??= createClient(URL!, KEY!, {
-    auth: { storageKey: "fitmap.supabase.auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-  });
-  return client;
-}
+export const authEnabled = supabaseEnabled;
+const supabase = supabaseBrowser;
 
 // ---------- 세션 구독 ----------
 // undefined: 아직 확인 중, null: 로그인 안 함

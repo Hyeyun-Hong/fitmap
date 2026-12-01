@@ -14,6 +14,8 @@
 
 **회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
 
+**리뷰 바로 적용**: 편집자가 고친 리뷰 요약은 Supabase `review_overrides` 표(상품 ID → 요약 JSON) 하나에 저장해 모두에게 바로 보여준다. 이 표 말고는 DB를 만들지 않는다. 표 만드는 SQL은 `supabase/review_overrides.sql`.
+
 **만들지 않는다**: 사용자 데이터 DB(기준 옷·찜을 계정에 저장), 소셜 로그인, 회원 탈퇴·비밀번호 찾기, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
 
 ## 기술 스택
@@ -54,6 +56,7 @@ src/
     api/opinion/route.ts        # AI 종합 의견
     api/reviews/summarize/route.ts  # 편집자용 리뷰 AI 요약(EDITOR_PASSWORD 필요)
     api/reviews/publish/route.ts    # 편집자 요약을 review-summaries.json PR로 올림(GITHUB_TOKEN 필요)
+    api/reviews/apply/route.ts      # 편집자 요약을 모두에게 바로 적용·되돌리기(Supabase, SUPABASE_SECRET_KEY 필요)
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
     Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 이후 /login으로)
@@ -69,7 +72,9 @@ src/
     prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
     editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
     storage.ts                  # localStorage 접근(비회원 선택 · 시연용 로그인 기록 포함)
+    supabase.ts                 # 브라우저용 Supabase 연결(공개 키)
     auth.ts                     # 회원가입·로그인·로그아웃(Supabase), 로그인 상태 useAccount()
+    reviewOverrides.ts          # 바로 적용된 리뷰 요약 읽기, 화면에 보일 요약 useShownReview()
     data.ts                     # JSON 데이터 읽기, 카테고리 주소 정의(CATEGORY_SLUGS)
   types/
     fitmap.ts                   # 공통 타입 (팀 공유)
@@ -95,7 +100,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 상품 사진은 팀이 공식 상품 페이지에서 모은 사진을 수업 과제 시연용(비상업)으로만 쓴다. 배경을 지운 파일을 `public/images/products/<상품ID>.webp`에 두고 `imageUrl`에 적는다. 출처는 `source.note`와 `overlay-photos.json`의 `note`에 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다.
 - 트레이싱지 사진(`overlay-photos.json`)은 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다. 잘라내기가 어색한 사진은 항목을 빼서 도식 그림으로 보여준다.
 - 리뷰 요약은 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 리뷰 개수를 모르면 `reviewCount: null`, 리뷰에 언급이 없는 항목은 빈 배열이나 "언급 없음"으로 둔다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
-- 편집자는 `/editor`에서 리뷰를 붙여 넣어 AI 요약을 만들 수 있다. AI 결과는 사람이 읽고 고친 뒤에만 적용한다. '이 기기에 바로 적용'은 그 브라우저에서만 보이고, 모두에게는 '공개(PR)' → 병합으로만 반영된다.
+- 편집자는 `/editor`에서 요약을 직접 쓰거나 리뷰를 붙여 넣어 AI 요약을 만들 수 있다. AI 결과는 사람이 읽고 고친 뒤에만 적용한다. '모두에게 바로 적용'은 Supabase 표에 저장돼 바로 모두에게 보이고, '이 기기에서만 미리 보기'는 그 브라우저에서만 보인다. 화면 우선순위는 이 기기 미리 보기 > 바로 적용 > `review-summaries.json`. 발표 뒤 바로 적용된 요약을 남기려면 JSON으로 옮겨 PR로 올린다.
 
 ## 계산 규칙 (src/lib/fit.ts)
 
@@ -112,7 +117,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - AI는 계산 결과를 설명만 한다. 숫자를 AI에게 계산시키지 않는다.
 - 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`, 기본 모델 Haiku)로 요약한다. 상품당 1~2원 수준이다.
 - 사용자 화면의 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
-- 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
+- 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `SUPABASE_SECRET_KEY`는 서버에서만 쓰고 `NEXT_PUBLIC_`을 붙이지 않는다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
 - API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
 - API 호출이 실패하거나 키가 없으면 `fallbackOpinion()`으로 고정 문장을 보여준다. 화면이 깨지면 안 된다.
 - 리뷰 요약이 없는 상품은 AI 리뷰 영역을 숨기고, 종합 의견은 실측만으로 만든다.
@@ -147,7 +152,7 @@ npm run build                          # 배포 전 빌드 확인
 ## 하지 말 것
 
 - 새 라이브러리 추가 (필요하면 PR 설명에 이유를 쓴다)
-- DB, 크롤러 코드 추가. 인증은 `src/lib/auth.ts`의 Supabase Auth만 쓴다
+- DB, 크롤러 코드 추가. 인증은 `src/lib/auth.ts`의 Supabase Auth만, DB는 `review_overrides` 표만 쓴다
 - 브랜드 사이트 이미지를 직접 링크하기. 다운로드한 사진은 데이터 규칙의 '수업 시연용 상품 사진' 예외로만 쓰고 발표 후 지운다
 - 다른 팀원 담당 폴더를 대규모로 고치기 (필요하면 먼저 이야기한다)
 

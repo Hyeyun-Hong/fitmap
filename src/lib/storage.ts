@@ -379,8 +379,8 @@ export function useMinSimilarity(): number | null {
 }
 
 // ---------- 편집자가 이 기기에 적용한 리뷰 요약 ----------
-// /editor에서 AI로 만든 요약을 배포 전에 바로 화면에서 확인하려고 쓴다.
-// 공개 반영은 data/review-summaries.json(PR 병합)으로만 한다.
+// /editor에서 만든 요약을 이 브라우저에서만 미리 보려고 쓴다.
+// 모두에게 보이게 하려면 '모두에게 바로 적용'(Supabase, reviewOverrides.ts)을 쓴다.
 
 const EDITOR_REVIEWS = "fitmap.editorReviews.v1";
 
@@ -404,10 +404,4 @@ export function removeEditorReview(productId: string) {
 export function useEditorReviews(): Record<string, ReviewSummary> | null {
   const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(EDITOR_REVIEWS) ?? "", getServerSnapshot);
   return useMemo(() => (raw === null ? null : readEditorReviews()), [raw]);
-}
-
-/** 화면에 보여줄 리뷰 요약: 이 기기에 적용한 편집본이 있으면 그것, 없으면 배포된 데이터 */
-export function useShownReview(productId: string, published: ReviewSummary | null): ReviewSummary | null {
-  const local = useEditorReviews();
-  return local?.[productId] ?? published;
 }

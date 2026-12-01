@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReviewSummary } from "@/types/fitmap";
 import { removeEditorReview, saveEditorReview, useEditorReviews } from "@/lib/storage";
+import { reloadReviewOverrides, useReviewOverrides } from "@/lib/reviewOverrides";
 import ReviewCard from "@/components/ReviewCard";
 
 type Item = { id: string; label: string; published: ReviewSummary | null };
@@ -26,13 +27,14 @@ const SIZE_FEEL: ReviewSummary["sizeFit"]["overall"][] = ["언급 없음", "작�
 
 export default function EditorView({ items }: { items: Item[] }) {
   const local = useEditorReviews();
+  const live = useReviewOverrides();
   const [password, setPassword] = useState("");
   const [query, setQuery] = useState("");
   const [productId, setProductId] = useState(items[0]?.id ?? "");
   const [reviews, setReviews] = useState("");
   const [draft, setDraft] = useState<ReviewSummary | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [busy, setBusy] = useState<"" | "ai" | "publish">("");
+  const [busy, setBusy] = useState<"" | "ai" | "publish" | "apply">("");
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string; href?: string } | null>(null);
 
   const shown = useMemo(() => {
@@ -40,6 +42,8 @@ export default function EditorView({ items }: { items: Item[] }) {
     return q ? items.filter((it) => (it.id + it.label).toLowerCase().replace(/\s+/g, "").includes(q)) : items;
   }, [items, query]);
   const current = items.find((it) => it.id === productId);
+  // 지금 모두에게 보이는 요약: 바로 적용된 것이 있으면 그것, 없으면 배포된 데이터
+  const shownNow = live?.[productId] ?? current?.published ?? null;
 
   const pickProduct = (id: string) => {
     setProductId(id);
@@ -80,11 +84,48 @@ export default function EditorView({ items }: { items: Item[] }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "공개 반영에 실패했어요.");
-      setMsg({ tone: "ok", text: "공개 반영 PR에 올렸어요. 팀원이 병합하면 1~2분 뒤 모두에게 보여요.", href: data.prUrl ?? undefined });
+      setMsg({ tone: "ok", text: "데이터 파일 기록 PR을 올렸어요. 병합하면 다음 배포부터 원래 데이터로 남아요.", href: data.prUrl ?? undefined });
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "공개 반영에 실패했어요." });
     } finally {
       setBusy("");
+    }
+  }
+
+  async function applyAll() {
+    if (!draft) return;
+    setBusy("apply");
+    setMsg(null);
+    try {
+      const res = await fetch("/api/reviews/apply", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password, review: { ...draft, oneLine: draft.oneLine?.trim() } }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "적용에 실패했어요.");
+      removeEditorReview(productId);
+      await reloadReviewOverrides();
+      setMsg({ tone: "ok", text: "모두에게 바로 적용했어요. 다른 사람은 상품 페이지를 새로 열면 보여요." });
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "적용에 실패했어요." });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function revertAll(id: string) {
+    setMsg(null);
+    const res = await fetch("/api/reviews/apply", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password, productId: id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) setMsg({ tone: "err", text: data.error ?? "되돌리기에 실패했어요." });
+    else {
+      await reloadReviewOverrides();
+      setMsg({ tone: "ok", text: "원래 요약으로 되돌렸어요." });
     }
   }
 
@@ -94,7 +135,7 @@ export default function EditorView({ items }: { items: Item[] }) {
   return (
     <div className="space-y-5 px-5 pb-10 pt-2">
       <p className="text-sm text-neutral-500">
-        상품을 고르고 모은 리뷰를 붙여 넣으면 AI가 한두 줄로 요약해요. 확인하고 고친 뒤에 화면에 반영해요.
+        상품을 고르고 요약을 직접 쓰거나, 모은 리뷰를 붙여 넣어 AI로 요약해요. 확인하고 고친 뒤 ‘모두에게 바로 적용’을 누르면 바로 반영돼요.
       </p>
 
       <label className="block space-y-1">
@@ -124,12 +165,14 @@ export default function EditorView({ items }: { items: Item[] }) {
           {(shown.some((it) => it.id === productId) || !current ? shown : [current, ...shown]).map((it) => (
             <option key={it.id} value={it.id}>
               {it.id} · {it.label}
-              {local?.[it.id] ? " (이 기기 적용됨)" : it.published ? " (요약 있음)" : ""}
+              {local?.[it.id] ? " (이 기기 미리 보기)" : live?.[it.id] ? " (바로 적용됨)" : it.published ? " (요약 있음)" : ""}
             </option>
           ))}
         </select>
-        {current?.published?.oneLine ? (
-          <p className="rounded-lg bg-neutral-50 p-2 text-xs text-neutral-500">지금 공개된 요약: {current.published.oneLine}</p>
+        {shownNow?.oneLine ? (
+          <p className="rounded-lg bg-neutral-50 p-2 text-xs text-neutral-500">
+            지금 모두에게 보이는 요약{live?.[productId] ? "(바로 적용됨)" : ""}: {shownNow.oneLine}
+          </p>
         ) : null}
       </div>
 
@@ -157,7 +200,8 @@ export default function EditorView({ items }: { items: Item[] }) {
         </button>
         <button
           onClick={() => {
-            setDraft(current?.published ? { ...current.published, source: blank(productId).source } : blank(productId));
+            const base = local?.[productId] ?? shownNow;
+            setDraft(base ? { ...base, source: blank(productId).source } : blank(productId));
             setUsage(null);
           }}
           className="rounded-xl border border-neutral-200 px-3 text-sm"
@@ -217,23 +261,30 @@ export default function EditorView({ items }: { items: Item[] }) {
           <div className="rounded-xl bg-white">
             <ReviewCard review={draft} />
           </div>
+          <button
+            disabled={!ready || busy !== "" || !password}
+            onClick={applyAll}
+            className="w-full rounded-xl bg-neutral-900 py-3 text-sm font-bold text-white disabled:opacity-40"
+          >
+            {busy === "apply" ? "적용하는 중이에요…" : "모두에게 바로 적용"}
+          </button>
           <div className="grid grid-cols-2 gap-2">
             <button
               disabled={!ready}
               onClick={() => {
                 saveEditorReview({ ...draft, oneLine: draft.oneLine?.trim() });
-                setMsg({ tone: "ok", text: "이 기기 화면에 바로 적용했어요.", href: undefined });
+                setMsg({ tone: "ok", text: "이 브라우저에서만 미리 보이게 했어요.", href: undefined });
               }}
-              className="rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-40"
+              className="rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold disabled:opacity-40"
             >
-              이 기기에 바로 적용
+              이 기기에서만 미리 보기
             </button>
             <button
               disabled={!ready || busy !== "" || !password}
               onClick={publish}
-              className="rounded-xl border border-neutral-900 py-3 text-sm font-bold disabled:opacity-40"
+              className="rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold disabled:opacity-40"
             >
-              {busy === "publish" ? "올리는 중이에요…" : "모두에게 공개(PR)"}
+              {busy === "publish" ? "올리는 중이에요…" : "데이터 파일에 기록(PR)"}
             </button>
           </div>
           <button
@@ -248,9 +299,28 @@ export default function EditorView({ items }: { items: Item[] }) {
         </section>
       ) : null}
 
+      {live && Object.keys(live).length ? (
+        <section className="space-y-2">
+          <h2 className="text-sm font-bold">모두에게 바로 적용된 요약</h2>
+          <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
+            {Object.keys(live).map((id) => (
+              <li key={id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <button onClick={() => pickProduct(id)} className="truncate text-left">
+                  {items.find((it) => it.id === id)?.label ?? id}
+                </button>
+                <button onClick={() => revertAll(id)} disabled={!password} className="shrink-0 text-xs text-rose-600 disabled:opacity-40">
+                  원래대로
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-neutral-400">&apos;원래대로&apos;를 누르면 배포된 원래 요약으로 돌아가요. 비밀번호를 먼저 넣어 주세요.</p>
+        </section>
+      ) : null}
+
       {appliedIds.length ? (
         <section className="space-y-2">
-          <h2 className="text-sm font-bold">이 기기에만 적용된 요약</h2>
+          <h2 className="text-sm font-bold">이 기기에서만 미리 보는 요약</h2>
           <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
             {appliedIds.map((id) => (
               <li key={id} className="flex items-center justify-between gap-2 py-2 text-sm">
@@ -263,7 +333,7 @@ export default function EditorView({ items }: { items: Item[] }) {
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-neutral-400">이 기기에 적용한 요약은 이 브라우저에서만 보여요. 모두에게 보이려면 공개(PR)를 눌러 주세요.</p>
+          <p className="text-[11px] text-neutral-400">이 브라우저에서만 보여요. 모두에게 보이려면 ‘모두에게 바로 적용’을 눌러 주세요.</p>
         </section>
       ) : null}
     </div>
