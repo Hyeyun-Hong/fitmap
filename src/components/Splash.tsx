@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getAuth, markSplashSeen } from "@/lib/storage";
+import { markSplashSeen } from "@/lib/storage";
+import { getAccount } from "@/lib/auth";
 import { LogoMark } from "./Logo";
 
 /**
@@ -18,7 +19,7 @@ export default function Splash() {
     markSplashSeen();
     const t = setTimeout(() => {
       setGone(true);
-      if (pathname === "/" && getAuth() === null) router.replace("/login");
+      if (pathname === "/") getAccount().then((a) => a === null && router.replace("/login"));
     }, 1500);
     return () => clearTimeout(t);
     // 처음 한 번만
