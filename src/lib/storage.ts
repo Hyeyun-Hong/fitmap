@@ -2,6 +2,8 @@
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
 import type { Category, ReferenceGarment } from "../types/fitmap";
+import { monthKey, takeCompareSlot, tierById, usageForMonth } from "./grade";
+import type { CompareUsage, Tier, TierId } from "./grade";
 
 const KEY = "fitmap.references.v1";
 const EVT = "fitmap-references";
@@ -213,3 +215,112 @@ export const useLikes = () => useIds(LIKES);
 export const useBrandLikes = () => useIds(BRAND_LIKES);
 /** 최근 본 상품 ID(최신순). 서버 렌더링 중에는 null */
 export const useRecent = () => useIds(RECENT);
+
+// ---------- 구독 등급(목업) · 월 핏 비교 사용량 ----------
+// 결제 없이 고른 등급만 저장한다. 등급 정의와 한도 계산은 grade.ts
+
+const TIER = "fitmap.tier.v1";
+const USAGE = "fitmap.compareUsage.v1";
+const PLAN_EVT = "fitmap-plan";
+
+function readJson(key: string): unknown {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  localStorage.setItem(key, JSON.stringify(value));
+  window.dispatchEvent(new Event(PLAN_EVT));
+}
+
+/** 현재 등급. 저장값이 없거나 모르는 값이면 Fit Beginner */
+export const getTier = (): Tier => tierById(readJson(TIER));
+
+/** 등급 변경(목업). 결제 없이 저장만 한다 */
+export function setTier(id: TierId) {
+  writeJson(TIER, tierById(id).id);
+}
+
+/** 이번 달 사용 기록. 지난달 기록이면 0회로 본다 */
+export const getCompareUsage = (): CompareUsage => usageForMonth(readJson(USAGE), monthKey());
+
+/**
+ * "핏 비교하기"를 눌렀을 때 호출. 이번 달 처음 보는 상품이면 1회 차감하고 true.
+ * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false
+ */
+export function startCompare(productId: string): boolean {
+  const { ok, usage } = takeCompareSlot(getTier(), getCompareUsage(), productId);
+  if (ok) writeJson(USAGE, usage);
+  return ok;
+}
+
+const subscribePlan = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(PLAN_EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(PLAN_EVT, cb);
+  };
+};
+
+/** 현재 등급. 서버 렌더링 중에는 null */
+export function useTier(): Tier | null {
+  const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(TIER) ?? "", getServerSnapshot);
+  return useMemo(() => (raw === null ? null : getTier()), [raw]);
+}
+
+/** 이번 달 핏 비교 사용 기록. 서버 렌더링 중에는 null */
+export function useCompareUsage(): CompareUsage | null {
+  const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(USAGE) ?? "", getServerSnapshot);
+  return useMemo(() => (raw === null ? null : getCompareUsage()), [raw]);
+}
+
+// ---------- 홈 추천 최소 핏 유사도 (0~100 정수) ----------
+// 0이면 거르지 않는다. 홈 추천 슬라이드에만 쓴다.
+
+const MIN_SIM = "fitmap.minSimilarity.v1";
+const MIN_SIM_EVT = "fitmap-min-similarity";
+
+/** 0~100으로 맞추고 반올림한다 */
+const clampPercent = (v: number) => Math.min(100, Math.max(0, Math.round(v)));
+
+/** 저장값 해석. 없거나 숫자가 아니거나 0~100 정수가 아니면 0 */
+function parseMinSimilarity(raw: string | null): number {
+  if (raw === null || raw.trim() === "") return 0;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 100 ? n : 0;
+}
+
+/** 홈 추천 최소 핏 유사도(%) */
+export const getMinSimilarity = (): number => {
+  try {
+    return parseMinSimilarity(localStorage.getItem(MIN_SIM));
+  } catch {
+    return 0;
+  }
+};
+
+/** 저장 전에 반올림하고 0~100으로 맞춘다. 숫자가 아니면 저장하지 않는다 */
+export function setMinSimilarity(v: number) {
+  if (!Number.isFinite(v)) return;
+  localStorage.setItem(MIN_SIM, String(clampPercent(v)));
+  window.dispatchEvent(new Event(MIN_SIM_EVT));
+}
+
+const subscribeMinSim = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(MIN_SIM_EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(MIN_SIM_EVT, cb);
+  };
+};
+
+/** 홈 추천 최소 핏 유사도(%). 서버 렌더링 중에는 null */
+export function useMinSimilarity(): number | null {
+  return useSyncExternalStore(subscribeMinSim, getMinSimilarity, getServerSnapshot);
+}

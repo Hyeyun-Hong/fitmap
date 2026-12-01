@@ -3,13 +3,14 @@ import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { compareProduct } from "@/lib/fit";
-import { CATEGORY_LABEL, getOverlayPhoto, sourceProductOf } from "@/lib/data";
+import { CATEGORY_LABEL, getOverlayPhoto } from "@/lib/data";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
 import OpinionCard from "@/components/OpinionCard";
 import ReviewCard from "@/components/ReviewCard";
+import CompareGate from "@/components/CompareGate";
 
 export default function CompareView({ product, review }: { product: Product; review: ReviewSummary | null }) {
   const refs = useReferences();
@@ -20,6 +21,7 @@ export default function CompareView({ product, review }: { product: Product; rev
   const result = useMemo(() => (reference ? compareProduct(reference, product) : null), [reference, product]);
   const shownLabel = size && result?.bySize.some((s) => s.sizeLabel === size) ? size : result?.recommendedSize;
   const shown = result?.bySize.find((s) => s.sizeLabel === shownLabel);
+  const best = result?.bySize.find((s) => s.sizeLabel === result.recommendedSize);
 
   if (refs === null) return null;
 
@@ -42,6 +44,8 @@ export default function CompareView({ product, review }: { product: Product; rev
             </div>
           </div>
 
+          {/* 주소로 바로 들어와도 "핏 비교하기"를 눌러야 열린다. 사이즈 바꿔 보기는 차감하지 않는다 */}
+          <CompareGate productId={product.id} similarity={best?.similarity ?? null}>
           {result.bySize.length > 0 ? (
             <section>
               <p className="mb-2 text-xs text-neutral-500">사이즈를 눌러 비교해 보세요</p>
@@ -72,7 +76,6 @@ export default function CompareView({ product, review }: { product: Product; rev
                 lengthBasis={product.measurementBasis?.length}
                 refLengthBasis={reference?.measurementBasis?.length}
                 photo={getOverlayPhoto(product.id)}
-                refPhoto={reference ? getOverlayPhoto(sourceProductOf(reference)?.id ?? "") : null}
               />
               <div className="rounded-xl bg-white p-3">
                 <p className="mb-3 text-sm font-semibold">부위별 차이</p>
@@ -94,6 +97,7 @@ export default function CompareView({ product, review }: { product: Product; rev
               <ReviewCard review={review} />
             </section>
           ) : null}
+          </CompareGate>
 
           <p className="text-[11px] leading-relaxed text-neutral-400">
             핏 유사도는 기준 옷과 실측이 얼마나 비슷한지를 나타낸 값이에요. 실측이 비슷해도 소재와 신축성에 따라 착용감은 다를 수 있어요.

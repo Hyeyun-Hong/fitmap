@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { products } from "@/lib/data";
+import { useMinSimilarity } from "@/lib/storage";
 import { bySimilarity, useScored, type Scored } from "@/lib/useSimilarity";
 import { simText } from "@/components/SimilarityBadge";
 import ProductImage from "@/components/ProductImage";
@@ -15,6 +16,7 @@ const GAP = 12; // 슬라이드 사이 간격(px), 아래 gap-3과 같게 유지
 export default function HomeClient() {
   const { refs, scored } = useScored(products);
   const hasRef = (refs ?? []).length > 0;
+  const minSimilarity = useMinSimilarity(); // 마이페이지에서 정한 최소 핏 유사도(%). 기준 옷이 있을 때만 적용
 
   // 기준 옷으로 등록한 상품(상품에서 불러오기)은 추천에서 뺀다. 직접 입력한 기준 옷은 sourceProductId가 없어 해당 없음
   const ownedIds = useMemo(
@@ -22,17 +24,32 @@ export default function HomeClient() {
     [refs],
   );
 
-  // 기준 옷이 있으면 유사도 순, 없으면 실측이 있는 상품을 데이터 순서대로 보여준다.
-  // 제외는 자르기 전에 해서 MAX_PICKS개를 채운다.
+  // 기준 옷이 있으면 최소 핏 유사도 이상인 상품을 유사도 순, 없으면 실측이 있는 상품을 데이터 순서대로 보여준다.
+  // 제외·거르기는 자르기 전에 해서 MAX_PICKS개를 채운다.
   const picks = useMemo(() => {
     const candidates = scored.filter((s) => !ownedIds.has(s.product.id));
+    const min = minSimilarity ?? 0;
     return hasRef
-      ? candidates.filter((s) => s.similarity !== null).sort(bySimilarity).slice(0, MAX_PICKS)
+      ? candidates
+          .filter((s) => s.similarity !== null && s.similarity >= min)
+          .sort(bySimilarity)
+          .slice(0, MAX_PICKS)
       : candidates.filter((s) => s.product.measurementStatus !== "none").slice(0, MAX_PICKS);
-  }, [scored, hasRef, ownedIds]);
+  }, [scored, hasRef, ownedIds, minSimilarity]);
 
   // 서버 렌더링 중에는 자리만 잡아 둔다
-  if (refs === null) return <div className="h-[30rem]" aria-hidden />;
+  if (refs === null || minSimilarity === null) return <div className="h-[30rem]" aria-hidden />;
+
+  if (picks.length === 0 && hasRef && minSimilarity > 0) {
+    return (
+      <div className="mx-5 mt-4 rounded-2xl bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">
+        <p>설정한 유사도 {minSimilarity}% 이상인 상품이 없어요.</p>
+        <Link href="/mypage/recommend" className="mt-3 inline-block font-semibold text-neutral-700 underline underline-offset-2">
+          기준 바꾸기
+        </Link>
+      </div>
+    );
+  }
 
   if (picks.length === 0) {
     return (
@@ -182,7 +199,6 @@ function HeroCarousel({ items, hasRef }: { items: Scored[]; hasRef: boolean }) {
           <p className="mt-0.5 text-xs text-neutral-500">
             내 기준 옷 대비 핏 유사도{" "}
             <span className={`text-sm font-bold ${simText(cur.similarity)}`}>{cur.similarity}%</span>
-            {cur.size ? ` (${cur.size} 사이즈)` : ""}
           </p>
         ) : null}
       </Link>
