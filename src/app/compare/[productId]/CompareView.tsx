@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
-import { primaryOf, useReferences, useShownReview } from "@/lib/storage";
+import { primaryOf, useReferences } from "@/lib/storage";
+import { useShownReview } from "@/lib/reviewOverrides";
 import { compareProduct } from "@/lib/fit";
 import { CATEGORY_LABEL, getOverlayPhoto } from "@/lib/data";
 import RefPicker from "@/components/RefPicker";
