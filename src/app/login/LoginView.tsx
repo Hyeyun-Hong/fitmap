@@ -1,58 +1,52 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { continueAsGuest, loginDemo } from "@/lib/storage";
-import { LogoMark } from "@/components/Logo";
+import { authEnabled, continueAsGuest, signIn } from "@/lib/auth";
+import AuthShell, { inputClass, primaryButton } from "@/components/AuthShell";
 
-// 발표 시연용 로그인. 서버 인증 없이 이 기기에 이메일만 남기고, 비밀번호는 저장하지 않는다.
 export default function LoginView() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length >= 4;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length >= 6;
 
   return (
-    <main className="flex flex-1 flex-col px-6 pb-8 pt-10">
-      <div className="flex flex-col items-center text-center">
-        <LogoMark size={64} />
-        <h1 className="mt-4 text-xl font-black tracking-[0.25em]">FIT MAP</h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          만족했던 옷 한 벌이면
-          <br />
-          다른 브랜드 옷의 핏도 가늠할 수 있어요
-        </p>
-      </div>
-
+    <AuthShell
+      footer={
+        authEnabled
+          ? "기준 옷과 찜은 지금은 이 기기에 저장돼요. 로그인과 상관없이 이 기기에서 계속 볼 수 있어요."
+          : "회원 서버가 아직 연결되지 않아 시연용 로그인으로 동작해요. 이 기기에 이메일만 저장하고 비밀번호는 저장하지 않아요."
+      }
+    >
       <form
         className="mt-10 space-y-3"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          if (!valid) return;
-          loginDemo(email);
-          router.replace("/");
+          if (!valid || busy) return;
+          setBusy(true);
+          setError("");
+          const r = await signIn(email, password);
+          setBusy(false);
+          if (r.ok) router.replace("/");
+          else setError(r.message);
         }}
       >
-        <input
-          type="email"
-          inputMode="email"
-          autoComplete="username"
-          placeholder="이메일"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-[15px]"
-        />
-        <input
-          type="password"
-          autoComplete="current-password"
-          placeholder="비밀번호"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-[15px]"
-        />
-        <button disabled={!valid} className="w-full rounded-xl bg-neutral-900 py-3.5 text-[15px] font-bold text-white disabled:opacity-30">
-          로그인
+        <input type="email" inputMode="email" autoComplete="username" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+        <input type="password" autoComplete="current-password" placeholder="비밀번호(6자 이상)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        <button disabled={!valid || busy} className={primaryButton}>
+          {busy ? "로그인하는 중이에요…" : "로그인"}
         </button>
       </form>
+      <p className="mt-4 text-center text-sm text-neutral-500">
+        아직 회원이 아니신가요?{" "}
+        <Link href="/signup" className="font-semibold text-neutral-900 underline">
+          회원가입
+        </Link>
+      </p>
 
       <div className="my-6 flex items-center gap-3 text-xs text-neutral-400">
         <span className="h-px flex-1 bg-neutral-200" />
@@ -68,12 +62,6 @@ export default function LoginView() {
       >
         비회원으로 둘러보기
       </button>
-
-      <p className="mt-auto pt-10 text-center text-[11px] leading-relaxed text-neutral-400">
-        발표 시연용 로그인이에요. 실제 계정은 만들지 않고 이 기기에 이메일만 저장해요.
-        <br />
-        비밀번호는 저장하지 않아요. 기준 옷과 찜은 로그인 여부와 상관없이 이 기기에 남아요.
-      </p>
-    </main>
+    </AuthShell>
   );
 }

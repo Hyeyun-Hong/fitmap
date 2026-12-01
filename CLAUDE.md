@@ -12,7 +12,9 @@
 
 **시간이 남으면**: 비교함, 측정 가이드 그림, 실제 브랜드 프로모션(제휴 확인 후), 등급 기준 확정.
 
-**만들지 않는다**: 실제 로그인·회원가입(시연용 로그인 화면만 두고 이 기기 localStorage에 이메일만 저장), 데이터베이스, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
+**회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
+
+**만들지 않는다**: 사용자 데이터 DB(기준 옷·찜을 계정에 저장), 소셜 로그인, 회원 탈퇴·비밀번호 찾기, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
 
 ## 기술 스택
 
@@ -20,6 +22,7 @@
 - 데이터: `data/*.json` 파일 (DB 없음)
 - 기준 옷 · 찜 · 최근 본 상품 저장: 브라우저 localStorage (`src/lib/storage.ts`에서만 접근)
 - AI: Next.js API Route `src/app/api/opinion/route.ts`에서 Claude API 호출
+- 회원: Supabase Auth(`@supabase/supabase-js`), `src/lib/auth.ts`에서만 접근. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(브라우저에 노출돼도 되는 공개 키). 세션 토큰은 라이브러리가 localStorage `fitmap.supabase.auth`에 직접 저장한다(storage.ts 규칙의 예외)
 - 배포: GitHub → Vercel 자동 배포
 
 ## 폴더 구조 (IA 기준)
@@ -29,7 +32,8 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
-    login/page.tsx              # 시연용 로그인 · 비회원으로 둘러보기(서버 인증 없음, 비밀번호 저장 안 함)
+    login/page.tsx              # 로그인 · 비회원으로 둘러보기
+    signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색
     category/[slug]/page.tsx    # 카테고리별 상품 (top, tshirt, bottom, denim, outer …)
     brands/page.tsx             # 브랜드 전체
@@ -64,7 +68,8 @@ src/
     grade.ts                    # 마이페이지 등급(시안)
     prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
     editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
-    storage.ts                  # localStorage 접근
+    storage.ts                  # localStorage 접근(비회원 선택 · 시연용 로그인 기록 포함)
+    auth.ts                     # 회원가입·로그인·로그아웃(Supabase), 로그인 상태 useAccount()
     data.ts                     # JSON 데이터 읽기, 카테고리 주소 정의(CATEGORY_SLUGS)
   types/
     fitmap.ts                   # 공통 타입 (팀 공유)
@@ -142,7 +147,7 @@ npm run build                          # 배포 전 빌드 확인
 ## 하지 말 것
 
 - 새 라이브러리 추가 (필요하면 PR 설명에 이유를 쓴다)
-- DB, 인증, 크롤러 코드 추가
+- DB, 크롤러 코드 추가. 인증은 `src/lib/auth.ts`의 Supabase Auth만 쓴다
 - 브랜드 사이트 이미지를 직접 링크하기. 다운로드한 사진은 데이터 규칙의 '수업 시연용 상품 사진' 예외로만 쓰고 발표 후 지운다
 - 다른 팀원 담당 폴더를 대규모로 고치기 (필요하면 먼저 이야기한다)
 

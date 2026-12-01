@@ -4,7 +4,8 @@ import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
 import ReferenceCard from "./ReferenceCard";
-import { primaryOf, useAuth, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import { primaryOf, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import { useAccount } from "@/lib/auth";
 import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
 import { CATEGORY_LABEL, getBrand, getProduct } from "@/lib/data";
 import type { Brand, Category, Product } from "@/types/fitmap";
@@ -12,7 +13,7 @@ import type { Brand, Category, Product } from "@/types/fitmap";
 export default function MyPage() {
   const refs = useReferences();
   const tier = useTier();
-  const auth = useAuth();
+  const auth = useAccount();
   const usage = useCompareUsage();
   const likes = useLikes();
   const brandLikes = useBrandLikes();

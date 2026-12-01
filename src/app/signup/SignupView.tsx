@@ -1,0 +1,77 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { authEnabled, signUp } from "@/lib/auth";
+import AuthShell, { inputClass, primaryButton } from "@/components/AuthShell";
+
+export default function SignupView() {
+  const router = useRouter();
+  const [nickname, setNickname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState("");
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const hint =
+    password && password.length < 6 ? "비밀번호는 6자 이상으로 정해 주세요." : confirm && confirm !== password ? "비밀번호가 서로 달라요." : "";
+  const valid = nickname.trim().length >= 1 && nickname.trim().length <= 12 && emailOk && password.length >= 6 && confirm === password;
+
+  if (sentTo) {
+    return (
+      <AuthShell title="거의 다 됐어요">
+        <div className="mt-10 space-y-4 text-center">
+          <p className="text-[15px] leading-relaxed">
+            <b>{sentTo}</b>로 가입 인증 메일을 보냈어요.
+            <br />
+            메일의 링크를 누른 뒤 로그인해 주세요.
+          </p>
+          <p className="text-xs text-neutral-400">메일이 안 보이면 스팸함도 확인해 주세요.</p>
+          <Link href="/login" className={`block ${primaryButton}`}>
+            로그인하러 가기
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      title="회원가입하고 내 핏 기준을 만들어 보세요"
+      footer={authEnabled ? "가입하면 이메일과 닉네임만 저장해요. 기준 옷과 찜은 지금은 이 기기에 저장돼요." : "회원 서버가 아직 연결되지 않아 시연용으로 동작해요. 실제 계정은 만들지 않아요."}
+    >
+      <form
+        className="mt-10 space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!valid || busy) return;
+          setBusy(true);
+          setError("");
+          const r = await signUp(email, password, nickname);
+          setBusy(false);
+          if (!r.ok) setError(r.message);
+          else if (r.needsConfirm) setSentTo(email.trim());
+          else router.replace("/");
+        }}
+      >
+        <input autoComplete="nickname" maxLength={12} placeholder="닉네임(12자 이내)" value={nickname} onChange={(e) => setNickname(e.target.value)} className={inputClass} />
+        <input type="email" inputMode="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+        <input type="password" autoComplete="new-password" placeholder="비밀번호(6자 이상)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        <input type="password" autoComplete="new-password" placeholder="비밀번호 확인" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass} />
+        {hint || error ? <p className="text-sm text-rose-600">{error || hint}</p> : null}
+        <button disabled={!valid || busy} className={primaryButton}>
+          {busy ? "가입하는 중이에요…" : "가입하기"}
+        </button>
+      </form>
+      <p className="mt-4 text-center text-sm text-neutral-500">
+        이미 회원이신가요?{" "}
+        <Link href="/login" className="font-semibold text-neutral-900 underline">
+          로그인
+        </Link>
+      </p>
+    </AuthShell>
+  );
+}

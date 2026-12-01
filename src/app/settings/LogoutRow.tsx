@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { logout, useAuth } from "@/lib/storage";
+import { signOut, useAccount } from "@/lib/auth";
 
 export default function LogoutRow() {
-  const auth = useAuth();
+  const auth = useAccount();
   const router = useRouter();
   if (auth === undefined) return <li className="h-[57px]" />;
   if (auth?.mode !== "member") {
@@ -20,8 +20,8 @@ export default function LogoutRow() {
   return (
     <li>
       <button
-        onClick={() => {
-          logout();
+        onClick={async () => {
+          await signOut();
           router.replace("/login");
         }}
         className="flex w-full items-center justify-between py-4 text-left text-[15px]"

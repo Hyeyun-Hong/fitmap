@@ -240,7 +240,8 @@ function writeAuth(v: Auth | null) {
 
 /** 로그인 여부. 아직 고르지 않았으면 null */
 export const getAuth = readAuth;
-export const loginDemo = (email: string) => writeAuth({ mode: "member", email: email.trim(), name: email.trim().split("@")[0] });
+export const loginDemo = (email: string, name?: string) =>
+  writeAuth({ mode: "member", email: email.trim(), name: name?.trim() || email.trim().split("@")[0] });
 export const continueAsGuest = () => writeAuth({ mode: "guest" });
 export const logout = () => writeAuth(null);
 
