@@ -39,7 +39,7 @@ for (const p of products) {
 }
 
 // ---------- 리뷰 분석 ----------
-const OVERALL = ["작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림"];
+const OVERALL = ["작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림", "언급 없음"];
 const STRETCH = ["있음", "약간", "없음", "언급 없음"];
 const CONF = ["높음", "보통", "낮음"];
 const PARTS = ["어깨", "가슴", "기장", "소매", "허리", "허벅지", "밑위", "밑단"];
@@ -54,7 +54,8 @@ if (!Array.isArray(reviews)) {
     if (!productIds.has(r?.productId)) err(at, "productId가 products.json에 없어요");
     if (seen.has(r?.productId)) err(at, "같은 상품의 리뷰 분석이 두 번 들어 있어요");
     seen.add(r?.productId);
-    if (!Number.isInteger(r?.reviewCount) || r.reviewCount < 0) err(at, "reviewCount는 0 이상의 정수여야 해요");
+    if (r?.reviewCount !== null && (!Number.isInteger(r?.reviewCount) || r.reviewCount < 0)) err(at, "reviewCount는 0 이상의 정수나 null(개수 모름)이어야 해요");
+    if (r?.oneLine !== undefined && (!isStr(r.oneLine) || r.oneLine.length > 160)) err(at, "oneLine은 160자 이내 문장이어야 해요");
 
     const sf = r?.sizeFit ?? {};
     if (!OVERALL.includes(sf.overall)) err(at, `sizeFit.overall은 ${OVERALL.join(" / ")} 중 하나여야 해요 (지금: "${sf.overall}")`);
@@ -95,7 +96,7 @@ else
     const at = `트레이싱지 사진 ${o?.productId ?? `#${i + 1}`}`;
     const p = products.find((x) => x.id === o?.productId);
     if (!p) err(at, "productId가 products.json에 없어요");
-    if (!isStr(o?.src) || !o.src.startsWith("/")) err(at, "src는 /images/overlay/… 처럼 /로 시작해야 해요");
+    if (!isStr(o?.src) || !o.src.startsWith("/")) err(at, "src는 /images/products/… 처럼 /로 시작해야 해요");
     else if (!existsSync(join(root, "public", o.src))) err(at, `public${o.src} 파일이 없어요`);
     if (!(o?.width > 0 && o?.height > 0)) err(at, "width, height(사진 픽셀 크기)를 적어 주세요");
     const c = o?.calib ?? {};

@@ -174,9 +174,12 @@ export interface ComparisonResult {
 /** 상품별 리뷰 분석 결과 (사전 생성, data/review-summaries.json) */
 export interface ReviewSummary {
   productId: string;
-  reviewCount: number;
+  /** 분석한 리뷰 수. 팀이 읽고 정리해 개수를 모르면 null */
+  reviewCount: number | null;
+  /** 한두 줄 요약(화면 맨 위에 크게 보여준다) */
+  oneLine?: string;
   sizeFit: {
-    overall: "작게 느껴짐" | "정사이즈" | "크게 느껴짐" | "의견 갈림";
+    overall: "작게 느껴짐" | "정사이즈" | "크게 느껴짐" | "의견 갈림" | "언급 없음";
     ratio: { small: number; true: number; large: number };
     byPart: { part: string; note: string }[];
     stretch: "있음" | "약간" | "없음" | "언급 없음";
@@ -205,7 +208,7 @@ export interface AiOpinion {
  */
 export interface OverlayPhoto {
   productId: string;
-  /** public 기준 경로. 예: /images/overlay/P024.webp (배경을 지운 PNG/WebP) */
+  /** public 기준 경로. 예: /images/products/P101.webp (배경을 지운 PNG/WebP) */
   src: string;
   width: number;
   height: number;

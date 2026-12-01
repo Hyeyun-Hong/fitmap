@@ -1,1 +1,2927 @@
-[]
+[
+ {
+  "productId": "P101",
+  "reviewCount": null,
+  "oneLine": "착용감 부하지않음, 착용시 재질 좋음, 크롭한 기장, 정핏으로 가야 이쁨, 크거나 작으면 별로임.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P102",
+  "reviewCount": null,
+  "oneLine": "가성비아이템, 정사이즈, 사진과는 다르게 버건디색, 한사이즈 업하거나 다운하면 별로, 소재나 질보다 색감으로 입는 가성비아이템.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P103",
+  "reviewCount": null,
+  "oneLine": "사이즈 조금 큼, 디테일 굿, 정사이즈로 가는게 맞으나 조금 여유롭거나 크다고 느낄 수 있음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P104",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 신축성 좋음, 생각보다 얇음,착용감 좋음. 가끔 허리 부분의 시보리로 인해 상체가 부해보일 수 있음. 일부 세탁 후 밑단이 말리는 현상 발생.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "있음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P105",
+  "reviewCount": null,
+  "oneLine": "러닝 등산용, 정사이즈 추천, 핏하게 입을 수 있음, 일부 팔이 조금 길게 나왔다는 평, 기장이 여타 다른 L사이즈보다 밴딩이 있어서 그런지 짧은 편.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P106",
+  "reviewCount": null,
+  "oneLine": "전체적으로 여유있음, 바지가 뻣뻣하기에 핏이 잘잡힘, 다른 커프드 팬츠보다 밑단이 덜 넓음, 사이즈는 정사이즈로 가면 가장 베스트.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P107",
+  "reviewCount": null,
+  "oneLine": "허리 사이즈에 맞추면 총장이 매우 길게 나옴, 수선 없이는 못입는 키큰 사람들을 위한 옷임.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P108",
+  "reviewCount": null,
+  "oneLine": "정사이즈로 가면 예쁨, 신축성 적당함. 색감이 화면과 거의 비슷함. 레이어드 옷이라 디자인 만족도 높음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "약간"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P109",
+  "reviewCount": null,
+  "oneLine": "183cm/78kg m 입었을때, 기장감 무릎아래, 소매는 손바닥 반정도가릴정도, 어깨는 정사이즈임.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P110",
+  "reviewCount": null,
+  "oneLine": "사이즈 조금 크게 나왔음, 두께감은 보이는 것 보다 두꺼움, 겨울까지 입을수 있을정도. 크롭한 기장감 또한 있음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P111",
+  "reviewCount": null,
+  "oneLine": "핏이 여유롭기 때문에, 한사이즈 다운해서 입는 것을 추천. 전체적으로 오버하게 나왔기 때문에 다운이 정배임.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P112",
+  "reviewCount": null,
+  "oneLine": "사이즈는 많이 크게 나왔음, 특히 어깨 쪽이 크게 느껴질 수 있기 때문에 한사이즈 다운해서 시키는 것을 추천. 팔소매기장은 엄청 길지는 않음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P113",
+  "reviewCount": null,
+  "oneLine": "정사이즈임. 그러나 밑단을 접히는 핏을 내기 위해 한사이즈 업도 가능하며, 더 핏한 느낌을 주기위해 다운하는 경우 모두 추천.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P114",
+  "reviewCount": null,
+  "oneLine": "정사이즈 또는 1사이즈 다운 추천. 핏 만족도 높음, 소재 탄탄, 고급스러움.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P115",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천이며, 사이즈표와 거의 동일하다는평. 핏은 세미오버.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P116",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 핏이 매우 만족스럽다는 평이 많음, 모두 기장감에 대해 만족감을 드러냈음. 일자핏.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P117",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 색깔별로 기장이 다름. 특히 블랙이 올리브보다 1cm 짧다는 평.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P118",
+  "reviewCount": null,
+  "oneLine": "정사이즈지만, 오버핏임. 한사이즈 다운도 추천. 다만 가끔 목이 끼는 느낌이 있을 수 있으며, 털이 잘빠진다는 평이있음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P119",
+  "reviewCount": null,
+  "oneLine": "사이즈는 약간 크게 나옴, 두께감 있음, 정사이즈로 입고싶다면 한사이즈 다운 추천.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P120",
+  "reviewCount": null,
+  "oneLine": "바람막이치고 두께얇음, 사이즈 정사이즈 추천 or 핏하게 입고싶다면 한사이즈 다운.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P121",
+  "reviewCount": null,
+  "oneLine": "팔길이 길게 나옴, 소재 매우 좋음, 전체적인 사이즈도 조금 크게 나옴, 다운 추천.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P122",
+  "reviewCount": null,
+  "oneLine": "여성에겐 크게 나온 사이즈, 남성은 정사이즈 추천. 색감 만족도가 높았음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P123",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 신축성 거의 없음. 고퀄리티 제품.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P124",
+  "reviewCount": null,
+  "oneLine": "허리가 좀 큼. 밴딩이 있으나 줄이 짧아 잘 조이기 힘들다. 사이즈가 조금 크다는 평이 있음. 다운 추천.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P125",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 신축성 거의없음. 퀄리티 굿.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P126",
+  "reviewCount": null,
+  "oneLine": "허리와 기장이 크고 길게 나왔기에 한사이즈 다운하면 정핏으로 입을 수 있음. 퀄리티와 핏 만족도 굿.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P127",
+  "reviewCount": null,
+  "oneLine": "허리와 허벅지가 크게나왔으나, 고무줄로 줄일수있음. 스키복 느낌. 한사이즈 다운하면 정핏으로 입을 수 있음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P128",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 가성비 아이템, 보온성 굿, 배송이 빠름.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P129",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 오버핏은 한사이즈 업 추천, 가성비 아이템, 소재 좋음, 고급스러움, 핏 만족도 높음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P130",
+  "reviewCount": null,
+  "oneLine": "공용제품임, 남성에게는 정사이즈 여성은 한사이즈 업추천.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P131",
+  "reviewCount": null,
+  "oneLine": "어깨 넓어보이는 핏, 두꺼움, 후드 탈부착, 마감처리 굿, 정사이즈 추천.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P132",
+  "reviewCount": null,
+  "oneLine": "넉넉한 오버핏, 정핏 원하면 한사이즈 다운 추천. 두께감, 색감 굿.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P133",
+  "reviewCount": null,
+  "oneLine": "정사이즈추천, 신축성 보통, 트렌디한 디자인, 착용감 만족도 높음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "약간"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P134",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 원단 탄탄 핏 흐물 x, 와이드 커브드 핏, 허리 및 바지통 여유로움.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P135",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 착용감이 매우 좋음, 색상 만족감 높음. 재구매의사 높음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P136",
+  "reviewCount": null,
+  "oneLine": "사이즈 조금 큼, 밴딩이라 조절가능, 두께 얇음, 신축성 거의 없음, 크다는 리뷰 다수, 한사이즈 다운 추천.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P137",
+  "reviewCount": null,
+  "oneLine": "허리가 크다는 리뷰, 핏 만족도 높음, 마감처리 아쉬움, 생각보다 턱이 더 잡혀있다는 리뷰. 정사이즈 or 다운 추천.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P138",
+  "reviewCount": null,
+  "oneLine": "소매 디테일 좋음, 소매 기장이 약간 길다는 평, 약간 오버핏, 소재 좋으며 착용감 좋음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P139",
+  "reviewCount": null,
+  "oneLine": "크롭한 기장감, 가죽의 질감 매우좋음, 핏 만족도 높음, 팔길이가 길어 불편하다는 평있음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P140",
+  "reviewCount": null,
+  "oneLine": "숏한 기장감에 다리가 길어보임, 착용감 좋음, 크롭한 기장감과 미니멀한 디자인.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P141",
+  "reviewCount": null,
+  "oneLine": "지퍼 결착이 제대로 되지않아 올라가지않는경우 있음, 가끔 허리 스트링이 작아서 불편, 크롭한 기장, 미니멀 스타일, 정사이즈 추천.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P142",
+  "reviewCount": null,
+  "oneLine": "정사이즈 OR 다운 추천, 크롭한 기장감, 착용감 좋음.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P143",
+  "reviewCount": null,
+  "oneLine": "정사이즈 추천, 신축성 적당함, 여러 옷들과 모두 잘어울리는 색감과 핏, 고급스러움.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "약간"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P144",
+  "reviewCount": null,
+  "oneLine": "캐주얼과 비즈니스 그 중간의 치노팬츠, 엄청 헤비급은 아닌 적당히 두꺼움, 와이드 실루엣 핏이며 라인이 예쁨, 활용도 굿, 실착 만족도 높음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P145",
+  "reviewCount": null,
+  "oneLine": "사이즈 안내표와 정확한 실제 사이즈, 엄청 진하진 않은 차콜색상, 신축성 거의 없음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P146",
+  "reviewCount": null,
+  "oneLine": "178CM 기준 L 구매시 바닥에 끌리지않을 정도, 색상과 핏 만족감 모두 높음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P147",
+  "reviewCount": null,
+  "oneLine": "181CM,85KG기준 XL 구매시 여유롭게 입기 좋은 정도, 소재 탄탄, 착용감 편안함.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P148",
+  "reviewCount": null,
+  "oneLine": "178CM, 70KG 기준 2사이즈 구매시 정사이즈로 잘맞음, 또한 175CM, 80KG 기준 후드티 입고 입을 수 있음.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P149",
+  "reviewCount": null,
+  "oneLine": "소재 탄탄, 약간 오버핏, 엉덩이를 덮는 넉넉한 기장, 팔이 길 수 있음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P150",
+  "reviewCount": null,
+  "oneLine": "180CM기준 2사이즈 어깨 정핏, 소매길이 손바닥 절반, 총장 허리띠 보일정도. 착용감 굿, 디자인 굿.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P151",
+  "reviewCount": null,
+  "oneLine": "크롭한 기장감, 다리가 길어보임, 공식 사진보다 밝은 색상, 마감 좋고 두께감 굿, 탄탄함.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P152",
+  "reviewCount": null,
+  "oneLine": "크롭한 기장감, 생각보다 작은 사이즈이므로 사이즈표와 비교 필수, 디자인 만족도 매우 높음, 두께감 좋음. 177CM, 83KG 기준 2사이즈 매우 정핏.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P153",
+  "reviewCount": null,
+  "oneLine": "173CM 기준 2사이즈 구매시 길이는 약간 긴편, 신축성 거의없음. 주머니로 인해 다리 커버 및 길어보이는 효과.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P154",
+  "reviewCount": null,
+  "oneLine": "182CM 기준 2사이즈 구매시 바닥에 약간 끌릴정도로 길이가 김, 세미 와이드 핏, 디자인 만족도 높음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P155",
+  "reviewCount": null,
+  "oneLine": "170~180CM 남성들은 1사이즈 구매후 만족감을 느낌, 뒷판의 스티치의 포인트 만족도 높음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P156",
+  "reviewCount": null,
+  "oneLine": "170~180CM 남성들은 1사이즈 구매후 만족감을 느낌, 뒷판의 스티치의 포인트 만족도 높음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P157",
+  "reviewCount": null,
+  "oneLine": "174CM 기준 2사이즈는 맨발 기준 바닥에 약간 끌릴정도. 사이즈가 약간 크다, 디자인 만족도가 높음, 허리가 크다는 평, 색감 좋음, 신축성이 적당함.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P158",
+  "reviewCount": null,
+  "oneLine": "맨살에 입기에는 약간 무리가 있어요 핏이 정핏이에요 딱맞게 이쁩니다 적당히 부드럽고 괜찮은 무게감이라 핏 예뻐서 좋아요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P159",
+  "reviewCount": null,
+  "oneLine": "마감도 빈티지해서 편하게 입어요 핏이 넘 귀엽고 색감도 화면이랑 같아요 생각보다 길이가 짧았고 품은 큼 입었을때 품은 크고 기장은 짧아서 예쁜핏은 아닙니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P160",
+  "reviewCount": null,
+  "oneLine": "한가지 아쉬운건 소매끝이나 몸통 밑단이 자꾸 말려요 핏 너무 좋아요 팔이 긴 아이라 사이즈 딱 좋습니다 원단도 부드럽고 다만 밑단이 기존 티셔츠랑은 다르네요 과하지않은 핏에 딱생각한 핏이에요! 팔쪽 포인트가 이쁘게 잘 나왔어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P161",
+  "reviewCount": null,
+  "oneLine": "딱 정핏이에요 핏 딱 맞고 좋은데 소매는 저한텐 조금 길었어요 야들야들한 느낌이에요 생각보단 얇았습니다!.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P162",
+  "reviewCount": null,
+  "oneLine": "셔츠 사이즈도 좋고 특히 빈티지한 색감이 너무 좋습니다 색감이 오묘해서 마음에 듭니다. 단추가 검은색이어서 고급스러운 느낌도 있네요 :).",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P163",
+  "reviewCount": null,
+  "oneLine": "좋아요 신축성은 없습니다 골덴 소재라 도톰하고 보온성이 좋아서 겨울에 입기 좋습니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P164",
+  "reviewCount": null,
+  "oneLine": "두께감이 있어서 초겨울에 입기에도 너무 적당해서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P165",
+  "reviewCount": null,
+  "oneLine": "완전 정핏이에요 스트레이트한 느낌이 있습니다 발목까지 딱 좁아지면서 떨어져서 입기 좋아요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P166",
+  "reviewCount": null,
+  "oneLine": "적당한 사이즈로 편합니다 생각보다 여유가 있습니다 기장은 크롭하게 딱 떨어지네요 크롭입니다 사이즈 낙낙하고 편합니다 핏이 너무 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P167",
+  "reviewCount": null,
+  "oneLine": "예쁜 와이드 핏이에요 허벅지가 널널해서 딱 좋아요 탄탄합니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P168",
+  "reviewCount": null,
+  "oneLine": "원단이 짱짱하고 잘 늘어나지 않을 것 같아요. 적당한 여유있는 핏입니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P169",
+  "reviewCount": null,
+  "oneLine": "아래 핏이 딱 좋아요 착용감이 부드럽고 원단이 단단해서 핏이 예쁘게 떨어집니다 핏이 조금 정사이즈인 게 개인적으론 아쉽습니다.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P170",
+  "reviewCount": null,
+  "oneLine": "크롭하게 입으려고 사긴 했는데 팔이 좀 짧네요 후드 소재가 달라서 포인트됩니다! 러닝할 때 입으면 따듯하고 좋을 것 같은 느낌이네요! 얇고 가볍고 따뜻함.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P171",
+  "reviewCount": null,
+  "oneLine": "색감 핏 다 좋아요 세미오버핏이에요 크롭해서 비율좋아보여요 기장 딱 좋아요 두께도 너무 좋아요 기장감이 짧은 편이라 크게 샀더니 딱 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P172",
+  "reviewCount": null,
+  "oneLine": "까슬까슬하지않을까 걱정했는데 생각보다 부드럽고 어디에도 잘 코디해서 입을 수 있을 것 같아요 울 모헤어 특유의 보송보송한 소재감이 니트의 매력을 더욱 살려줘요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P173",
+  "reviewCount": null,
+  "oneLine": "레귤러 핏으로 딱 좋아요. 실밥이 많이 튀어나와 있긴 한데 이 정도 가격에 요 정도는 품질은 손질해서 입으면 될 것 같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P174",
+  "reviewCount": null,
+  "oneLine": "날씨가 쌀쌀해진 요즘 편하게 입기 딱 좋은 조거 팬츠인 것 같네요. 입었을 때 안감이 부드럽고 따뜻함이 잘 유지되어 추위 걱정 없이 다닐 수 있어서 아주 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P175",
+  "reviewCount": null,
+  "oneLine": "나쁘지 않고 색감도 좋기는한데 데님느낌이 강할줄알았는데 코듀로이 느낌이 강해요 너무 두껍지 않아서 안뻣뻣해요 적당히 얇고 부드러워요 너무 와이드하지도 않고 너무 스트레이트 느낌도 아니어서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P176",
+  "reviewCount": null,
+  "oneLine": "밑단 색이 사진과 다르게 같다고 해서 얼마나 같을까 했는데 똑같은 수준이라 밑단 포인트 보고 구매할 거면 한 번 생각해보시는 게 좋을 거 같아요 핏은 딱 워크팬츠처럼 떨어져서 나쁘진 않은 거 같아요 전체적인 핏감이랑 색감은 좋은데 저 밑단 뒷부분 디테일이 이미지랑 다름.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P177",
+  "reviewCount": null,
+  "oneLine": "기장감이 생각보다 길어서 한치수 다운했는데 딱이네요 핏 이뻐요 허리가 꽤 커요 기장이랑 품이 널널해요 기장이 살짝 길긴 해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P178",
+  "reviewCount": null,
+  "oneLine": "아 다 좋고 예쁜데요 이거 입고 운전하몀서 안전벨트에 보풀 다 일어나고 털 겁나 떨어져요 나쁘진 않아요!! 예뻐요 보드라워요 생각보다 막 두툼하진 않어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P179",
+  "reviewCount": null,
+  "oneLine": "생각보다 탄탄해요 핏이 잘 잡혀서 좋은데 약간 톡톡해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P180",
+  "reviewCount": null,
+  "oneLine": "생각보다 원단이 얇네요? 핏이랑 색감 엄청 예쁩니다! 원래 기장감이 길진 않게 나왔네요 총장이 딱 정핏으로 나온 것 같습니다.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P181",
+  "reviewCount": null,
+  "oneLine": "기장감이 딱 정핏으로 맞아요 남자가 입기에 보통 옷보다 살짝 크롭하지만 짧아서 이쁜 맛이에요 약간 크롭해서 엉덩이에 딱맞게 입을 수 있는 핏이에요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P182",
+  "reviewCount": null,
+  "oneLine": "맨살에 입으면 약간 따가울 수 있습니다! 그래도 생각보다 편해요 남자가 입기에 완전 슬림한 핏이긴 하지만 예뻐요 보들보들하고 간지나요 보풀은 좀 생기겠지만 핏이 너무 좋아서 컬러별로 쟁여놨어요!! 살짝 헤어리하고 부드러워요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P183",
+  "reviewCount": null,
+  "oneLine": "예쁜 와이드 핏이에요 통 적당히 넓고 좋습니다 발목에서 살짝 모아지는 핏이에요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P184",
+  "reviewCount": null,
+  "oneLine": "실물 색감이 좀더 연한 것 같아요 바지 단추는 두개정도만 풀어도 입고 벗기 편해여 디테일이 예쁘고 퀄리티도 탄탄해서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P185",
+  "reviewCount": null,
+  "oneLine": "사이즈도 적당하고 색감이 예뻐서 가을 겨울시즌에 딱 좋습니다 제가 허벅지가 좀 있는 편인데요 통 적당하게 이쁘고 스트레이트랑 커브드 중간에 있는 핏 같아요 핏좋아요 생각보다 통이 크긴 해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P186",
+  "reviewCount": null,
+  "oneLine": "기장이나 여유나 다 좋아요. 근제 진짜 화장실은 가기 힘들 것 같긴해요ㅋㅋ 예뻐요! 사이즈가 약간 크긴한데 예뻐요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P187",
+  "reviewCount": null,
+  "oneLine": "생각보다 더 와이드해요 밑으로 갈수록 점점 와이드해지는 스타일이에요 넉넉해서 이쁘게 입을 수 있는 핏 같습니다 딱 생각하던 얇은 재질이라 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P188",
+  "reviewCount": null,
+  "oneLine": "색감이 사진과 같고 어깨가 넓어 보이는 핏이에요. 두께가 적당해 봄·가을에 걸쳐 입기 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P189",
+  "reviewCount": null,
+  "oneLine": "기모도 두툼하고 따뜻해서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P190",
+  "reviewCount": null,
+  "oneLine": "안감 기모가 부드럽고 따뜻해요. 소매 시보리가 탄탄하고, 한 치수 크게 입어도 괜찮다는 의견이 있어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P191",
+  "reviewCount": null,
+  "oneLine": "깔끔하고 튼튼하고 예쁘네요~ 기모라 착화감도 좋아요 탄탄해서 입기 좋음 밑단 시보리도 탄탄하고 체형 잘 잡아줘서 아주 만족 가격대비 소재나 보온성이 좋고 빨래해도 구김이 거의 없어서 괜찮았어요 사이즈가 오버핏이라 여유있는 트레이닝 바지랑 스타일링 하기 좋았음.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P192",
+  "reviewCount": null,
+  "oneLine": "핏괜찮고 기모도들어있어요 시보리가 튼튼하고 소재가 부드러워요! 옷은 오버핏이여서 어느체형이든지 입기 편할거 같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P193",
+  "reviewCount": null,
+  "oneLine": "핏이 너무 맘에 드네요. 너무 부하지도 슬림하지도 않아서 어디든 잘 입을 굿 같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P194",
+  "reviewCount": null,
+  "oneLine": "예쁘게 굴곡지는 핏이에요 허리가 적당하게 잘 맞아요 커브드 라인이 예쁘고 탄탄합니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P195",
+  "reviewCount": null,
+  "oneLine": "핏이랑 색감이 너무 좋아요 핏도 여유롭게 떨어져 편안해요 마감은 별로지만 색감이 좋고 곱창지는 실루엣이 마음에 든다 신축성이 없는 대신 허리 라인이 아주 약간 안쪽을 되어있어서 정사이즈로 사면 벨트가 없어도 바지 안흘러내립니다.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P196",
+  "reviewCount": null,
+  "oneLine": "허벅지 종아리쪽 디자인이 이쁘고 핏이 너무 이뻐서 다리가 굉장히 길어보여요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P197",
+  "reviewCount": null,
+  "oneLine": "종아리쪽에 셔링이 잡혀있어서 핏이 예쁘게 나오고 다리 길어보여요 신축성이 있어서 착용감이 편해요. 실측보다 살짝 작은감은있지만 핏은 참 괜찮은거같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P198",
+  "reviewCount": null,
+  "oneLine": "생각보다 야들야들한 핏이어요 레이어드 된 두 재질이 비슷해서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P199",
+  "reviewCount": null,
+  "oneLine": "목부분이 탄탄해서 좋아요 자세히 보면 빈티지한 디테일이 있는 재질이에요 탄탄하게 핏이 이쁘게 잡혀요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P200",
+  "reviewCount": null,
+  "oneLine": "겨울 기모 옷치고 조금 덜 두껍지만 가볍고 살에 닿는 촉감이 부드러워요!! 기모가 부드럽고 따듯해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P201",
+  "reviewCount": null,
+  "oneLine": "딱 맘에들고 딱 커버낫스럽고 딱 핏도 좋음 재질도 좋음 기모가 있어서 완전 따듯하고 기장이 딱 좋아요 밑단 짱짱해서 핏도 예쁘게 잡힙니다 기모가 있어서 생각보다 따뜻하고.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P202",
+  "reviewCount": null,
+  "oneLine": "퀄리티는 대박입니다!! 사이즈는 좀 크게 나와서 한 사이즈 다운했더니, 잘 맞네요. 적당히 톡톡한 플리스라 따뜻하고 편해서 좋아요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P203",
+  "reviewCount": null,
+  "oneLine": "완전 슬림핏은 아니에요 슬림 스트레이트라 해서 걱정했던 것보단 와이드한 게 딱 맘에 들었어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P204",
+  "reviewCount": null,
+  "oneLine": "퀼팅 원단이라 아주 약간 부해보일 수도 있는 것 같아요 적당히 와이드한 핏이 마음에 들어요 따뜻해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P205",
+  "reviewCount": null,
+  "oneLine": "안에 기모 같은 게 생각보다 두툼해요 생각보다 엄청 와이드한 핏은 아니에요!.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P206",
+  "reviewCount": null,
+  "oneLine": "두께도 적당하고 통도 적당히 와이드해요 퀄리티가 좋고 사이즈가 딱 좋아요 신축성은 적당해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P207",
+  "reviewCount": null,
+  "oneLine": "얇은 느낌이 있으나 기모처리가 되어있어서 괜찮을 것 같아요 사이즈가 잘 맞아서 좋아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P208",
+  "reviewCount": null,
+  "oneLine": "약간 넉넉한 핏이에요 어깨선이 예쁘게 와이드한 핏! 길이가 딱 적당하게 내려와요 탄탄해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P209",
+  "reviewCount": null,
+  "oneLine": "약간 세미 오버핏느낌에 그래픽이나 색감이 맘에듭니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P210",
+  "reviewCount": null,
+  "oneLine": "세미 오버핏으로 사이즈 딱좋네고 보는것보다 부들부들 좋습니다 포근한 니트 원단에 반집업 디자이너라 활용도 대박이에요! 다만 입기 전에 드라이크리닝 한번 하고 입긴했는데 생각보다 새옷? 냄새가 빨리 없어지지 않아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P211",
+  "reviewCount": null,
+  "oneLine": "절대 안예쁠수 없는 처키핏 사이즈도 잘 맞고 귀엽습니다 고급스러워요~ 단독으로도 입기 좋지만 무난한 후드 안에 받쳐입는 용으로 구매했습니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P212",
+  "reviewCount": null,
+  "oneLine": "넉넉한 핏도 예쁘고 디자인도 귀여워서 잘 입을 것 같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P213",
+  "reviewCount": null,
+  "oneLine": "세탁할 때 물은 조금 빠져요 살짝 커브드진 벌룬 핏이고 예쁘게 와이드해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P214",
+  "reviewCount": null,
+  "oneLine": "후리스보단 기모소재에 가까운데 탄탄 튼튼 그 자체입니다!!! 글고 허리가 좀 큼 끈 조여도 한번 접어입어야겟다는 느낌? 통은 딱 이쁘게 큼데 이거 만들 때 참고한 사람 엉덩이가 굉장히 푸짐했던듯 근데 똥싼 바지 느낌은 아니고 예뻐요 도톰해서 한겨울에도 따듯할것같아요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P215",
+  "reviewCount": null,
+  "oneLine": "디테일 좋고 중간에 데미지 들어간것도 좋아요 살짝 내려입으면 되긴하지먼 허리만 엄청 커서 좀 아쉬지만 디자인이나 색깔이랑 착용감은 이뻐서 좋습니다.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P216",
+  "reviewCount": null,
+  "oneLine": "기장이 길게 나와서 키크신분들도 입기딱 좋아요!! 적당한 두께에 과하지 않은 오버핏이고.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ },
+ {
+  "productId": "P217",
+  "reviewCount": null,
+  "oneLine": "색이 쫌만 더 찐했으면 싶긴 한데 무릎쪽 원단 덧댄 부분이 두툼한게 마음에 들어요 통부터 기장, 사이즈 다 맘에 들어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "보통",
+  "source": {
+   "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
+   "collectedAt": "2026-12-01"
+  }
+ }
+]
