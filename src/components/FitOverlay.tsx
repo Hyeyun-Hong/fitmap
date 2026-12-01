@@ -156,6 +156,13 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
   });
 }
 
+/**
+ * 차이 강조: 1~2cm 차이는 휴대폰 화면에서 몇 px밖에 안 돼 안 보인다.
+ * 그림에서만 작은 차이를 최대 3배까지 키운다(큰 차이는 +6cm까지만 더함). 숫자는 항상 실제 값을 쓴다.
+ * 1cm 이내(거의 같음)는 0으로 그려 빗금이 생기지 않게 한다.
+ */
+const emphasize = (d: number) => Math.sign(d) * Math.min(Math.abs(d) * 3, Math.abs(d) + 6);
+
 const SHORT: Record<Part, string> = { shoulder: "어깨", chest: "가슴", length: "기장", sleeve: "소매", waist: "허리", thigh: "허벅지", rise: "밑위", hem: "밑단" };
 /** 빗금과 같은 색: 상품이 더 크면 빨강, 더 작으면 파랑 */
 const toneOf = (d: PartDiff) => ((d.diff as number) > 0 ? "#e11d48" : "#2563eb");
@@ -188,10 +195,20 @@ export default function FitOverlay({
   const [labels, setLabels] = useState(true);
   const hatch = labels; // 치수 끄기를 누르면 차이 빗금도 같이 끈다
   const [usePhoto, setUsePhoto] = useState(true);
+  const [boost, setBoost] = useState(true);
   // 길이를 비교할 수 없으면 양쪽 모두 기준 옷 값으로 그리므로 기준 옷의 길이 기준을 쓴다
   const lengthMismatch = diffs.some((d) => d.part === "length" && d.status === "basis_mismatch");
   const drawBasis = lengthMismatch ? refLengthBasis : lengthBasis;
-  const { ref, tgt, approx } = shapes(diffs, category);
+  const { ref: refReal, tgt, approx } = shapes(diffs, category);
+  // 그림에 쓸 기준 옷 치수: 차이 강조가 켜져 있으면 상품 치수 + 키운 차이
+  const ref: Dims = { ...refReal };
+  if (boost) {
+    for (const d of diffs) {
+      if (d.status === "missing" || d.status === "basis_mismatch" || tgt[d.part] === undefined || refReal[d.part] === undefined) continue;
+      const gap = (refReal[d.part] as number) - (tgt[d.part] as number);
+      ref[d.part] = (tgt[d.part] as number) + (d.status === "same" ? 0 : emphasize(gap));
+    }
+  }
   const col = PALETTE[subCategory];
 
   const tg = category === "top" ? topGeo(tgt, subCategory) : bottomGeo(tgt, drawBasis);
@@ -217,6 +234,7 @@ export default function FitOverlay({
     const dd = (p: Part) => (cmp.has(p) ? (ref[p] ?? 0) - (tgt[p] ?? 0) : 0);
     const pts: Pt2[] = photo.outline.map(([px, py]) => [(px - cx) * s, (py - c.topY) * s]);
     let refPts: Pt2[];
+    let crotch: { prod: number; ref: number } | null = null;
     if (category === "top") {
       const g = tg as TopGeo;
       // 어깨·가슴 중 하나만 비교되면 그 차이를 몸판 전체에 쓴다
@@ -228,16 +246,23 @@ export default function FitOverlay({
       const rg2 = rg as BottomGeo;
       const dLen = cmp.has("length") ? rg2.L - g.L : 0;
       refPts = warpBottom(pts, { R: g.R, dW: dd("waist"), dT: dd("thigh"), dH: dd("hem"), dR: dd("rise"), dL: dLen });
+      const bottomY = Math.max(...pts.map((p) => p[1]));
+      const R = Math.min(g.R, bottomY - 5);
+      crotch = { prod: R, ref: R + dd("rise") };
     }
     const refPath = "M" + refPts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z";
     const refMaxX = Math.max(...refPts.map((p) => Math.abs(p[0])));
     const refMaxY = Math.max(...refPts.map((p) => p[1]));
     // 소매 끝: 윤곽에서 오른쪽 아래로 가장 멀리 나간 점(치수선 위치용)
     const cuff = photo.outline.reduce((best, p) => (p[0] - cx + p[1] > best[0] - cx + best[1] ? p : best), photo.outline[0]);
-    return { ...pl, refMaxX, refMaxY, refPath, cuff: [(cuff[0] - cx) * s, (cuff[1] - c.topY) * s] as [number, number] };
+    return { ...pl, refMaxX, refMaxY, refPath, crotch, cuff: [(cuff[0] - cx) * s, (cuff[1] - c.topY) * s] as [number, number] };
   })();
   // 차이 표시에 쓸 두 윤곽: 사진이면 사진 속 옷 윤곽(상품)과 그것을 기준 옷 비율로 늘이고 줄인 윤곽, 아니면 도식 윤곽
   const prodOutline = pic ? pic.path : tg.outline;
+  // 밑위 차이: 가랑이 높이가 위아래로 바뀌는 건 윤곽 안쪽이라 잘 안 보여서, 두 가랑이 높이 사이를 가로 띠로 칠한다
+  const riseDiff = category === "bottom" ? diffs.find((d) => d.part === "rise" && d.status !== "same" && d.status !== "missing" && d.status !== "basis_mismatch") : undefined;
+  const crotchY = pic ? pic.crotch : category === "bottom" ? { prod: (tg as BottomGeo).R, ref: (rg as BottomGeo).R } : null;
+  const riseBand = riseDiff && crotchY && Math.abs(crotchY.ref - crotchY.prod) > 0.3 ? { ...crotchY, big: (riseDiff.diff as number) > 0 } : null;
   const refOutline = pic ? pic.refPath : rg.outline;
 
   const dims0 = category === "top" ? topDims(tg as TopGeo) : bottomDims(tg as BottomGeo, drawBasis === "inseam");
@@ -354,6 +379,23 @@ export default function FitOverlay({
             <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill={`url(#${uid}-hatch-small)`} mask={`url(#${uid}-small)`} />
           </g>
         ) : null}
+        {riseBand && hatch ? (
+          <g>
+            <mask id={`${uid}-rise`} maskUnits="userSpaceOnUse" x={-mx} y={top} width={mx * 2} height={bottom - top}>
+              <path d={riseBand.big ? prodOutline : refOutline} fill="#fff" />
+            </mask>
+            <rect
+              x={-mx}
+              y={Math.min(riseBand.prod, riseBand.ref)}
+              width={mx * 2}
+              height={Math.abs(riseBand.prod - riseBand.ref)}
+              fill={`url(#${uid}-hatch-${riseBand.big ? "big" : "small"})`}
+              mask={`url(#${uid}-rise)`}
+            />
+            <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.prod} y2={riseBand.prod} stroke="#404040" strokeWidth={0.6} />
+            <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.ref} y2={riseBand.ref} stroke="#047857" strokeWidth={0.7} strokeDasharray="1.8 1.2" />
+          </g>
+        ) : null}
         {/* 내 기준 옷: 트레이싱지 */}
         <path d={refOutline} fill="none" stroke="#fff" strokeWidth={1.8} strokeOpacity={0.9} strokeLinejoin="round" />
         <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#047857" strokeWidth={0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
@@ -388,6 +430,13 @@ export default function FitOverlay({
             {usePhoto ? "그림" : "사진"}
           </button>
         ) : null}
+        <button
+          type="button"
+          onClick={() => setBoost(!boost)}
+          className={`shrink-0 rounded-full border px-2 py-0.5 ${boost ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}
+        >
+          차이 강조
+        </button>
         <button type="button" onClick={() => setLabels(!labels)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
           표시 {labels ? "끄기" : "켜기"}
         </button>
@@ -415,7 +464,8 @@ export default function FitOverlay({
         </p>
       ) : null}
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
-        숫자는 내 기준 옷보다 큰(+) 또는 작은(−) cm예요.{" "}
+        숫자는 내 기준 옷보다 큰(+) 또는 작은(−) 실제 cm예요.{" "}
+        {boost ? "작은 차이도 눈에 띄게 그림에서는 차이를 최대 3배로 키워 그렸어요('차이 강조'를 끄면 실제 크기). " : ""}
         {pic
           ? [
               `사진은 ${category === "top" ? "총장" : "허리단면"} 실측에 맞춰 크기를 조절했어요.`,
