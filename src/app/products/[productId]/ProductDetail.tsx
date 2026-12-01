@@ -153,7 +153,8 @@ export default function ProductDetail({ product, review: published }: { product:
             </table>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-neutral-400">
-            출처: 공식 상품 페이지 · 확인일 {product.source.checkedAt ?? "미확인"}
+            출처: 공식 상품 페이지
+            {product.source.checkedAt ? ` · 확인일 ${product.source.checkedAt}` : ""}
             {product.source.note ? ` · ${product.source.note}` : ""}
           </p>
         </section>
