@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { PART_LABEL, DEFAULT_BASIS } from "@/types/fitmap";
-import { primaryOf, useCompareUsage, useReferences } from "@/lib/storage";
+import { primaryOf, useCompareUsage, useReferences, useShownReview } from "@/lib/storage";
 import { isCompared } from "@/lib/grade";
 import { compareProduct, partsOf } from "@/lib/fit";
 import { CATEGORY_LABEL, SUB_LABEL, won, getOverlayPhoto } from "@/lib/data";
@@ -20,7 +20,9 @@ import CompareGate from "@/components/CompareGate";
 
 const BASIS_TEXT: Record<string, string> = { circumference: "둘레", inseam: "인심", center_back: "화장" };
 
-export default function ProductDetail({ product, review }: { product: Product; review: ReviewSummary | null }) {
+export default function ProductDetail({ product, review: published }: { product: Product; review: ReviewSummary | null }) {
+  // 편집자가 이 기기에 적용한 요약이 있으면 그것을 먼저 보여준다
+  const review = useShownReview(product.id, published);
   const refs = useReferences();
   const sameCat = useMemo(() => (refs ?? []).filter((r) => r.category === product.category), [refs, product.category]);
   const [picked, setPicked] = useState("");

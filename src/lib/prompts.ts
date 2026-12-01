@@ -15,8 +15,9 @@ export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구�
 {
   "productId": "",
   "reviewCount": 0,
+  "oneLine": "사이즈·핏·소재를 아우르는 한두 문장 요약(80자 안쪽, ~요체)",
   "sizeFit": {
-    "overall": "작게 느껴짐 | 정사이즈 | 크게 느껴짐 | 의견 갈림",
+    "overall": "작게 느껴짐 | 정사이즈 | 크게 느껴짐 | 의견 갈림 | 언급 없음",
     "ratio": { "small": 0, "true": 0, "large": 0 },
     "byPart": [{ "part": "어깨|가슴|기장|소매|허리|허벅지|밑위|밑단", "note": "" }],
     "stretch": "있음 | 약간 | 없음 | 언급 없음"
@@ -175,4 +176,55 @@ export function fitSummary(diffs: ComparisonResult["bySize"][number]["diffs"]): 
     })
     .join(", ");
   return `기준 옷과 비교하면 ${body}.`;
+}
+
+/** REVIEW_ANALYSIS_PROMPT의 [브랜드] [상품명]을 채우고 리뷰 원문을 붙인 사용자 메시지 */
+export const buildReviewInput = (brandName: string, productName: string, productId: string, reviews: string) =>
+  REVIEW_ANALYSIS_PROMPT.replace("[브랜드]", brandName).replace("[상품명]", productName) +
+  `\n(productId: ${productId})\n\n${reviews.trim()}`;
+
+const OVERALLS = ["작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림", "언급 없음"] as const;
+const STRETCHES = ["있음", "약간", "없음", "언급 없음"] as const;
+const CONFIDENCES = ["높음", "보통", "낮음"] as const;
+const PARTS = ["어깨", "가슴", "기장", "소매", "허리", "허벅지", "밑위", "밑단"];
+
+const pick = <T extends string>(v: unknown, list: readonly T[], dflt: T): T =>
+  list.find((x) => typeof v === "string" && v.startsWith(x)) ?? dflt;
+const strs = (v: unknown, max = 3) =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim().slice(0, 80)).slice(0, max) : [];
+const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
+
+/**
+ * AI가 돌려준 JSON을 화면에 쓸 수 있는 ReviewSummary로 정리한다.
+ * 모르는 값은 기본값으로 바꾸고, 문장 길이와 개수를 자른다(check-data 규칙과 같은 범위).
+ */
+export function toReviewSummary(raw: unknown, productId: string, collectedAt: string): ReviewSummary {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const sf = (r.sizeFit && typeof r.sizeFit === "object" ? r.sizeFit : {}) as Record<string, unknown>;
+  const ratio = (sf.ratio && typeof sf.ratio === "object" ? sf.ratio : {}) as Record<string, unknown>;
+  const mq = (r.materialQuality && typeof r.materialQuality === "object" ? r.materialQuality : {}) as Record<string, unknown>;
+  const byPart = Array.isArray(sf.byPart)
+    ? sf.byPart
+        .map((b) => (b && typeof b === "object" ? (b as Record<string, unknown>) : {}))
+        .filter((b) => typeof b.part === "string" && PARTS.includes(b.part) && typeof b.note === "string" && b.note.trim())
+        .map((b) => ({ part: b.part as string, note: (b.note as string).trim().slice(0, 80) }))
+        .slice(0, 4)
+    : [];
+  const reviewCount = typeof r.reviewCount === "number" && r.reviewCount > 0 ? Math.round(r.reviewCount) : null;
+  const oneLine = typeof r.oneLine === "string" ? r.oneLine.trim().slice(0, 160) : "";
+  return {
+    productId,
+    reviewCount,
+    ...(oneLine ? { oneLine } : {}),
+    sizeFit: {
+      overall: pick(sf.overall, OVERALLS, "언급 없음"),
+      ratio: { small: count(ratio.small), true: count(ratio.true), large: count(ratio.large) },
+      byPart,
+      stretch: pick(sf.stretch, STRETCHES, "언급 없음"),
+    },
+    materialQuality: { pros: strs(mq.pros), cons: strs(mq.cons) },
+    cautions: strs(r.cautions),
+    confidence: pick(r.confidence, CONFIDENCES, reviewCount === null ? "보통" : reviewCount >= 30 ? "높음" : reviewCount >= 10 ? "보통" : "낮음"),
+    source: { description: "편집자가 모은 리뷰를 AI로 요약하고 사람이 확인한 내용", collectedAt },
+  };
 }

@@ -25,6 +25,9 @@ export default function SettingsPage() {
           <span className="text-xs">로그인 기능 준비 중</span>
         </li>
       </ul>
+      <Link href="/editor" className="mx-5 mt-6 block text-xs text-neutral-400 underline">
+        편집자 메뉴 · 리뷰 요약 등록
+      </Link>
     </main>
   );
 }

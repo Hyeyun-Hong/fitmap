@@ -1,7 +1,7 @@
 "use client";
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
-import type { Category, ReferenceGarment } from "../types/fitmap";
+import type { Category, ReferenceGarment, ReviewSummary } from "../types/fitmap";
 import { monthKey, takeCompareSlot, tierById, usageForMonth } from "./grade";
 import type { CompareUsage, Tier, TierId } from "./grade";
 
@@ -323,4 +323,38 @@ const subscribeMinSim = (cb: () => void) => {
 /** 홈 추천 최소 핏 유사도(%). 서버 렌더링 중에는 null */
 export function useMinSimilarity(): number | null {
   return useSyncExternalStore(subscribeMinSim, getMinSimilarity, getServerSnapshot);
+}
+
+// ---------- 편집자가 이 기기에 적용한 리뷰 요약 ----------
+// /editor에서 AI로 만든 요약을 배포 전에 바로 화면에서 확인하려고 쓴다.
+// 공개 반영은 data/review-summaries.json(PR 병합)으로만 한다.
+
+const EDITOR_REVIEWS = "fitmap.editorReviews.v1";
+
+function readEditorReviews(): Record<string, ReviewSummary> {
+  const v = readJson(EDITOR_REVIEWS);
+  return v && typeof v === "object" ? (v as Record<string, ReviewSummary>) : {};
+}
+
+/** 이 기기에만 리뷰 요약을 덮어쓴다 */
+export function saveEditorReview(review: ReviewSummary) {
+  writeJson(EDITOR_REVIEWS, { ...readEditorReviews(), [review.productId]: review });
+}
+
+export function removeEditorReview(productId: string) {
+  const all = readEditorReviews();
+  delete all[productId];
+  writeJson(EDITOR_REVIEWS, all);
+}
+
+/** 이 기기에 적용한 리뷰 요약 전체. 서버 렌더링 중에는 null */
+export function useEditorReviews(): Record<string, ReviewSummary> | null {
+  const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(EDITOR_REVIEWS) ?? "", getServerSnapshot);
+  return useMemo(() => (raw === null ? null : readEditorReviews()), [raw]);
+}
+
+/** 화면에 보여줄 리뷰 요약: 이 기기에 적용한 편집본이 있으면 그것, 없으면 배포된 데이터 */
+export function useShownReview(productId: string, published: ReviewSummary | null): ReviewSummary | null {
+  const local = useEditorReviews();
+  return local?.[productId] ?? published;
 }
