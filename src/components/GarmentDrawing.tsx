@@ -44,14 +44,15 @@ export const PALETTE: Record<SubCategory, { fill: string; line: string; stitch: 
 };
 
 // ---------- 상의 ----------
-export function topGeo(d: Dims, sub: SubCategory) {
+/** sleeveDeg: 소매 방향(어깨에서 아래로 기운 각도). 주면 그 각도로, 없으면 소매 길이에 맞춰 그린다(사진과 자세를 맞출 때 씀) */
+export function topGeo(d: Dims, sub: SubCategory, sleeveDeg?: number) {
   const S = d.shoulder!, C = d.chest!, L = d.length!, SL = d.sleeve!;
   const shirt = sub === "shirt";
   const n = clamp(S * 0.17, 6.5, 9.5); // 목 너비의 절반
   const nd = shirt ? 3 : 6.5; // 앞 목 파임
   const P: Pt = [S / 2, 3.2]; // 어깨 끝점
   const ah = Math.max(P[1] + 14, 2 + C * 0.42); // 겨드랑이 높이
-  const deg = SL >= 45 ? 56 : SL <= 30 ? 28 : 28 + ((SL - 30) / 15) * 28; // 긴소매일수록 아래로
+  const deg = sleeveDeg ?? (SL >= 45 ? 56 : SL <= 30 ? 28 : 28 + ((SL - 30) / 15) * 28); // 긴소매일수록 아래로
   const r = (deg * Math.PI) / 180;
   const dir: Pt = [Math.cos(r), Math.sin(r)];
   const nor: Pt = [-Math.sin(r), Math.cos(r)];
@@ -81,8 +82,9 @@ export function topGeo(d: Dims, sub: SubCategory) {
 }
 export type TopGeo = ReturnType<typeof topGeo>;
 
-export function TopDetails({ g, sub }: { g: TopGeo; sub: SubCategory }) {
-  const col = PALETTE[sub];
+export function TopDetails({ g, sub, ink }: { g: TopGeo; sub: SubCategory; ink?: string }) {
+  // ink: 선 그림으로만 그릴 때(트레이싱지 위 기준 옷 디테일) 쓰는 한 가지 색
+  const col = ink ? { fill: "none", line: ink, stitch: ink } : PALETTE[sub];
   const rib = sub === "sweat" || sub === "knit";
   const shirt = sub === "shirt";
   const st = { stroke: col.stitch, strokeWidth: 0.35, strokeDasharray: "1 0.8", fill: "none" } as const;
@@ -193,8 +195,8 @@ export function bottomGeo(d: Dims, lengthBasis: Basis) {
 }
 export type BottomGeo = ReturnType<typeof bottomGeo>;
 
-export function BottomDetails({ g, sub }: { g: BottomGeo; sub: SubCategory }) {
-  const col = PALETTE[sub];
+export function BottomDetails({ g, sub, ink }: { g: BottomGeo; sub: SubCategory; ink?: string }) {
+  const col = ink ? { fill: "none", line: ink, stitch: ink } : PALETTE[sub];
   const denim = sub === "denim";
   const slacks = sub === "slacks";
   const jogger = sub === "jogger";

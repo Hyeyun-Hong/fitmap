@@ -85,6 +85,8 @@ export default function ProductDetail({ product, review: published }: { product:
                 lengthBasis={product.measurementBasis?.length}
                 refLengthBasis={reference?.measurementBasis?.length}
                 photo={getOverlayPhoto(product.id)}
+                refSub={reference?.subCategory}
+                refPhoto={reference?.sourceProductId ? getOverlayPhoto(reference.sourceProductId) : null}
               />
             ) : null}
             {best ? (

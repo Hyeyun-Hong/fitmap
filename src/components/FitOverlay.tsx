@@ -72,6 +72,7 @@ function bottomDims(g: BottomGeo, inseam: boolean): Partial<Record<Part, Dim>> {
 }
 
 type Pt2 = [number, number];
+
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
 
@@ -156,18 +157,82 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
   });
 }
 
+
 /**
- * 차이 강조: 1~2cm 차이는 휴대폰 화면에서 몇 px밖에 안 돼 안 보인다.
- * 그림에서만 작은 차이를 최대 3배까지 키운다(큰 차이는 +6cm까지만 더함). 숫자는 항상 실제 값을 쓴다.
- * 1cm 이내(거의 같음)는 0으로 그려 빗금이 생기지 않게 한다.
+ * 상의 사진 윤곽의 소매만 어깨 끝을 축으로 돌린다(기준 옷 사진과 상품 사진의 소매 자세를 맞추려고).
+ * 몸판 폭(어깨~가슴) 바깥에 있는 점을 소매로 본다.
  */
-const emphasize = (d: number) => Math.sign(d) * Math.min(Math.abs(d) * 3, Math.abs(d) + 6);
+function rotateSleeves(pts: Pt2[], o: { S: number; C: number; yS: number; yA: number; delta: number }): Pt2[] {
+  const half = (y: number) => (y <= o.yS ? o.S / 2 : y >= o.yA ? o.C / 2 : o.S / 2 + ((o.C - o.S) / 2) * ((y - o.yS) / (o.yA - o.yS)));
+  return pts.map(([x, y]) => {
+    if (Math.abs(x) <= half(y) + 1 || y < o.yS - 2) return [x, y];
+    const side = x >= 0 ? 1 : -1;
+    const px = (side * o.S) / 2;
+    const a = side * o.delta;
+    const dx = x - px;
+    const dy = y - o.yS;
+    return [px + dx * Math.cos(a) - dy * Math.sin(a), o.yS + dx * Math.sin(a) + dy * Math.cos(a)];
+  });
+}
+
+const REF_SHAPE_NAME: Record<SubCategory, string> = { tshirt: "티셔츠", shirt: "셔츠", knit: "니트", sweat: "맨투맨·후드", outer: "아우터", denim: "데님", slacks: "슬랙스", cotton: "코튼 팬츠", jogger: "조거 팬츠", etc: "바지" };
+
+/** 차이가 입었을 때 어떤 느낌인지 한 줄(상품이 [클 때, 작을 때]). 단정하지 않게 쓴다 */
+const MEANING: Partial<Record<Part | "topLength", [string, string]>> = {
+  shoulder: ["어깨선이 더 내려와 보일 수 있어요", "어깨가 더 좁게 맞을 수 있어요"],
+  chest: ["몸통이 더 여유 있어요", "몸통이 더 붙을 수 있어요"],
+  topLength: ["엉덩이를 더 덮어요", "더 짧게 떨어져요"],
+  sleeve: ["소매가 손목 아래로 더 내려와요", "손목이 더 드러날 수 있어요"],
+  waist: ["허리가 더 넉넉해요", "허리가 더 조일 수 있어요"],
+  thigh: ["허벅지가 더 여유 있어요", "허벅지가 더 붙을 수 있어요"],
+  rise: ["밑위가 깊어 허리가 더 높이 올라와요", "밑위가 얕아 더 낮게 걸쳐져요"],
+  hem: ["밑단이 더 넓게 떨어져요", "밑단이 더 좁아요"],
+  length: ["밑단이 더 길게 내려와요", "발목이 더 드러날 수 있어요"],
+};
 
 const SHORT: Record<Part, string> = { shoulder: "어깨", chest: "가슴", length: "기장", sleeve: "소매", waist: "허리", thigh: "허벅지", rise: "밑위", hem: "밑단" };
 /** 빗금과 같은 색: 상품이 더 크면 빨강, 더 작으면 파랑 */
 const toneOf = (d: PartDiff) => ((d.diff as number) > 0 ? "#e11d48" : "#2563eb");
 const textOf = (d: PartDiff) => `${SHORT[d.part]} ${(d.diff as number) > 0 ? "+" : "−"}${Math.abs(d.diff as number)}`;
 
+
+/**
+ * 차이 막대: '내 옷'과 '상품' 막대의 끝부분만 잘라 크게 그린다(앞부분은 물결 표시로 생략).
+ * 차이가 막대 폭의 40% 안팎을 차지하도록 확대해서 1~2cm 차이도 잘 보인다.
+ */
+function DiffRuler({ reference, target, color }: { reference: number; target: number; color: string }) {
+  const gap = Math.abs(target - reference);
+  const span = Math.max(4, gap / 0.4);
+  const end = Math.max(reference, target);
+  const start = end - span * 0.92;
+  const X0 = 40;
+  const X1 = 228;
+  const x = (v: number) => X0 + ((v - start) / span) * (X1 - X0);
+  const lo = Math.min(x(reference), x(target));
+  const hi = Math.max(x(reference), x(target));
+  const zig = (y: number, h: number) => `M${X0 - 3},${y - 1} l4,${h / 4 + 1} l-4,${h / 4} l4,${h / 4} l-4,${h / 4 + 1}`;
+  const bar = (y: number, v: number, fill: string, label: string, dark: boolean) => (
+    <g>
+      <text x={0} y={y + 9} fontSize={9.5} fill="#525252">
+        {label}
+      </text>
+      <rect x={X0 - 2} y={y} width={x(v) - X0 + 2} height={13} rx={3} fill={fill} />
+      <path d={zig(y, 13)} fill="none" stroke="#fff" strokeWidth={2} />
+      <text x={x(v) - 4} y={y + 9.6} fontSize={9} fontWeight={700} textAnchor="end" fill={dark ? "#fff" : "#065f46"}>
+        {v}cm
+      </text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 240 62" className="mt-1 block w-full" role="img" aria-label={`내 옷 ${reference}cm, 상품 ${target}cm`}>
+      <rect x={lo} y={4} width={Math.max(1.5, hi - lo)} height={54} fill={color} fillOpacity={0.14} />
+      <line x1={lo} x2={lo} y1={4} y2={58} stroke={color} strokeWidth={1.2} strokeDasharray="2 2" />
+      <line x1={hi} x2={hi} y1={4} y2={58} stroke={color} strokeWidth={1.2} strokeDasharray="2 2" />
+      {bar(12, reference, "#a7f3d0", "내 옷", false)}
+      {bar(36, target, "#404040", "상품", true)}
+    </svg>
+  );
+}
 
 export default function FitOverlay({
   category,
@@ -177,6 +242,8 @@ export default function FitOverlay({
   lengthBasis = "total",
   refLengthBasis = "total",
   photo = null,
+  refSub,
+  refPhoto = null,
 }: {
   category: Category;
   /** 옷 종류별 그림(티셔츠·셔츠·니트·데님·슬랙스 …) */
@@ -189,32 +256,32 @@ export default function FitOverlay({
   refLengthBasis?: Basis;
   /** 상품 평면 사진(있으면 도식 대신 사진 위에 겹친다) */
   photo?: OverlayPhoto | null;
+  /** 기준 옷 종류(셔츠·후드 등). 모르면 티셔츠·코튼 팬츠 모양으로 그린다 */
+  refSub?: SubCategory;
+  /** 기준 옷을 FIT MAP 상품에서 불러왔으면 그 상품 사진(윤곽을 기준 옷 모양으로 쓴다) */
+  refPhoto?: OverlayPhoto | null;
 }) {
   const uid = useId().replace(/:/g, "");
-  const [paper, setPaper] = useState(12);
+  const [paper, setPaper] = useState(45);
+  // 겹치기 모션을 다시 틀 때마다 올려서 애니메이션을 처음부터 다시 시작한다
+  const [play, setPlay] = useState(0);
   const [labels, setLabels] = useState(true);
   const hatch = labels; // 치수 끄기를 누르면 차이 빗금도 같이 끈다
   const [usePhoto, setUsePhoto] = useState(true);
-  const [boost, setBoost] = useState(true);
-  // 기준 옷만 보기: 사진을 흐리게 숨기고 상품 실선 윤곽과 기준 옷 윤곽만 또렷하게 비교한다
-  const [refOnly, setRefOnly] = useState(false);
+  // 트레이싱지 모양: 내 옷 모양(기준 옷 종류·사진 윤곽) 또는 실측만(상품 모양을 기준 옷 실측에 맞춘 것)
+  const [ownShape, setOwnShape] = useState(true);
   // 길이를 비교할 수 없으면 양쪽 모두 기준 옷 값으로 그리므로 기준 옷의 길이 기준을 쓴다
   const lengthMismatch = diffs.some((d) => d.part === "length" && d.status === "basis_mismatch");
   const drawBasis = lengthMismatch ? refLengthBasis : lengthBasis;
-  const { ref: refReal, tgt, approx } = shapes(diffs, category);
-  // 그림에 쓸 기준 옷 치수: 차이 강조가 켜져 있으면 상품 치수 + 키운 차이
-  const ref: Dims = { ...refReal };
-  if (boost) {
-    for (const d of diffs) {
-      if (d.status === "missing" || d.status === "basis_mismatch" || tgt[d.part] === undefined || refReal[d.part] === undefined) continue;
-      const gap = (refReal[d.part] as number) - (tgt[d.part] as number);
-      ref[d.part] = (tgt[d.part] as number) + (d.status === "same" ? 0 : emphasize(gap));
-    }
-  }
+  const { ref, tgt, approx } = shapes(diffs, category);
   const col = PALETTE[subCategory];
 
   const tg = category === "top" ? topGeo(tgt, subCategory) : bottomGeo(tgt, drawBasis);
-  const rg = category === "top" ? topGeo(ref, subCategory) : bottomGeo(ref, drawBasis);
+  // 기준 옷 모양: 종류를 알면 그 종류(셔츠·후드…), 모르면 상의는 티셔츠, 하의는 코튼 팬츠
+  const TOP_SUBS: SubCategory[] = ["tshirt", "shirt", "knit", "sweat", "outer"];
+  const refShapeSub: SubCategory =
+    category === "top" ? (refSub && TOP_SUBS.includes(refSub) ? refSub : "tshirt") : refSub && !TOP_SUBS.includes(refSub) ? refSub : "cotton";
+
   // 사진 배율: 상의는 총장, 하의는 허리단면(선택한 사이즈 실측)에 사진 길이를 맞춘다
   /** 사진 한 장을 실측(cm) 좌표에 놓는다: 상의는 총장, 하의는 허리단면으로 배율을 맞추고 목·허리 가운데를 x=0에 둔다 */
   const place = (ph: OverlayPhoto, d: Dims) => {
@@ -231,43 +298,70 @@ export default function FitOverlay({
     const pl = place(photo, tgt);
     if (!pl) return null;
     const { s, cx } = pl;
-    // 기준 옷 트레이싱지: 사진 속 옷 윤곽을 부위별 실측 차이만큼 따로 바꾼다(같은 옷이면 사진과 딱 겹침)
-    const cmp = new Set(diffs.filter((d) => d.status !== "missing" && d.status !== "basis_mismatch").map((d) => d.part));
-    const dd = (p: Part) => (cmp.has(p) ? (ref[p] ?? 0) - (tgt[p] ?? 0) : 0);
     const pts: Pt2[] = photo.outline.map(([px, py]) => [(px - cx) * s, (py - c.topY) * s]);
-    let refPts: Pt2[];
     let crotch: { prod: number; ref: number } | null = null;
-    if (category === "top") {
-      const g = tg as TopGeo;
-      // 어깨·가슴 중 하나만 비교되면 그 차이를 몸판 전체에 쓴다
-      const dS = cmp.has("shoulder") ? dd("shoulder") : dd("chest");
-      const dC = cmp.has("chest") ? dd("chest") : dd("shoulder");
-      refPts = warpTop(pts, { S: g.S, C: g.C, L: g.L, yS: g.P[1], yA: g.A[1], dS, dC, dL: dd("length"), dSL: dd("sleeve") });
-    } else {
-      const g = tg as BottomGeo;
-      const rg2 = rg as BottomGeo;
-      const dLen = cmp.has("length") ? rg2.L - g.L : 0;
-      refPts = warpBottom(pts, { R: g.R, dW: dd("waist"), dT: dd("thigh"), dH: dd("hem"), dR: dd("rise"), dL: dLen });
+    if (category === "bottom") {
       const bottomY = Math.max(...pts.map((p) => p[1]));
-      const R = Math.min(g.R, bottomY - 5);
-      crotch = { prod: R, ref: R + dd("rise") };
+      crotch = { prod: Math.min((tg as BottomGeo).R, bottomY - 5), ref: bottomGeo(ref, drawBasis).R };
     }
-    const refPath = "M" + refPts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z";
-    const refMaxX = Math.max(...refPts.map((p) => Math.abs(p[0])));
-    const refMaxY = Math.max(...refPts.map((p) => p[1]));
     // 소매 끝: 윤곽에서 오른쪽 아래로 가장 멀리 나간 점(치수선 위치용)
     const cuff = photo.outline.reduce((best, p) => (p[0] - cx + p[1] > best[0] - cx + best[1] ? p : best), photo.outline[0]);
-    return { ...pl, refMaxX, refMaxY, refPath, crotch, cuff: [(cuff[0] - cx) * s, (cuff[1] - c.topY) * s] as [number, number] };
+    return { ...pl, pts, crotch, cuff: [(cuff[0] - cx) * s, (cuff[1] - c.topY) * s] as [number, number] };
   })();
   // 차이 표시에 쓸 두 윤곽: 사진이면 사진 속 옷 윤곽(상품)과 그것을 기준 옷 비율로 늘이고 줄인 윤곽, 아니면 도식 윤곽
+  // 기준 옷 도식: 소매 자세는 상품(사진이면 사진 속 소매 방향)과 맞춘다
+  const tgTop = tg as TopGeo;
+  const poseDeg =
+    category === "top"
+      ? pic
+        ? (Math.atan2(pic.cuff[1] - tgTop.P[1], pic.cuff[0] - tgTop.P[0]) * 180) / Math.PI
+        : (Math.atan2(tgTop.dir[1], tgTop.dir[0]) * 180) / Math.PI
+      : 0;
+  const rg = category === "top" ? topGeo(ref, ownShape ? refShapeSub : subCategory, poseDeg) : bottomGeo(ref, drawBasis);
+  // 기준 옷 트레이싱지 모양: FIT MAP 상품에서 불러온 옷이면 그 상품 사진 윤곽(기준 옷 실측에 맞춰 배치), 아니면 종류별 도식
+  const refPic = (() => {
+    if (!ownShape || !refPhoto || (refPhoto.calib.by === "length") !== (category === "top")) return null;
+    const pl = place(refPhoto, ref);
+    if (!pl) return null;
+    let pts: Pt2[] = refPhoto.outline.map(([px, py]) => [(px - pl.cx) * pl.s, (py - refPhoto.calib.topY) * pl.s]);
+    if (category === "top") {
+      // 기준 옷 사진의 소매 방향을 상품 소매 방향에 맞춰 돌린다
+      const g = rg as TopGeo;
+      const cuff = pts.reduce((b, q) => (q[0] + q[1] > b[0] + b[1] ? q : b));
+      const from = Math.atan2(cuff[1] - g.P[1], cuff[0] - g.P[0]);
+      pts = rotateSleeves(pts, { S: g.S, C: g.C, yS: g.P[1], yA: g.A[1], delta: (poseDeg * Math.PI) / 180 - from });
+    }
+    const path = "M" + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z";
+    return { path, pts };
+  })();
+  // 실측만 모드: 상품 사진 윤곽을 부위별 실측 차이만큼 늘이고 줄인 윤곽(모양은 상품과 같고 크기만 기준 옷)
+  const measPts = (() => {
+    if (ownShape || !pic) return null;
+    const cmp = new Set(diffs.filter((d) => d.status !== "missing" && d.status !== "basis_mismatch").map((d) => d.part));
+    const dd = (p: Part) => (cmp.has(p) ? (ref[p] ?? 0) - (tgt[p] ?? 0) : 0);
+    if (category === "top") {
+      const g = tg as TopGeo;
+      const dS = cmp.has("shoulder") ? dd("shoulder") : dd("chest");
+      const dC = cmp.has("chest") ? dd("chest") : dd("shoulder");
+      return warpTop(pic.pts, { S: g.S, C: g.C, L: g.L, yS: g.P[1], yA: g.A[1], dS, dC, dL: dd("length"), dSL: dd("sleeve") });
+    }
+    const g = tg as BottomGeo;
+    const dLen = cmp.has("length") ? (rg as BottomGeo).L - g.L : 0;
+    return warpBottom(pic.pts, { R: g.R, dW: dd("waist"), dT: dd("thigh"), dH: dd("hem"), dR: dd("rise"), dL: dLen });
+  })();
+  const refPts: Pt2[] | null = refPic ? refPic.pts : measPts;
+  const refMaxX = refPts ? Math.max(...refPts.map((p) => Math.abs(p[0]))) : rg.maxX;
+  const refMaxY = refPts ? Math.max(...refPts.map((p) => p[1])) : rg.maxY;
+  const refMinY = refPts ? Math.min(...refPts.map((p) => p[1])) : rg.minY;
   const prodOutline = pic ? pic.path : tg.outline;
   // 밑위 차이: 가랑이 높이가 위아래로 바뀌는 건 윤곽 안쪽이라 잘 안 보여서, 두 가랑이 높이 사이를 가로 띠로 칠한다
   const riseDiff = category === "bottom" ? diffs.find((d) => d.part === "rise" && d.status !== "same" && d.status !== "missing" && d.status !== "basis_mismatch") : undefined;
   const crotchY = pic ? pic.crotch : category === "bottom" ? { prod: (tg as BottomGeo).R, ref: (rg as BottomGeo).R } : null;
   const riseBand = riseDiff && crotchY && Math.abs(crotchY.ref - crotchY.prod) > 0.3 ? { ...crotchY, big: (riseDiff.diff as number) > 0 } : null;
-  const refOutline = pic ? pic.refPath : rg.outline;
+  const refOutline = refPts ? "M" + refPts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z" : rg.outline;
 
   const dims0 = category === "top" ? topDims(tg as TopGeo) : bottomDims(tg as BottomGeo, drawBasis === "inseam");
+  const refDims = category === "top" ? topDims(rg as TopGeo) : bottomDims(rg as BottomGeo, drawBasis === "inseam");
   // 사진일 때 소매 치수선은 사진 속 소매 끝으로 옮긴다
   const dims: typeof dims0 =
     pic && category === "top" && dims0.sleeve
@@ -287,9 +381,9 @@ export default function FitOverlay({
 
 
   const margin = category === "top" ? 6 : 14;
-  const mx = Math.max(tg.maxX, rg.maxX, pic ? Math.max(-pic.x, pic.x + pic.w, pic.refMaxX) : 0) + margin;
-  const top = Math.min(tg.minY, rg.minY, pic ? pic.y : 0) - 8;
-  const bottom = Math.max(tg.maxY, rg.maxY, pic ? Math.max(pic.y + pic.h, pic.refMaxY) : 0) + (category === "bottom" ? 9 : 5);
+  const mx = Math.max(tg.maxX, refMaxX, pic ? Math.max(-pic.x, pic.x + pic.w) : 0) + margin;
+  const top = Math.min(tg.minY, refMinY, pic ? pic.y : 0) - 8;
+  const bottom = Math.max(tg.maxY, refMaxY, pic ? pic.y + pic.h : 0) + (category === "bottom" ? 9 : 5);
   const k = (mx * 2) / 320; // 화면 1px이 몇 cm인지
   const fs = 12 * k;
   const ph = 18 * k;
@@ -307,6 +401,45 @@ export default function FitOverlay({
     placed.push({ d, m, at, pw });
   }
 
+  const WORD: Partial<Record<Part, [string, string]>> = { length: ["길어요", "짧아요"], sleeve: ["길어요", "짧아요"], rise: ["길어요", "짧아요"] };
+  /** 작은 그림에서 보여줄 자리: 그 부위의 상품 끝과 기준 옷 끝이 함께 들어오게 자른다 */
+  const cropOf = (d: PartDiff): [number, number, number, number] => {
+    let c: Pt2;
+    if (category === "top") {
+      const a = tg as TopGeo;
+      const b = rg as TopGeo;
+      if (d.part === "shoulder") c = [(a.S + b.S) / 4, 2];
+      else if (d.part === "chest") c = [(a.C + b.C) / 4, (a.A[1] + b.A[1]) / 2 + 2];
+      else if (d.part === "sleeve") {
+        const e: Pt2 = pic ? pic.cuff : [a.E[0], a.E[1]];
+        c = [(e[0] + b.E[0]) / 2, (e[1] + b.E[1]) / 2];
+      } else c = [a.C * 0.3, (a.hemSide + b.hemSide) / 2];
+    } else {
+      const a = tg as BottomGeo;
+      const b = rg as BottomGeo;
+      if (d.part === "waist") c = [(a.W + b.W) / 4, 1];
+      else if (d.part === "thigh") c = [(a.Tx + b.Tx) / 2, (a.R + b.R) / 2 + 5];
+      else if (d.part === "rise") c = [0, crotchY ? (crotchY.prod + crotchY.ref) / 2 : (a.R + b.R) / 2];
+      else if (d.part === "hem") c = [(a.c + a.H / 2 + b.c + b.H / 2) / 2, (a.L + b.L) / 2 - 2];
+      else c = [a.c, (a.L + b.L) / 2];
+    }
+    const size = Math.max(category === "top" ? 22 : 28, Math.abs(d.diff as number) * 2.5 + 10);
+    return [c[0] - size / 2, c[1] - size / 2, size, size];
+  };
+  // 차이 나는 곳 크게 보기: 부위마다 '내 옷' 막대와 '상품' 막대 끝부분을 나란히 그려 차이를 크게 보여준다
+  const zooms = changed.slice(0, 4).map((d) => {
+    const v = d.diff as number;
+    const [bigWord, smallWord] = WORD[d.part] ?? ["커요", "작아요"];
+    const both = d.part === "shoulder" || d.part === "chest" || d.part === "waist";
+    return {
+      d,
+      text: `${SHORT[d.part]} ${Math.abs(v)}cm ${v > 0 ? bigWord : smallWord}`,
+      sub: both ? `한쪽에 ${Math.abs(v) / 2}cm씩` : "",
+      meaning: MEANING[category === "top" && d.part === "length" ? "topLength" : d.part]?.[v > 0 ? 0 : 1] ?? "",
+      box: cropOf(d),
+    };
+  });
+
   return (
     <div className="rounded-xl bg-white p-3">
       <div className="flex items-center justify-between">
@@ -317,7 +450,7 @@ export default function FitOverlay({
             상품 {sizeLabel}
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-600 bg-emerald-200" />내 기준 옷
+            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-600 bg-emerald-50" />내 기준 옷
           </span>
         </div>
       </div>
@@ -338,21 +471,23 @@ export default function FitOverlay({
           <FabricPattern id={`${uid}-fab`} sub={subCategory} />
           {/* 상품이 더 큰 곳은 상품(사진) 위에 칠하므로 사진이 비쳐 보이게 옅은 빗금으로 */}
           <pattern id={`${uid}-hatch-big`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.14" />
-            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.55" strokeOpacity="0.95" />
+            <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.32" />
+            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.8" />
           </pattern>
-          <pattern id={`${uid}-hatch-small`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <rect width="1.6" height="1.6" fill="#2563eb" fillOpacity="0.45" />
-            <line x1="0" y1="0" x2="0" y2="1.6" stroke="#2563eb" strokeWidth="0.8" />
+          {/* 상품이 더 작은 곳 = 내 기준 옷만 있는 곳: 연두색 종이가 비쳐 보이게 옅은 파란 줄 */}
+          <pattern id={`${uid}-hatch-small`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <rect width="2.4" height="2.4" fill="#2563eb" fillOpacity="0.12" />
+            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#2563eb" strokeWidth="0.6" />
           </pattern>
           <filter id={`${uid}-shadow`} x="-10%" y="-10%" width="120%" height="120%">
             <feDropShadow dx="0" dy="0.8" stdDeviation="0.9" floodColor="#000" floodOpacity="0.18" />
           </filter>
         </defs>
 
+        <g id={`${uid}-scene`}>
         {pic && photo ? (
           /* 상품: 실제 평면 사진 */
-          <image href={photo.src} x={pic.x} y={pic.y} width={pic.w} height={pic.h} preserveAspectRatio="none" filter={refOnly ? undefined : `url(#${uid}-shadow)`} opacity={refOnly ? 0.1 : 1} />
+          <image href={photo.src} x={pic.x} y={pic.y} width={pic.w} height={pic.h} preserveAspectRatio="none" filter={`url(#${uid}-shadow)`} />
         ) : (
           /* 상품: 실사 느낌 도식 */
           <>
@@ -376,6 +511,34 @@ export default function FitOverlay({
           <path d={refOutline} fill="#fff" />
           <path d={prodOutline} fill="#000" />
         </mask>
+        {/* 선 굵기 때문에 윤곽이 실제보다 커 보이지 않게: 상품 실선은 바깥쪽으로만, 기준 옷 점선은 안쪽으로만 그린다 */}
+        <mask id={`${uid}-out-prod`} maskUnits="userSpaceOnUse" x={-mx} y={top} width={mx * 2} height={bottom - top}>
+          <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill="#fff" />
+          <path d={prodOutline} fill="#000" />
+        </mask>
+        <clipPath id={`${uid}-in-ref`}>
+          <path d={refOutline} />
+        </clipPath>
+        {/* 내 기준 옷: 트레이싱지(윤곽 안쪽만 칠하고 선도 안쪽으로) */}
+        {/* 트레이싱지가 옆에서 미끄러져 와 상품 위에 겹쳐지는 모션(처음 열 때 · '다시 겹치기') */}
+        <g key={`trace-${play}`} className="fm-trace-in" style={{ ["--fm-dx" as string]: `${(mx * 0.9).toFixed(1)}px` }}>
+          <g clipPath={`url(#${uid}-in-ref)`}>
+            {/* 반투명한 흰 종이(트레이싱지) 위에 연한 초록을 살짝: 종이 밖으로 삐져나온 상품 부분이 진하게 남아 눈에 띈다 */}
+            <path d={refOutline} fill="#f0fdf4" fillOpacity={paper / 100} stroke="#fff" strokeWidth={2.4} strokeOpacity={0.85} strokeLinejoin="round" />
+            {/* 상품 밖으로 나온 기준 옷 부분(상품이 더 작은 곳)은 흰 바탕에서도 보이게 연두색 종이로 */}
+            <path d={refOutline} fill="#6ee7b7" fillOpacity={paper / 100} mask={`url(#${uid}-out-prod)`} />
+            {/* 기준 옷 디테일: 종류별 칼라·후드·주머니·밑단 선 등을 초록 선으로 */}
+            <g opacity={ownShape ? 0.55 : 0}>
+              {category === "top" ? (
+                <TopDetails g={rg as TopGeo} sub={refShapeSub} ink="#047857" />
+              ) : (
+                <BottomDetails g={rg as BottomGeo} sub={refShapeSub} ink="#047857" />
+              )}
+            </g>
+            <path d={refOutline} fill="none" stroke="#047857" strokeWidth={1.4} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+          </g>
+        </g>
+        <g key={`diff-${play}`} className="fm-diff-in">
         {diffs.length ? (
           <g opacity={hatch ? 1 : 0}>
             <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill={`url(#${uid}-hatch-big)`} mask={`url(#${uid}-big)`} />
@@ -399,14 +562,23 @@ export default function FitOverlay({
             <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.ref} y2={riseBand.ref} stroke="#047857" strokeWidth={0.7} strokeDasharray="1.8 1.2" />
           </g>
         ) : null}
+        </g>
+
         {/* 상품 가장자리(실선): 빨간 빗금까지가 상품이라는 걸 보여준다 */}
-        <path d={prodOutline} fill="none" stroke="#fff" strokeWidth={1.4} strokeOpacity={0.9} strokeLinejoin="round" />
-        <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={0.6} strokeLinejoin="round" />
-        {/* 내 기준 옷: 트레이싱지 */}
-        <path d={refOutline} fill="none" stroke="#fff" strokeWidth={1.8} strokeOpacity={0.9} strokeLinejoin="round" />
-        <path d={refOutline} fill="#34d399" fillOpacity={refOnly && pic ? Math.max(0.3, paper / 100) : paper / 100} stroke="#047857" strokeWidth={refOnly && pic ? 1 : 0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+        <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={1.2} strokeLinejoin="round" mask={`url(#${uid}-out-prod)`} />
+        </g>
 
         {/* 부위별 차이 치수선 */}
+        <g key={`labels-${play}`} className="fm-diff-in">
+        {/* 내 기준 옷 치수선(초록 점선): 상품 치수선과 나란히 놓여 길이 차이가 보인다 */}
+        {labels
+          ? changed.map((d) => {
+              const m = refDims[d.part];
+              return m ? (
+                <line key={`r-${d.part}`} x1={m.a[0]} y1={m.a[1]} x2={m.b[0]} y2={m.b[1]} stroke="#047857" strokeWidth={0.6} strokeDasharray="1.4 0.9" />
+              ) : null;
+            })
+          : null}
         {labels
           ? placed.map(({ d, m, at, pw }) => {
               const color = toneOf(d);
@@ -425,33 +597,31 @@ export default function FitOverlay({
               );
             })
           : null}
+        </g>
       </svg>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-neutral-500">
         <label className="flex min-w-[9rem] flex-1 items-center gap-2">
           <span className="shrink-0">트레이싱지</span>
-          <input type="range" min={0} max={45} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
+          <input type="range" min={0} max={80} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
         </label>
-        {pic ? (
-          <button
-            type="button"
-            onClick={() => setRefOnly(!refOnly)}
-            className={`shrink-0 rounded-full border px-2 py-0.5 ${refOnly ? "border-emerald-700 bg-emerald-700 text-white" : "border-neutral-200"}`}
-          >
-            기준 옷만 보기
-          </button>
-        ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            setOwnShape(!ownShape);
+            setPlay(play + 1);
+          }}
+          className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5"
+        >
+          {ownShape ? "실측만 보기" : "내 옷 모양"}
+        </button>
+        <button type="button" onClick={() => setPlay(play + 1)} className="shrink-0 rounded-full border border-emerald-600 px-2 py-0.5 font-semibold text-emerald-700">
+          다시 겹치기
+        </button>
         {photo ? (
           <button type="button" onClick={() => setUsePhoto(!usePhoto)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
             {usePhoto ? "그림" : "사진"}
           </button>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setBoost(!boost)}
-          className={`shrink-0 rounded-full border px-2 py-0.5 ${boost ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}
-        >
-          차이 강조
-        </button>
         <button type="button" onClick={() => setLabels(!labels)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
           표시 {labels ? "끄기" : "켜기"}
         </button>
@@ -468,6 +638,34 @@ export default function FitOverlay({
           </span>
         </div>
       ) : null}
+      {labels && zooms.length ? (
+        <div className="mt-3">
+          <p className="text-xs font-semibold text-neutral-700">차이 나는 곳 크게 보기</p>
+          <div className="mt-1.5 space-y-2">
+            {zooms.map(({ d, text, sub, meaning, box }) => {
+              const color = toneOf(d);
+              return (
+                <div key={d.part} className="flex items-center gap-2 rounded-lg border border-neutral-200 p-2">
+                  {/* 차이 나는 자리만 잘라 보여주는 작은 그림 */}
+                  <svg viewBox={box.join(" ")} className="h-16 w-16 shrink-0 rounded-md border-2 bg-white" style={{ borderColor: color }} aria-hidden>
+                    <use href={`#${uid}-scene`} />
+                  </svg>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs">
+                      <span className="font-bold" style={{ color }}>
+                        {text}
+                      </span>
+                      {sub ? <span className="ml-1 text-neutral-400">{sub}</span> : null}
+                    </p>
+                    <DiffRuler reference={d.reference as number} target={d.target as number} color={color} />
+                    {meaning ? <p className="text-[11px] text-neutral-600">→ {meaning}</p> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
       {labels ? (
         <p className="mt-1.5 text-xs text-neutral-700">
           {changed.length ? null : <span className="font-semibold">비교한 부위가 모두 1cm 이내로 비슷해요. </span>}
@@ -480,9 +678,11 @@ export default function FitOverlay({
       ) : null}
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
         {pic
-          ? "검은 실선은 상품, 초록 점선은 내 기준 옷이에요. 기준 옷은 상품 사진 모양을 기준 옷 실측에 맞춰 그려서, 치수가 같은 부위는 겹쳐 보여요."
+          ? ownShape
+            ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸고, 소매 방향은 상품에 맞췄어요. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
+            : "검은 실선은 상품, 초록 점선 안의 종이가 내 기준 옷이에요. 상품 모양을 기준 옷 실측에 맞춰 늘이고 줄인 것이라, 빗금은 실측 차이만 보여줘요."
           : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
-        숫자는 실제 cm 차이예요.{boost ? " 그림은 작은 차이가 보이도록 최대 3배로 키웠어요." : ""}
+        숫자는 실제 cm 차이예요. 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요.
         {approx.length ? (
           <>
             {" "}
