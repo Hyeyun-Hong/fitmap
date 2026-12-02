@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Scored } from "@/lib/useSimilarity";
-import { displayPrice, won } from "@/lib/data";
+import { displayPrice, getBrand, won } from "@/lib/data";
 import ProductImage from "./ProductImage";
 import SimilarityBadge from "./SimilarityBadge";
 import LikeButton from "./LikeButton";
@@ -14,7 +14,7 @@ export default function ProductCard({ item, className = "" }: { item: Scored; cl
         <ProductImage label={p.brandName} src={p.imageUrl} alt={`${p.brandName} ${p.name}`} className="aspect-[3/4] w-full" />
         <LikeButton productId={p.id} className="absolute bottom-2 right-2 h-8 w-8" />
       </div>
-      <p className="mt-2 text-xs text-neutral-500">{p.brandName}</p>
+      <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-neutral-700">{getBrand(p.brandId)?.nameEn ?? p.brandName}</p>
       <p className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</p>
       {price === null ? (
         <p className="mt-1 text-xs text-neutral-400">가격 정보 없음</p>

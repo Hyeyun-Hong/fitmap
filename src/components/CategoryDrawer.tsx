@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { CATEGORY_SLUGS } from "@/lib/data";
 
-export type DrawerBrand = { id: string; name: string; count: number };
+export type DrawerBrand = { id: string; name: string; nameEn: string };
 
 const GROUPS: { title: string; slugs: string[] }[] = [
   { title: "상의", slugs: ["top", "tshirt", "shirt", "knit", "sweat"] },
@@ -40,12 +40,12 @@ export default function CategoryDrawer({ open, onClose, brands }: { open: boolea
           ))}
           <section>
             <h2 className="mb-2 text-xs font-semibold text-neutral-400">브랜드</h2>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
+            <ul className="space-y-1">
               {brands.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/brands/${b.id}`} onClick={onClose} className="block py-1.5 text-[15px]">
-                    {b.name}
-                    <span className="ml-1 text-xs text-neutral-400">{b.count}</span>
+                  <Link href={`/brands/${b.id}`} onClick={onClose} className="flex flex-wrap items-baseline gap-x-2 py-1.5">
+                    <span className="whitespace-nowrap text-[15px] font-bold tracking-wide">{b.nameEn}</span>
+                    <span className="whitespace-nowrap text-xs text-neutral-400">{b.name}</span>
                   </Link>
                 </li>
               ))}
