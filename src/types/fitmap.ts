@@ -105,12 +105,14 @@ export interface Brand {
   nameEn: string;
   /** 로고 이미지 경로(public 기준, 예: /brands/coor-logo.png). 없으면 영문 이니셜 원을 보여준다 */
   logo?: string;
+  /** 로고 원 배경색. 배경이 검은 로고는 이미지 배경색과 맞춘다(없으면 흰색) */
+  logoBg?: string;
   /** 로고가 없을 때 원 안에 넣을 이니셜 2글자. 없으면 영문명에서 만든다 */
   initials?: string;
   /** 이 브랜드를 어느 목록에 보여줄지 */
   categories: Category[];
   officialUrl: string;
-  /** 공식 스토어 링크. 없으면 officialUrl을 쓴다 */
+  /** 공식 스토어 링크. 없으면 브랜드 상세에서 링크를 숨긴다 */
   storeUrl?: string;
 }
 

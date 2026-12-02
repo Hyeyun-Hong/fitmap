@@ -15,8 +15,8 @@ export default async function BrandPage({ params }: PageProps<"/brands/[brandId]
   const brand = getBrand(brandId);
   if (!brand) notFound();
   const items = productsByBrand(brandId);
-  // 공식 스토어 링크가 따로 없으면 기존 공식 사이트 주소를 쓴다
-  const storeUrl = brand.storeUrl ?? brand.officialUrl;
+  // 공식 스토어 링크(storeUrl)가 없으면 링크를 숨긴다
+  const storeUrl = brand.storeUrl;
   return (
     <main className="flex-1">
       <Header title={brand.name} back="/" />
