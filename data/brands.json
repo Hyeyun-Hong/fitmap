@@ -2,6 +2,10 @@
   {
     "id": "musinsa-standard",
     "name": "무신사 스탠다드",
+    "nameEn": "MUSINSA STANDARD",
+    "initials": "MS",
+    "logo": "/brands/musinsa-standard-logo.jpg",
+    "logoBg": "#000000",
     "categories": [
       "top",
       "bottom"
@@ -11,6 +15,9 @@
   {
     "id": "insilence",
     "name": "인사일런스",
+    "nameEn": "INSILENCE",
+    "logo": "/brands/insilence-logo.jpg",
+    "logoBg": "#131313",
     "categories": [
       "top",
       "bottom"
@@ -20,6 +27,9 @@
   {
     "id": "thisisneverthat",
     "name": "디스이즈네버댓",
+    "nameEn": "thisisneverthat",
+    "initials": "TN",
+    "logo": "/brands/thisisneverthat-logo.jpg",
     "categories": [
       "top",
       "bottom"
@@ -29,6 +39,9 @@
   {
     "id": "spao",
     "name": "스파오",
+    "nameEn": "SPAO",
+    "initials": "SP",
+    "logo": "/brands/spao-logo.jpg",
     "categories": [
       "top",
       "bottom"
@@ -38,6 +51,9 @@
   {
     "id": "coor",
     "name": "쿠어",
+    "nameEn": "COOR",
+    "initials": "CO",
+    "logo": "/brands/coor-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -47,6 +63,8 @@
   {
     "id": "aakam",
     "name": "아캄",
+    "nameEn": "AAKAM",
+    "logo": "/brands/aakam-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -56,6 +74,9 @@
   {
     "id": "partimento",
     "name": "파르티멘토",
+    "nameEn": "PARTIMENTO",
+    "initials": "PT",
+    "logo": "/brands/partimento-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -65,6 +86,8 @@
   {
     "id": "leire",
     "name": "르아르",
+    "nameEn": "LEIRE",
+    "logo": "/brands/leire-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -74,6 +97,9 @@
   {
     "id": "kichul",
     "name": "기철",
+    "nameEn": "KICHUL",
+    "logo": "/brands/kichul-logo.png",
+    "logoBg": "#2a2a2a",
     "categories": [
       "top",
       "bottom"
@@ -83,6 +109,8 @@
   {
     "id": "decet",
     "name": "데케트",
+    "nameEn": "DECET",
+    "logo": "/brands/decet-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -92,6 +120,9 @@
   {
     "id": "covernat",
     "name": "커버낫",
+    "nameEn": "COVERNAT",
+    "initials": "CV",
+    "logo": "/brands/covernat-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -101,6 +132,9 @@
   {
     "id": "wkndrs",
     "name": "위캔더스",
+    "nameEn": "WKNDRS",
+    "initials": "WK",
+    "logo": "/brands/wkndrs-logo.png",
     "categories": [
       "top",
       "bottom"
