@@ -177,6 +177,19 @@ function rotateSleeves(pts: Pt2[], o: { S: number; C: number; yS: number; yA: nu
 
 const REF_SHAPE_NAME: Record<SubCategory, string> = { tshirt: "티셔츠", shirt: "셔츠", knit: "니트", sweat: "맨투맨·후드", outer: "아우터", denim: "데님", slacks: "슬랙스", cotton: "코튼 팬츠", jogger: "조거 팬츠", etc: "바지" };
 
+/** 차이가 입었을 때 어떤 느낌인지 한 줄(상품이 [클 때, 작을 때]). 단정하지 않게 쓴다 */
+const MEANING: Partial<Record<Part | "topLength", [string, string]>> = {
+  shoulder: ["어깨선이 더 내려와 보일 수 있어요", "어깨가 더 좁게 맞을 수 있어요"],
+  chest: ["몸통이 더 여유 있어요", "몸통이 더 붙을 수 있어요"],
+  topLength: ["엉덩이를 더 덮어요", "더 짧게 떨어져요"],
+  sleeve: ["소매가 손목 아래로 더 내려와요", "손목이 더 드러날 수 있어요"],
+  waist: ["허리가 더 넉넉해요", "허리가 더 조일 수 있어요"],
+  thigh: ["허벅지가 더 여유 있어요", "허벅지가 더 붙을 수 있어요"],
+  rise: ["밑위가 깊어 허리가 더 높이 올라와요", "밑위가 얕아 더 낮게 걸쳐져요"],
+  hem: ["밑단이 더 넓게 떨어져요", "밑단이 더 좁아요"],
+  length: ["밑단이 더 길게 내려와요", "발목이 더 드러날 수 있어요"],
+};
+
 const SHORT: Record<Part, string> = { shoulder: "어깨", chest: "가슴", length: "기장", sleeve: "소매", waist: "허리", thigh: "허벅지", rise: "밑위", hem: "밑단" };
 /** 빗금과 같은 색: 상품이 더 크면 빨강, 더 작으면 파랑 */
 const toneOf = (d: PartDiff) => ((d.diff as number) > 0 ? "#e11d48" : "#2563eb");
@@ -389,12 +402,42 @@ export default function FitOverlay({
   }
 
   const WORD: Partial<Record<Part, [string, string]>> = { length: ["길어요", "짧아요"], sleeve: ["길어요", "짧아요"], rise: ["길어요", "짧아요"] };
+  /** 작은 그림에서 보여줄 자리: 그 부위의 상품 끝과 기준 옷 끝이 함께 들어오게 자른다 */
+  const cropOf = (d: PartDiff): [number, number, number, number] => {
+    let c: Pt2;
+    if (category === "top") {
+      const a = tg as TopGeo;
+      const b = rg as TopGeo;
+      if (d.part === "shoulder") c = [(a.S + b.S) / 4, 2];
+      else if (d.part === "chest") c = [(a.C + b.C) / 4, (a.A[1] + b.A[1]) / 2 + 2];
+      else if (d.part === "sleeve") {
+        const e: Pt2 = pic ? pic.cuff : [a.E[0], a.E[1]];
+        c = [(e[0] + b.E[0]) / 2, (e[1] + b.E[1]) / 2];
+      } else c = [a.C * 0.3, (a.hemSide + b.hemSide) / 2];
+    } else {
+      const a = tg as BottomGeo;
+      const b = rg as BottomGeo;
+      if (d.part === "waist") c = [(a.W + b.W) / 4, 1];
+      else if (d.part === "thigh") c = [(a.Tx + b.Tx) / 2, (a.R + b.R) / 2 + 5];
+      else if (d.part === "rise") c = [0, crotchY ? (crotchY.prod + crotchY.ref) / 2 : (a.R + b.R) / 2];
+      else if (d.part === "hem") c = [(a.c + a.H / 2 + b.c + b.H / 2) / 2, (a.L + b.L) / 2 - 2];
+      else c = [a.c, (a.L + b.L) / 2];
+    }
+    const size = Math.max(category === "top" ? 22 : 28, Math.abs(d.diff as number) * 2.5 + 10);
+    return [c[0] - size / 2, c[1] - size / 2, size, size];
+  };
   // 차이 나는 곳 크게 보기: 부위마다 '내 옷' 막대와 '상품' 막대 끝부분을 나란히 그려 차이를 크게 보여준다
   const zooms = changed.slice(0, 4).map((d) => {
     const v = d.diff as number;
     const [bigWord, smallWord] = WORD[d.part] ?? ["커요", "작아요"];
     const both = d.part === "shoulder" || d.part === "chest" || d.part === "waist";
-    return { d, text: `${SHORT[d.part]} ${Math.abs(v)}cm ${v > 0 ? bigWord : smallWord}`, sub: both ? `한쪽에 ${Math.abs(v) / 2}cm씩` : "" };
+    return {
+      d,
+      text: `${SHORT[d.part]} ${Math.abs(v)}cm ${v > 0 ? bigWord : smallWord}`,
+      sub: both ? `한쪽에 ${Math.abs(v) / 2}cm씩` : "",
+      meaning: MEANING[category === "top" && d.part === "length" ? "topLength" : d.part]?.[v > 0 ? 0 : 1] ?? "",
+      box: cropOf(d),
+    };
   });
 
   return (
@@ -431,9 +474,10 @@ export default function FitOverlay({
             <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.32" />
             <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.8" />
           </pattern>
-          <pattern id={`${uid}-hatch-small`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <rect width="1.6" height="1.6" fill="#2563eb" fillOpacity="0.45" />
-            <line x1="0" y1="0" x2="0" y2="1.6" stroke="#2563eb" strokeWidth="0.8" />
+          {/* 상품이 더 작은 곳 = 내 기준 옷만 있는 곳: 연두색 종이가 비쳐 보이게 옅은 파란 줄 */}
+          <pattern id={`${uid}-hatch-small`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <rect width="2.4" height="2.4" fill="#2563eb" fillOpacity="0.12" />
+            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#2563eb" strokeWidth="0.6" />
           </pattern>
           <filter id={`${uid}-shadow`} x="-10%" y="-10%" width="120%" height="120%">
             <feDropShadow dx="0" dy="0.8" stdDeviation="0.9" floodColor="#000" floodOpacity="0.18" />
@@ -481,6 +525,8 @@ export default function FitOverlay({
           <g clipPath={`url(#${uid}-in-ref)`}>
             {/* 반투명한 흰 종이(트레이싱지) 위에 연한 초록을 살짝: 종이 밖으로 삐져나온 상품 부분이 진하게 남아 눈에 띈다 */}
             <path d={refOutline} fill="#f0fdf4" fillOpacity={paper / 100} stroke="#fff" strokeWidth={2.4} strokeOpacity={0.85} strokeLinejoin="round" />
+            {/* 상품 밖으로 나온 기준 옷 부분(상품이 더 작은 곳)은 흰 바탕에서도 보이게 연두색 종이로 */}
+            <path d={refOutline} fill="#6ee7b7" fillOpacity={paper / 100} mask={`url(#${uid}-out-prod)`} />
             {/* 기준 옷 디테일: 종류별 칼라·후드·주머니·밑단 선 등을 초록 선으로 */}
             <g opacity={ownShape ? 0.55 : 0}>
               {category === "top" ? (
@@ -596,15 +642,13 @@ export default function FitOverlay({
         <div className="mt-3">
           <p className="text-xs font-semibold text-neutral-700">차이 나는 곳 크게 보기</p>
           <div className="mt-1.5 space-y-2">
-            {zooms.map(({ d, text, sub }) => {
+            {zooms.map(({ d, text, sub, meaning, box }) => {
               const color = toneOf(d);
-              const m = dims[d.part];
               return (
                 <div key={d.part} className="flex items-center gap-2 rounded-lg border border-neutral-200 p-2">
-                  {/* 어디인지: 옷 전체를 작게 그리고 그 부위 치수선만 굵게 */}
-                  <svg viewBox={`${-mx} ${top} ${mx * 2} ${bottom - top}`} className="h-16 w-12 shrink-0" aria-hidden>
-                    <use href={`#${uid}-scene`} opacity={0.55} />
-                    {m ? <line x1={m.a[0]} y1={m.a[1]} x2={m.b[0]} y2={m.b[1]} stroke={color} strokeWidth={mx * 0.09} strokeLinecap="round" /> : null}
+                  {/* 차이 나는 자리만 잘라 보여주는 작은 그림 */}
+                  <svg viewBox={box.join(" ")} className="h-16 w-16 shrink-0 rounded-md border-2 bg-white" style={{ borderColor: color }} aria-hidden>
+                    <use href={`#${uid}-scene`} />
                   </svg>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs">
@@ -614,6 +658,7 @@ export default function FitOverlay({
                       {sub ? <span className="ml-1 text-neutral-400">{sub}</span> : null}
                     </p>
                     <DiffRuler reference={d.reference as number} target={d.target as number} color={color} />
+                    {meaning ? <p className="text-[11px] text-neutral-600">→ {meaning}</p> : null}
                   </div>
                 </div>
               );
