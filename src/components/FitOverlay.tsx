@@ -184,7 +184,9 @@ export default function FitOverlay({
   photo?: OverlayPhoto | null;
 }) {
   const uid = useId().replace(/:/g, "");
-  const [paper, setPaper] = useState(12);
+  const [paper, setPaper] = useState(45);
+  // 겹치기 모션을 다시 틀 때마다 올려서 애니메이션을 처음부터 다시 시작한다
+  const [play, setPlay] = useState(0);
   const [labels, setLabels] = useState(true);
   const hatch = labels; // 치수 끄기를 누르면 차이 빗금도 같이 끈다
   const [usePhoto, setUsePhoto] = useState(true);
@@ -398,7 +400,7 @@ export default function FitOverlay({
             상품 {sizeLabel}
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-600 bg-emerald-200" />내 기준 옷
+            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-600 bg-emerald-50" />내 기준 옷
           </span>
         </div>
       </div>
@@ -458,6 +460,24 @@ export default function FitOverlay({
           <path d={refOutline} fill="#fff" />
           <path d={prodOutline} fill="#000" />
         </mask>
+        {/* 선 굵기 때문에 윤곽이 실제보다 커 보이지 않게: 상품 실선은 바깥쪽으로만, 기준 옷 점선은 안쪽으로만 그린다 */}
+        <mask id={`${uid}-out-prod`} maskUnits="userSpaceOnUse" x={-mx} y={top} width={mx * 2} height={bottom - top}>
+          <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill="#fff" />
+          <path d={prodOutline} fill="#000" />
+        </mask>
+        <clipPath id={`${uid}-in-ref`}>
+          <path d={refOutline} />
+        </clipPath>
+        {/* 내 기준 옷: 트레이싱지(윤곽 안쪽만 칠하고 선도 안쪽으로) */}
+        {/* 트레이싱지가 옆에서 미끄러져 와 상품 위에 겹쳐지는 모션(처음 열 때 · '다시 겹치기') */}
+        <g key={`trace-${play}`} className="fm-trace-in" style={{ ["--fm-dx" as string]: `${(mx * 0.9).toFixed(1)}px` }}>
+          <g clipPath={`url(#${uid}-in-ref)`}>
+            {/* 반투명한 흰 종이(트레이싱지) 위에 연한 초록을 살짝: 종이 밖으로 삐져나온 상품 부분이 진하게 남아 눈에 띈다 */}
+            <path d={refOutline} fill="#f0fdf4" fillOpacity={paper / 100} stroke="#fff" strokeWidth={2.4} strokeOpacity={0.85} strokeLinejoin="round" />
+            <path d={refOutline} fill="none" stroke="#047857" strokeWidth={1.4} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+          </g>
+        </g>
+        <g key={`diff-${play}`} className="fm-diff-in">
         {diffs.length ? (
           <g opacity={hatch ? 1 : 0}>
             <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill={`url(#${uid}-hatch-big)`} mask={`url(#${uid}-big)`} />
@@ -481,24 +501,14 @@ export default function FitOverlay({
             <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.ref} y2={riseBand.ref} stroke="#047857" strokeWidth={0.7} strokeDasharray="1.8 1.2" />
           </g>
         ) : null}
-        {/* 선 굵기 때문에 윤곽이 실제보다 커 보이지 않게: 상품 실선은 바깥쪽으로만, 기준 옷 점선은 안쪽으로만 그린다 */}
-        <mask id={`${uid}-out-prod`} maskUnits="userSpaceOnUse" x={-mx} y={top} width={mx * 2} height={bottom - top}>
-          <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill="#fff" />
-          <path d={prodOutline} fill="#000" />
-        </mask>
-        <clipPath id={`${uid}-in-ref`}>
-          <path d={refOutline} />
-        </clipPath>
+        </g>
+
         {/* 상품 가장자리(실선): 빨간 빗금까지가 상품이라는 걸 보여준다 */}
         <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={1.2} strokeLinejoin="round" mask={`url(#${uid}-out-prod)`} />
-        {/* 내 기준 옷: 트레이싱지(윤곽 안쪽만 칠하고 선도 안쪽으로) */}
-        <g clipPath={`url(#${uid}-in-ref)`}>
-          <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#fff" strokeWidth={2.4} strokeOpacity={0.85} strokeLinejoin="round" />
-          <path d={refOutline} fill="none" stroke="#047857" strokeWidth={1.4} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
-        </g>
         </g>
 
         {/* 부위별 차이 치수선 */}
+        <g key={`labels-${play}`} className="fm-diff-in">
         {labels
           ? placed.map(({ d, m, at, pw }) => {
               const color = toneOf(d);
@@ -517,12 +527,16 @@ export default function FitOverlay({
               );
             })
           : null}
+        </g>
       </svg>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-neutral-500">
         <label className="flex min-w-[9rem] flex-1 items-center gap-2">
           <span className="shrink-0">트레이싱지</span>
-          <input type="range" min={0} max={45} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
+          <input type="range" min={0} max={80} value={paper} onChange={(e) => setPaper(Number(e.target.value))} className="min-w-0 flex-1 accent-emerald-600" />
         </label>
+        <button type="button" onClick={() => setPlay(play + 1)} className="shrink-0 rounded-full border border-emerald-600 px-2 py-0.5 font-semibold text-emerald-700">
+          다시 겹치기
+        </button>
         {photo ? (
           <button type="button" onClick={() => setUsePhoto(!usePhoto)} className="shrink-0 rounded-full border border-neutral-200 px-2 py-0.5">
             {usePhoto ? "그림" : "사진"}
@@ -585,7 +599,7 @@ export default function FitOverlay({
       ) : null}
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
         {pic
-          ? "검은 실선은 상품, 초록 점선은 내 기준 옷이에요. 기준 옷은 상품 사진 모양을 기준 옷 실측에 맞춰 그려서, 치수가 같은 부위는 겹쳐 보여요."
+          ? "검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 종이 밖으로 진하게 삐져나온 곳이 상품이 더 큰 부분이에요. 기준 옷은 상품 사진 모양을 기준 옷 실측에 맞춰 그려서, 치수가 같은 부위는 겹쳐 보여요."
           : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
         숫자는 실제 cm 차이예요. 아래 확대 그림에서 차이 나는 부위를 크게 볼 수 있어요.
         {approx.length ? (
