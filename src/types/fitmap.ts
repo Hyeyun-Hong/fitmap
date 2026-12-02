@@ -99,10 +99,19 @@ export interface Product {
 
 export interface Brand {
   id: string;
+  /** 한글명 */
   name: string;
+  /** 영문명(초안, 공식 표기 확인 전) */
+  nameEn: string;
+  /** 로고 이미지 경로(public 기준, 예: /brands/coor-logo.png). 없으면 영문 이니셜 원을 보여준다 */
+  logo?: string;
+  /** 로고가 없을 때 원 안에 넣을 이니셜 2글자. 없으면 영문명에서 만든다 */
+  initials?: string;
   /** 이 브랜드를 어느 목록에 보여줄지 */
   categories: Category[];
   officialUrl: string;
+  /** 공식 스토어 링크. 없으면 officialUrl을 쓴다 */
+  storeUrl?: string;
 }
 
 /** 사용자가 등록한 기준 옷 (MVP에서는 localStorage에 저장) */
