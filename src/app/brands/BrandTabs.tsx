@@ -21,7 +21,7 @@ export default function BrandTabs({ brands }: { brands: Row[] }) {
       <ul className="grid grid-cols-2 gap-3 p-5">
         {shown.map((b) => (
           <li key={b.id}>
-            <BrandCard brand={b} count={tab === "top" ? b.topCount : b.bottomCount} className="h-full" />
+            <BrandCard brand={b} className="h-full" />
           </li>
         ))}
       </ul>

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import SavedProducts from "@/components/SavedProducts";
 import BrandCard from "@/components/BrandCard";
-import { getBrand, productsByBrand } from "@/lib/data";
+import { getBrand } from "@/lib/data";
 import { removeBrandLike, useBrandLikes, useLikes } from "@/lib/storage";
 import type { Brand } from "@/types/fitmap";
 
@@ -86,7 +86,7 @@ function SavedBrands({ ids }: { ids: string[] | null }) {
       <ul className="grid grid-cols-2 gap-3 py-4">
         {items.map((b) => (
           <li key={b.id} className="relative">
-            <BrandCard brand={b} count={productsByBrand(b.id).length} className="h-full" />
+            <BrandCard brand={b} className="h-full" />
             {editing ? (
               // 편집 중에는 실수로 브랜드 페이지로 넘어가거나 하트가 눌리지 않게 카드 위를 덮는다
               <div className="absolute inset-0 rounded-xl bg-white/50">
