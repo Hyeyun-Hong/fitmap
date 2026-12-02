@@ -7,8 +7,8 @@ import { partsOf } from "@/lib/fit";
 import type { ReferenceGarment } from "@/types/fitmap";
 
 /**
- * 기준 옷 카드. 마이페이지(대표 옷만)와 기준 옷 전체 화면에서 같이 쓴다.
- * canSetPrimary: 대표가 아닌 옷에 "대표로" 버튼을 보여줄지(전체 화면에서만)
+ * 기준 옷 카드. 마이페이지 기준 옷 슬라이드와 기준 옷 전체 화면에서 같이 쓴다.
+ * canSetPrimary: 대표가 아닌 옷에 "대표로" 버튼을 보여줄지(슬라이드·전체 화면)
  */
 export default function ReferenceCard({ r, canSetPrimary = false }: { r: ReferenceGarment; canSetPrimary?: boolean }) {
   return (
