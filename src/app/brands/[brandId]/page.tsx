@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -36,7 +37,10 @@ export default async function BrandPage({ params }: PageProps<"/brands/[brandId]
           </Link>
         ) : null}
       </div>
-      <ProductList items={items} />
+      {/* 탭(?tab=)은 주소 쿼리로 정한다. useSearchParams를 쓰므로 Suspense로 감싼다 */}
+      <Suspense fallback={null}>
+        <ProductList items={items} />
+      </Suspense>
     </main>
   );
 }
