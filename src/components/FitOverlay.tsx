@@ -419,8 +419,8 @@ export default function FitOverlay({
           <FabricPattern id={`${uid}-fab`} sub={subCategory} />
           {/* 상품이 더 큰 곳은 상품(사진) 위에 칠하므로 사진이 비쳐 보이게 옅은 빗금으로 */}
           <pattern id={`${uid}-hatch-big`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.14" />
-            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.55" strokeOpacity="0.95" />
+            <rect width="2.4" height="2.4" fill="#e11d48" fillOpacity="0.32" />
+            <line x1="0" y1="0" x2="0" y2="2.4" stroke="#e11d48" strokeWidth="0.8" />
           </pattern>
           <pattern id={`${uid}-hatch-small`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
             <rect width="1.6" height="1.6" fill="#2563eb" fillOpacity="0.45" />
@@ -481,12 +481,21 @@ export default function FitOverlay({
             <line x1={-mx + margin * 0.6} x2={mx - margin * 0.6} y1={riseBand.ref} y2={riseBand.ref} stroke="#047857" strokeWidth={0.7} strokeDasharray="1.8 1.2" />
           </g>
         ) : null}
+        {/* 선 굵기 때문에 윤곽이 실제보다 커 보이지 않게: 상품 실선은 바깥쪽으로만, 기준 옷 점선은 안쪽으로만 그린다 */}
+        <mask id={`${uid}-out-prod`} maskUnits="userSpaceOnUse" x={-mx} y={top} width={mx * 2} height={bottom - top}>
+          <rect x={-mx} y={top} width={mx * 2} height={bottom - top} fill="#fff" />
+          <path d={prodOutline} fill="#000" />
+        </mask>
+        <clipPath id={`${uid}-in-ref`}>
+          <path d={refOutline} />
+        </clipPath>
         {/* 상품 가장자리(실선): 빨간 빗금까지가 상품이라는 걸 보여준다 */}
-        <path d={prodOutline} fill="none" stroke="#fff" strokeWidth={1.4} strokeOpacity={0.9} strokeLinejoin="round" />
-        <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={0.6} strokeLinejoin="round" />
-        {/* 내 기준 옷: 트레이싱지 */}
-        <path d={refOutline} fill="none" stroke="#fff" strokeWidth={1.8} strokeOpacity={0.9} strokeLinejoin="round" />
-        <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#047857" strokeWidth={0.8} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+        <path d={prodOutline} fill="none" stroke="#262626" strokeWidth={1.2} strokeLinejoin="round" mask={`url(#${uid}-out-prod)`} />
+        {/* 내 기준 옷: 트레이싱지(윤곽 안쪽만 칠하고 선도 안쪽으로) */}
+        <g clipPath={`url(#${uid}-in-ref)`}>
+          <path d={refOutline} fill="#34d399" fillOpacity={paper / 100} stroke="#fff" strokeWidth={2.4} strokeOpacity={0.85} strokeLinejoin="round" />
+          <path d={refOutline} fill="none" stroke="#047857" strokeWidth={1.4} strokeDasharray="1.8 1.2" strokeLinejoin="round" />
+        </g>
         </g>
 
         {/* 부위별 차이 치수선 */}
