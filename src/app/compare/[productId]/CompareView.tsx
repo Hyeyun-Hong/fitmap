@@ -79,6 +79,8 @@ export default function CompareView({ product, review: published }: { product: P
                 lengthBasis={product.measurementBasis?.length}
                 refLengthBasis={reference?.measurementBasis?.length}
                 photo={getOverlayPhoto(product.id)}
+                refSub={reference?.subCategory}
+                refPhoto={reference?.sourceProductId ? getOverlayPhoto(reference.sourceProductId) : null}
               />
               <div className="rounded-xl bg-white p-3">
                 <p className="mb-3 text-sm font-semibold">부위별 차이</p>
