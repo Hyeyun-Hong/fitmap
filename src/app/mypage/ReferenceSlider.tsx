@@ -1,6 +1,6 @@
 "use client";
 // 마이페이지 기준 옷 가로 슬라이드(상의·하의 각각).
-// 대표 기준 옷을 맨 앞에 두고, 카드 단위로 스냅한다. 다음 카드가 살짝 보이게 폭을 85%로 둔다.
+// 대표 기준 옷을 맨 앞에 두고, 한 번에 카드 1장씩 스냅한다(다음 카드는 보이지 않게 폭 100%, 스크롤바 숨김).
 // 1개면 슬라이드 없이 카드 하나만 보여준다.
 import { useEffect, useRef } from "react";
 import type { ReferenceGarment } from "@/types/fitmap";
@@ -25,7 +25,7 @@ export default function ReferenceSlider({ list }: { list: ReferenceGarment[] }) 
     <ul
       ref={ref}
       aria-label="기준 옷 목록, 옆으로 넘겨 보세요"
-      className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:thin] [&>li]:w-[85%] [&>li]:shrink-0 [&>li]:snap-start"
+      className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-10 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li]:w-full [&>li]:shrink-0 [&>li]:snap-start"
     >
       {sorted.map((r) => (
         <ReferenceCard key={r.id} r={r} canSetPrimary />
