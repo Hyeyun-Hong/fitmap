@@ -244,6 +244,7 @@ export default function FitOverlay({
   photo = null,
   refSub,
   refPhoto = null,
+  showZooms = false,
 }: {
   category: Category;
   /** 옷 종류별 그림(티셔츠·셔츠·니트·데님·슬랙스 …) */
@@ -260,6 +261,8 @@ export default function FitOverlay({
   refSub?: SubCategory;
   /** 기준 옷을 FIT MAP 상품에서 불러왔으면 그 상품 사진(윤곽을 기준 옷 모양으로 쓴다) */
   refPhoto?: OverlayPhoto | null;
+  /** '차이 나는 곳 크게 보기'를 그림 아래에 붙일지(비교 결과 자세히 화면에서만) */
+  showZooms?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const [paper, setPaper] = useState(45);
@@ -638,7 +641,7 @@ export default function FitOverlay({
           </span>
         </div>
       ) : null}
-      {labels && zooms.length ? (
+      {showZooms && labels && zooms.length ? (
         <div className="mt-3">
           <p className="text-xs font-semibold text-neutral-700">차이 나는 곳 크게 보기</p>
           <div className="mt-1.5 space-y-2">
@@ -682,7 +685,7 @@ export default function FitOverlay({
             ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸고, 소매 방향은 상품에 맞췄어요. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
             : "검은 실선은 상품, 초록 점선 안의 종이가 내 기준 옷이에요. 상품 모양을 기준 옷 실측에 맞춰 늘이고 줄인 것이라, 빗금은 실측 차이만 보여줘요."
           : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
-        숫자는 실제 cm 차이예요. 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요.
+        숫자는 실제 cm 차이예요.{showZooms ? " 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요." : ""}
         {approx.length ? (
           <>
             {" "}

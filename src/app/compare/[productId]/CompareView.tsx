@@ -36,6 +36,10 @@ export default function CompareView({ product, review: published }: { product: P
         <>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <div className="rounded-xl bg-neutral-50 p-3">
+              {reference.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={reference.photo} alt="" className="mb-2 h-16 w-16 rounded-md bg-white object-contain" />
+              ) : null}
               <p className="text-xs text-neutral-400">내 기준 옷</p>
               <p className="mt-1 line-clamp-2 font-semibold">{reference.name}</p>
               <p className="text-xs text-neutral-500">{reference.size ?? ""}</p>
@@ -48,7 +52,7 @@ export default function CompareView({ product, review: published }: { product: P
           </div>
 
           {/* 주소로 바로 들어와도 "핏 비교하기"를 눌러야 열린다. 사이즈 바꿔 보기는 차감하지 않는다 */}
-          <CompareGate productId={product.id} similarity={best?.similarity ?? null}>
+          <CompareGate productId={product.id} refId={reference.id} similarity={best?.similarity ?? null}>
           {result.bySize.length > 0 ? (
             <section>
               <p className="mb-2 text-xs text-neutral-500">사이즈를 눌러 비교해 보세요</p>
@@ -81,6 +85,7 @@ export default function CompareView({ product, review: published }: { product: P
                 photo={getOverlayPhoto(product.id)}
                 refSub={reference?.subCategory}
                 refPhoto={reference?.sourceProductId ? getOverlayPhoto(reference.sourceProductId) : null}
+                showZooms
               />
               <div className="rounded-xl bg-white p-3">
                 <p className="mb-3 text-sm font-semibold">부위별 차이</p>
@@ -110,9 +115,11 @@ export default function CompareView({ product, review: published }: { product: P
         </>
       ) : null}
 
-      <a href={product.officialUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-neutral-900 py-4 text-center font-bold text-white">
-        공식 페이지에서 보기
-      </a>
+      <div className="sticky bottom-0 z-20 -mx-5 border-t border-neutral-100 bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <a href={product.officialUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-neutral-900 py-3.5 text-center font-bold text-white">
+          공식 페이지에서 보기
+        </a>
+      </div>
     </div>
   );
 }
