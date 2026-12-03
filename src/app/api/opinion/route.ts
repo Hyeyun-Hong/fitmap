@@ -9,7 +9,8 @@ export async function POST(req: Request) {
     if (!input || typeof input !== "string" || input.length > 8000) return Response.json({ fallback: true });
 
     const r = await askAI({ system: OPINION_SYSTEM_PROMPT, user: input, maxTokens: 400, purpose: "opinion" });
-    if ("error" in r) return Response.json({ fallback: true });
+    // 원인 확인용(키 값은 내보내지 않는다): no_key / http_401 / empty
+    if ("error" in r) return Response.json({ fallback: true, reason: r.error === "http" ? `http_${r.status}` : r.error });
 
     const parsed = parseJsonObject(r.text) as Record<string, unknown>;
     return Response.json({
@@ -21,6 +22,6 @@ export async function POST(req: Request) {
       fallback: false,
     });
   } catch {
-    return Response.json({ fallback: true });
+    return Response.json({ fallback: true, reason: "parse" });
   }
 }
