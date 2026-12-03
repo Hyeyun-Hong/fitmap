@@ -28,16 +28,16 @@ type Ask = { system?: string; user: string; maxTokens: number; purpose: "opinion
 
 async function callClaude({ system, user, maxTokens, purpose }: Ask): Promise<AiResult | AiError> {
   const model = (purpose === "review" ? process.env.ANTHROPIC_REVIEW_MODEL : process.env.ANTHROPIC_MODEL) ?? "claude-haiku-5-5";
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      ...(system ? { system } : {}),
-      messages: [{ role: "user", content: user }],
-    }),
-  });
+  const send = (body: Record<string, unknown>) =>
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model, ...(system ? { system } : {}), messages: [{ role: "user", content: user }], ...body }),
+    });
+  // Haiku 5.5는 기본으로 생각(thinking)을 먼저 해서 max_tokens를 다 쓰면 답 글자가 비어 온다.
+  // 계산 결과를 설명만 하는 일이라 생각을 끄고, 끌 수 없다고 하면(400) 토큰을 넉넉히 주고 한 번 더 보낸다
+  let res = await send({ max_tokens: maxTokens, thinking: { type: "disabled" } });
+  if (res.status === 400) res = await send({ max_tokens: maxTokens * 6 });
   if (!res.ok) return { error: "http", status: res.status };
   const data = (await res.json()) as {
     content?: { type: string; text?: string }[];
