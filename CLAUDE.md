@@ -12,7 +12,7 @@
 
 **시간이 남으면**: 비교함, 측정 가이드 그림, 실제 브랜드 프로모션(제휴 확인 후), 등급 기준 확정.
 
-**회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
+**회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 비회원은 FIT MAP 상품에서 불러온 옷만 기준 옷으로 등록할 수 있고, 내 옷을 직접 재서 입력하기와 직접 찍은 사진 올리기는 회원 기능이다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
 
 **리뷰 바로 적용**: 편집자가 고친 리뷰 요약은 Supabase `review_overrides` 표(상품 ID → 요약 JSON) 하나에 저장해 모두에게 바로 보여준다. 이 표 말고는 DB를 만들지 않는다. 표 만드는 SQL은 `supabase/review_overrides.sql`.
 
@@ -34,7 +34,7 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
-    onboarding/page.tsx         # 온보딩: 기능 안내 3장(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기). 시작하기 → /login?next=/register, 먼저 둘러볼게요 → 비회원으로 홈
+    onboarding/page.tsx         # 온보딩(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기): 소개 1장 → FIT MAP 상품에서 첫 기준 옷 고르기 → 비슷한 상품 보기. 마치면 비회원으로 홈
     login/page.tsx              # 로그인 · 비회원으로 둘러보기
     signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색
@@ -60,7 +60,7 @@ src/
     api/reviews/apply/route.ts      # 편집자 요약을 모두에게 바로 적용·되돌리기(Supabase, SUPABASE_SECRET_KEY 필요)
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
-    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 로고 → /onboarding(처음 한 번) → /login)
+    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 쓰는 기기는 로고 → /onboarding, 써 본 적 있고 로그인·비회원 선택 전이면 → /login)
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
     GarmentDrawing.tsx          # 실사 느낌 옷 도식(옷 종류별 모양·디테일, 실측 비례)

@@ -7,6 +7,7 @@ import { addReference, getTier, updateReference, useReferences, useTier } from "
 import { canAddRef, countRefs, refLimitOf } from "@/lib/grade";
 import { getProduct, hasMeasurements, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
 import { partsOf } from "@/lib/fit";
+import { useAccount } from "@/lib/auth";
 import type { Basis, Category, MeasurementBasis, Part, ReferenceGarment, SubCategory } from "@/types/fitmap";
 
 const PART_NAME: Record<Category, Partial<Record<Part, string>>> = {
@@ -153,6 +154,10 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const [sourceId, setSourceId] = useState<string | undefined>(initial?.sourceProductId);
   const [photo, setPhoto] = useState<string | undefined>(initial?.photo);
   const [photoBusy, setPhotoBusy] = useState(false);
+  // 내 옷을 직접 재서 입력하기 · 직접 찍은 사진 올리기는 회원 기능. 비회원은 FIT MAP 상품에서 불러온 옷만 등록한다
+  const account = useAccount();
+  const guest = account !== undefined && account?.mode !== "member";
+  const loginHref = `/login?next=${encodeURIComponent(initial ? `/register?edit=${initial.id}` : "/register")}`;
   const [error, setError] = useState("");
   // 등급별 기준 옷 등록 한도(상의·하의 따로). 수정은 한도와 상관없다
   const tier = useTier();
@@ -206,6 +211,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
     }
     if (!initial && !canAddRef(getTier(), refs ?? [], category)) return setError("현재 등급의 등록 한도에 도달했어요.");
     if (!name.trim()) return setError("옷 이름을 적어 주세요.");
+    if (guest && method !== "from_product") return setError("비회원은 FIT MAP 상품에서 불러온 옷만 등록할 수 있어요. 위에서 상품을 골라 주세요.");
     if (Object.keys(measurements).length < 2) return setError("실측을 2개 항목 이상 입력해 주세요.");
     const fields = {
       name: name.trim(),
@@ -301,7 +307,11 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
           <div>
             <p className="text-sm font-bold">사진 (선택)</p>
             <p className="mt-1 text-xs text-neutral-500">
-              {fromProduct?.imageUrl ? "FIT MAP에 있는 상품이면 상품 사진을 가져오거나, 직접 찍은 사진을 올릴 수 있어요." : "직접 찍은 사진을 올릴 수 있어요. 사진은 이 기기에만 저장돼요."}
+              {guest
+                ? "FIT MAP 상품 사진을 가져올 수 있어요. 직접 찍은 사진은 회원만 올릴 수 있어요."
+                : fromProduct?.imageUrl
+                  ? "FIT MAP에 있는 상품이면 상품 사진을 가져오거나, 직접 찍은 사진을 올릴 수 있어요."
+                  : "직접 찍은 사진을 올릴 수 있어요. 사진은 이 기기에만 저장돼요."}
             </p>
           </div>
           {photo ? (
@@ -313,7 +323,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
               </button>
             </div>
           ) : null}
-          <div className={`grid gap-2 ${fromProduct?.imageUrl ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className={`grid gap-2 ${fromProduct?.imageUrl && !guest ? "grid-cols-2" : "grid-cols-1"}`}>
             {fromProduct?.imageUrl ? (
               <button
                 type="button"
@@ -323,28 +333,30 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
                 FIT MAP 사진 가져오기
               </button>
             ) : null}
-            <label className={`cursor-pointer rounded-lg border py-2.5 text-center text-sm font-semibold ${photo?.startsWith("data:") ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
-              {photoBusy ? "사진 줄이는 중이에요…" : "직접 등록하기"}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!f) return;
-                  setPhotoBusy(true);
-                  try {
-                    setPhoto(await shrinkPhoto(f));
-                    setError("");
-                  } catch {
-                    setError("사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.");
-                  } finally {
-                    setPhotoBusy(false);
-                  }
-                }}
-              />
-            </label>
+            {guest ? null : (
+              <label className={`cursor-pointer rounded-lg border py-2.5 text-center text-sm font-semibold ${photo?.startsWith("data:") ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+                {photoBusy ? "사진 줄이는 중이에요…" : "직접 등록하기"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    setPhotoBusy(true);
+                    try {
+                      setPhoto(await shrinkPhoto(f));
+                      setError("");
+                    } catch {
+                      setError("사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+                    } finally {
+                      setPhotoBusy(false);
+                    }
+                  }}
+                />
+              </label>
+            )}
           </div>
         </section>
 
@@ -367,8 +379,18 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
         <section className="space-y-3">
           <div>
             <p className="text-sm font-bold">실측 입력 (cm)</p>
-            <p className="mt-1 text-xs text-neutral-500">옷을 평평하게 펼치고 재요. 모르는 항목은 비워도 돼요.</p>
+            <p className="mt-1 text-xs text-neutral-500">
+              {guest ? "FIT MAP 상품에서 불러온 실측이 그대로 들어가요." : "옷을 평평하게 펼치고 재요. 모르는 항목은 비워도 돼요."}
+            </p>
           </div>
+          {guest ? (
+            <div className="rounded-lg bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900">
+              <p>내 옷을 직접 재서 입력하는 건 회원 기능이에요.</p>
+              <Link href={loginHref} className="mt-1 inline-block font-semibold underline">
+                로그인하고 직접 입력하기 ›
+              </Link>
+            </div>
+          ) : null}
           {partsOf(category).map((part) => {
             const opts = BASIS_OPTIONS[category][part];
             return (
@@ -382,13 +404,15 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
                     inputMode="decimal"
                     value={values[part] ?? ""}
                     onChange={(e) => setValues({ ...values, [part]: e.target.value })}
-                    placeholder="0.0"
-                    className="w-20 rounded-md border border-neutral-200 p-2 text-right text-sm"
+                    readOnly={guest}
+                    placeholder={guest ? "-" : "0.0"}
+                    className="w-20 rounded-md border border-neutral-200 p-2 text-right text-sm read-only:bg-neutral-50 read-only:text-neutral-500"
                   />
                   {opts ? (
                     <select
                       value={basis[part] ?? opts[0].value}
                       onChange={(e) => setBasis({ ...basis, [part]: e.target.value as Basis })}
+                      disabled={guest}
                       className="min-w-0 flex-1 rounded-md border border-neutral-200 p-2 text-xs"
                     >
                       {opts.map((o) => (

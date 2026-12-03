@@ -1,224 +1,274 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { markOnboardingSeen } from "@/lib/storage";
-import { continueAsGuest, getAccount } from "@/lib/auth";
+import { addReference, getTier, markOnboardingSeen, primaryOf, useReferences } from "@/lib/storage";
+import { canAddRef } from "@/lib/grade";
+import { continueAsGuest, getAccount, useAccount } from "@/lib/auth";
+import { products, hasMeasurements, matchesQuery, normalizeQuery, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
+import { bySimilarity, useScored } from "@/lib/useSimilarity";
+import ProductImage from "@/components/ProductImage";
+import ProductCard from "@/components/ProductCard";
+import type { Category, Measurements, Product } from "@/types/fitmap";
 
 /**
- * 온보딩 3장(기능 하이라이트 안내형). 앱 화면 일부를 보여 주고 봐야 할 곳 하나를 초록 테두리와 말풍선으로 짚는다.
- * 그림 속 숫자(82%, 4cm 등)는 소개용 예시이고 실제 상품 값이 아니다.
+ * 온보딩(H안): 소개 한 장 → 기준 옷 고르기 → 그 옷 기준으로 비슷한 상품 보여 주기.
+ * 온보딩을 마치면 첫 기준 옷이 등록돼 있다. 로그인은 강요하지 않고 비회원으로 시작한다(로그인은 마이페이지·설정에서).
+ * 비회원은 FIT MAP 상품만 기준 옷으로 고를 수 있고, 직접 재서 등록하는 건 회원 기능이다.
  */
 
 const TEE = "M70 40 L95 30 Q110 44 125 30 L150 40 L184 70 L166 92 L150 82 L150 186 L70 186 L70 82 L54 92 L36 70 Z";
-// 강조 테두리(초록 3px + 연한 바깥 띠)
-const RING = "shadow-[0_0_0_3px_#10b981,0_0_0_9px_rgba(16,185,129,0.18)]";
 
-/** 회색 칸 안에 아래가 잘린 휴대폰 화면 */
-function PhoneCrop({ children }: { children: ReactNode }) {
-  return (
-    <div className="mx-5 mt-7 flex h-[400px] justify-center overflow-hidden rounded-3xl bg-zinc-100 pt-7" aria-hidden>
-      <div className="relative flex h-[440px] w-[260px] flex-col gap-3 rounded-t-[26px] border border-b-0 border-zinc-200 bg-white p-4">{children}</div>
-    </div>
-  );
-}
-
-function Tip({ className, children }: { className: string; children: ReactNode }) {
-  return <div className={`absolute whitespace-nowrap rounded-[10px] bg-neutral-900 px-3 py-2 text-xs font-bold text-white ${className}`}>{children}</div>;
-}
-
-function SlideRegister() {
-  return (
-    <PhoneCrop>
-      <p className="text-center text-[13px] font-black">기준 옷 등록</p>
-      <div className="grid grid-cols-2 gap-1.5 text-center text-[11px] font-bold">
-        <span className="rounded-lg bg-neutral-900 py-1.5 text-white">상의</span>
-        <span className="rounded-lg border border-zinc-200 py-1.5">하의</span>
-      </div>
-      <div className={`rounded-xl bg-neutral-50 p-3 ${RING}`}>
-        <p className="text-xs font-black">FIT MAP 상품에서 불러오기</p>
-        <div className="mt-2 flex gap-1.5 text-[10px]">
-          <span className="rounded-full border border-zinc-300 px-2.5 py-0.5">S</span>
-          <span className="rounded-full bg-neutral-900 px-2.5 py-0.5 text-white">M</span>
-          <span className="rounded-full border border-zinc-300 px-2.5 py-0.5">L</span>
-        </div>
-      </div>
-      <div className="flex flex-col gap-1.5 opacity-45">
-        <div className="h-[30px] rounded-lg border border-zinc-200" />
-        <div className="h-[30px] rounded-lg border border-zinc-200" />
-        <div className="h-[30px] rounded-lg border border-zinc-200" />
-      </div>
-      <Tip className="left-[34px] top-[158px]">여기서 고르면 실측이 채워져요</Tip>
-    </PhoneCrop>
-  );
-}
-
-function SlideOverlay() {
-  return (
-    <PhoneCrop>
-      <p className="text-[13px] font-black">트레이싱지 겹쳐 보기</p>
-      <div className="flex h-[210px] items-center justify-center rounded-xl bg-green-50">
-        <svg width="190" height="190" viewBox="0 0 220 220">
-          <g transform="translate(110 112) scale(1.12) translate(-110 -108)">
-            <path d={TEE} fill="#e7e5e4" stroke="#78716c" strokeWidth="2" strokeLinejoin="round" />
-          </g>
-          <path d={TEE} fill="#6ee7b7" fillOpacity="0.45" stroke="#059669" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />
-          <path d="M70 186 L150 186 L152 200 L68 200 Z" fill="#e11d48" fillOpacity="0.3" />
-        </svg>
-      </div>
-      <div className={`flex justify-between rounded-lg px-2.5 py-2 text-[11px] font-bold ${RING}`}>
-        <span>총장</span>
-        <span className="text-rose-700">4cm 길어요</span>
-      </div>
-      <div className="flex justify-between rounded-lg border border-zinc-200 px-2.5 py-2 text-[11px] opacity-45">
-        <span>가슴단면</span>
-        <span>3cm 커요</span>
-      </div>
-      <Tip className="right-3.5 top-[228px]">몇 cm 차이인지 바로 보여요</Tip>
-    </PhoneCrop>
-  );
-}
-
-function SlideResult() {
-  return (
-    <PhoneCrop>
-      <div className={`flex items-end justify-between rounded-xl p-3 ${RING}`}>
-        <div>
-          <p className="text-[10px] text-stone-600">추천 사이즈</p>
-          <p className="mt-0.5 text-3xl font-black leading-none">L</p>
-        </div>
-        <div className="text-right">
-          <p className="text-[10px] text-stone-600">핏 유사도</p>
-          <p className="mt-0.5 text-xl font-black">82%</p>
-        </div>
-      </div>
-      <div className="mt-9 rounded-xl bg-neutral-50 p-3">
-        <p className="text-[11px] font-black">AI 리뷰 요약</p>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-stone-700">기장이 길다는 후기가 많고, 어깨는 정사이즈라는 의견이 많아요.</p>
-      </div>
-      <div className="flex h-[34px] items-center justify-center rounded-[10px] bg-neutral-900 text-[11px] font-bold text-white opacity-45">공식 페이지에서 보기</div>
-      <Tip className="left-[26px] top-[88px]">내 옷과 가장 비슷한 사이즈예요</Tip>
-    </PhoneCrop>
-  );
-}
-
-const SLIDES: { title: ReactNode; body: string; art: ReactNode }[] = [
-  {
-    title: (
-      <>
-        잘 맞았던 옷을
-        <br />
-        먼저 등록해 주세요
-      </>
-    ),
-    body: "FIT MAP에 있는 옷이면 사이즈만 고르면 실측이 자동으로 채워져요.",
-    art: <SlideRegister />,
-  },
-  {
-    title: (
-      <>
-        사고 싶은 옷과
-        <br />
-        겹쳐서 비교해요
-      </>
-    ),
-    body: "초록 점선이 내 옷이에요. 빨간 곳은 상품이 더 큰 부분이에요.",
-    art: <SlideOverlay />,
-  },
-  {
-    title: (
-      <>
-        비슷한 사이즈와 리뷰를
-        <br />한 번에 확인해요
-      </>
-    ),
-    body: "마음에 들면 공식 페이지에서 구매하면 돼요.",
-    art: <SlideResult />,
-  },
-];
+type Step = "intro" | "pick" | "done";
 
 export default function OnboardingView() {
   const router = useRouter();
-  const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const last = index === SLIDES.length - 1;
+  const account = useAccount();
+  const member = account?.mode === "member";
+  const [step, setStep] = useState<Step>("intro");
+  const [category, setCategory] = useState<Category>("top");
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<Product | null>(null);
+  const [size, setSize] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const refs = useReferences();
 
-  const go = (i: number) => {
-    const el = track.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+  // 로그인 · 비회원 선택 전이면 비회원으로 시작한다(로그인 화면의 '비회원으로 둘러보기'와 같다)
+  const ensureGuest = async () => {
+    if ((await getAccount()) === null) continueAsGuest();
   };
-  // 건너뛰기: 로그인 화면으로(이미 로그인했거나 비회원을 고른 사람은 홈으로)
-  const skip = async () => {
-    markOnboardingSeen();
-    router.replace((await getAccount()) === null ? "/login" : "/");
-  };
-  // 기준 옷 등록하고 시작하기: 로그인(또는 회원가입·비회원 선택) 뒤 기준 옷 등록 화면으로
-  const startRegister = async () => {
-    markOnboardingSeen();
-    router.replace((await getAccount()) === null ? "/login?next=/register" : "/register");
-  };
-  // 먼저 둘러볼게요: 로그인 화면 없이 비회원으로 홈에(로그인 화면의 '비회원으로 둘러보기'와 같다)
   const browse = async () => {
     markOnboardingSeen();
-    if ((await getAccount()) === null) continueAsGuest();
+    await ensureGuest();
     router.replace("/");
   };
+  // 목록에 없는 옷을 직접 재서 등록하기: 회원 기능이라 비회원이면 로그인 뒤 등록 화면으로
+  const manualHref = member ? "/register" : "/login?next=/register";
 
-  return (
-    // 공통 헤더 위를 덮는 전체 화면(모바일 폭 가운데 정렬)
-    <main className="fixed inset-0 z-40 bg-white">
-      <div className="mx-auto flex h-full max-w-md flex-col">
-        <div className="flex h-14 shrink-0 items-center justify-end px-5">
-          {last ? null : (
-            <button onClick={skip} className="px-1 py-3 text-sm text-stone-600">
-              건너뛰기
-            </button>
-          )}
+  const list = useMemo(() => {
+    const query = normalizeQuery(q);
+    return products.filter((p) => p.category === category && hasMeasurements(p) && (!query || matchesQuery(p, query))).slice(0, 40);
+  }, [category, q]);
+
+  const save = async () => {
+    if (!picked || !size) return;
+    const s = picked.sizes.find((x) => x.label === size);
+    if (!s) return;
+    if (!canAddRef(getTier(), refs ?? [], picked.category)) {
+      return setError("현재 등급에서 등록할 수 있는 기준 옷을 모두 채웠어요. 마이페이지에서 관리해 주세요.");
+    }
+    const measurements: Measurements = {};
+    for (const [k, v] of Object.entries(s.measurements)) if (typeof v === "number") measurements[k as keyof Measurements] = v;
+    addReference({
+      name: picked.name,
+      brandName: picked.brandName,
+      category: picked.category,
+      subCategory: picked.subCategory,
+      size: s.label,
+      officialUrl: picked.officialUrl,
+      measurements,
+      measurementBasis: picked.measurementBasis ?? {},
+      inputMethod: "from_product",
+      sourceProductId: picked.id,
+      photo: picked.imageUrl ?? undefined,
+    });
+    markOnboardingSeen();
+    await ensureGuest();
+    setSavedId(picked.id);
+    setStep("done");
+  };
+
+  if (step === "intro") {
+    return (
+      <Shell dark>
+        <div className="relative flex h-[46vh] max-h-[400px] min-h-[300px] shrink-0 items-center justify-center" aria-hidden>
+          <svg width="280" height="280" viewBox="0 0 220 220">
+            <g transform="translate(110 112) scale(1.12) translate(-110 -108)">
+              <path d={TEE} fill="#292524" stroke="#a8a29e" strokeWidth="1.8" strokeLinejoin="round" />
+            </g>
+            <path d={TEE} className="fm-trace-in" fill="#34d399" fillOpacity="0.22" stroke="#34d399" strokeWidth="2.2" strokeDasharray="6 4" strokeLinejoin="round" />
+          </svg>
+          <span className="absolute left-[12%] top-[26%] rounded-full bg-white px-2.5 py-1.5 text-xs font-bold text-neutral-900">어깨 −2cm</span>
+          <span className="absolute right-[9%] top-[50%] rounded-full bg-rose-400 px-2.5 py-1.5 text-xs font-bold text-neutral-900">가슴 +3cm</span>
+          <span className="absolute bottom-[9%] right-[20%] rounded-full bg-rose-400 px-2.5 py-1.5 text-xs font-bold text-neutral-900">총장 +4cm</span>
         </div>
-        <div
-          ref={track}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-          }}
-          className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {SLIDES.map((s, i) => (
-            <section key={i} className="w-full shrink-0 snap-center overflow-y-auto" aria-label={`소개 ${i + 1}/${SLIDES.length}`}>
-              <div className="px-7 pt-3">
-                <h1 className="text-[26px] font-black leading-[1.38]">{s.title}</h1>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-stone-600">{s.body}</p>
-              </div>
-              {s.art}
-            </section>
-          ))}
+        <div className="flex flex-col gap-3.5 px-7">
+          <h1 className="text-[34px] font-black leading-tight">
+            같은 M,
+            <br />
+            다른 핏.
+          </h1>
+          <p className="text-[15px] leading-relaxed text-stone-300">잘 맞는 옷 한 벌만 알려 주세요. 다른 옷이 나한테 어떨지 cm로 보여 드릴게요.</p>
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-3 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-          <div className="flex gap-1.5">
-            {SLIDES.map((_, i) => (
+        <div className="mt-auto flex flex-col gap-1 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
+          <button onClick={() => setStep("pick")} className="h-14 rounded-2xl bg-emerald-400 text-base font-black text-neutral-900">
+            내 옷으로 시작하기
+          </button>
+          <button onClick={browse} className="h-11 text-sm text-stone-300">
+            둘러보기만 할게요
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (step === "pick") {
+    return (
+      <Shell>
+        <div className="flex h-14 shrink-0 items-center justify-between px-6">
+          <span className="text-[13px] font-bold text-stone-500">1 / 2</span>
+          <button onClick={browse} className="py-3 text-sm text-stone-600">
+            나중에 할게요
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
+          <h1 className="mt-2 text-[26px] font-black leading-[1.38]">
+            제일 잘 맞는 옷,
+            <br />
+            FIT MAP에 있나요?
+          </h1>
+          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-stone-100 p-1">
+            {(["top", "bottom"] as Category[]).map((c) => (
               <button
-                key={i}
-                aria-label={`${i + 1}번째 소개`}
-                onClick={() => go(i)}
-                className={`h-2 w-2 rounded-full ${i === index ? "bg-neutral-900" : "bg-stone-300"}`}
-              />
+                key={c}
+                onClick={() => {
+                  setCategory(c);
+                  setPicked(null);
+                  setSize(null);
+                }}
+                className={`h-10 rounded-[9px] text-sm ${category === c ? "bg-white font-bold shadow-sm" : "text-stone-600"}`}
+              >
+                {CATEGORY_LABEL[c]}
+              </button>
             ))}
           </div>
-          {last ? (
-            <>
-              <button onClick={startRegister} className="h-14 w-full rounded-xl bg-emerald-600 text-base font-bold text-white">
-                기준 옷 등록하고 시작하기
-              </button>
-              <button onClick={browse} className="h-11 w-full text-sm text-stone-600">
-                먼저 둘러볼게요
-              </button>
-            </>
-          ) : (
-            <button onClick={() => go(index + 1)} className="h-14 w-full rounded-xl bg-emerald-600 text-base font-bold text-white">
-              다음
-            </button>
-          )}
+          <label className="mt-3 flex h-12 items-center gap-2.5 rounded-xl border border-stone-200 px-3.5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78716c" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" />
+            </svg>
+            <span className="sr-only">상품 검색</span>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="브랜드나 상품 이름" className="min-w-0 flex-1 text-sm outline-none" />
+          </label>
+          <ul className="mt-3 flex flex-col gap-2">
+            {list.map((p) => {
+              const on = picked?.id === p.id;
+              return (
+                <li key={p.id}>
+                  <button
+                    onClick={() => {
+                      setPicked(on ? null : p);
+                      setSize(null);
+                      setError("");
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${on ? "border-2 border-emerald-600 bg-emerald-50" : "border border-stone-200"}`}
+                  >
+                    <ProductImage label="" src={p.imageUrl} alt="" className="h-[52px] w-[52px] shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-stone-500">
+                        {p.brandName} · {SUB_LABEL[p.subCategory]}
+                      </span>
+                      <span className="block truncate text-sm font-bold">{p.name}</span>
+                    </span>
+                  </button>
+                  {on ? (
+                    <div className="px-1 pb-1 pt-3">
+                      <p className="text-[13px] font-bold">가지고 있는 사이즈</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {p.sizes.map((s) => (
+                          <button
+                            key={s.label}
+                            onClick={() => setSize(s.label)}
+                            className={`h-10 min-w-[52px] rounded-full px-3 text-sm ${size === s.label ? "bg-neutral-900 font-bold text-white" : "border border-stone-300"}`}
+                          >
+                            {s.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+            {list.length === 0 ? <li className="py-8 text-center text-sm text-stone-500">찾는 상품이 없어요.</li> : null}
+          </ul>
+          <Link
+            href={manualHref}
+            onClick={() => markOnboardingSeen()}
+            replace
+            className="mt-4 inline-block py-1.5 text-sm font-bold text-emerald-700 underline"
+          >
+            목록에 없어요, 직접 잴게요 ›
+          </Link>
+          {member ? null : <p className="text-xs text-stone-500">직접 재서 등록하는 건 회원 기능이라 로그인 화면으로 가요.</p>}
         </div>
+        <div className="shrink-0 border-t border-stone-100 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+          {error ? <p className="mb-2 text-sm text-rose-600">{error}</p> : null}
+          <button onClick={save} disabled={!picked || !size} className="h-14 w-full rounded-2xl bg-neutral-900 text-base font-bold text-white disabled:bg-stone-300">
+            {picked && !size ? "사이즈를 골라 주세요" : "이 옷으로 할게요"}
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  return <Done productId={savedId} onFinish={() => router.replace("/")} />;
+}
+
+/** 3단계: 방금 등록한 기준 옷과, 그 옷 기준으로 유사도가 높은 상품 2개 */
+function Done({ productId, onFinish }: { productId: string | null; onFinish: () => void }) {
+  const refs = useReferences();
+  const source = products.find((p) => p.id === productId) ?? null;
+  const ref = source ? primaryOf(refs, source.category) : undefined;
+  const candidates = useMemo(() => (source ? products.filter((p) => p.category === source.category && p.id !== source.id && hasMeasurements(p)) : []), [source]);
+  const { scored } = useScored(candidates);
+  const top = useMemo(() => [...scored].sort(bySimilarity).slice(0, 2), [scored]);
+
+  return (
+    <Shell>
+      <div className="flex h-14 shrink-0 items-center px-6">
+        <span className="text-[13px] font-bold text-stone-500">2 / 2</span>
       </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
+        <h1 className="mt-2 text-[26px] font-black leading-[1.38]">
+          이 옷이 기준이 됐어요.
+          <br />
+          이제 이렇게 보여요
+        </h1>
+        {ref ? (
+          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-neutral-900 p-3.5 text-white">
+            <ProductImage label="" src={ref.photo ?? null} alt="" className="h-12 w-12 shrink-0 bg-stone-800" />
+            <div className="min-w-0">
+              <p className="text-xs text-stone-400">
+                내 기준 옷{ref.size ? ` · ${ref.size}` : ""}
+              </p>
+              <p className="truncate text-sm font-bold">{ref.name}</p>
+            </div>
+          </div>
+        ) : null}
+        <p className="mt-5 text-sm font-black">이 옷과 핏이 비슷한 상품</p>
+        <div className="mt-2.5 grid grid-cols-2 gap-3">
+          {top.map((item) => (
+            <ProductCard key={item.product.id} item={item} />
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-stone-500">상품을 누르면 트레이싱지로 겹쳐 볼 수 있어요.</p>
+      </div>
+      <div className="shrink-0 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+        <button onClick={onFinish} className="h-14 w-full rounded-2xl bg-emerald-600 text-base font-bold text-white">
+          FIT MAP 시작하기
+        </button>
+      </div>
+    </Shell>
+  );
+}
+
+/** 공통 헤더 위를 덮는 전체 화면(모바일 폭 가운데 정렬) */
+function Shell({ dark = false, children }: { dark?: boolean; children: React.ReactNode }) {
+  return (
+    <main className={`fixed inset-0 z-40 ${dark ? "bg-neutral-900 text-white" : "bg-white text-neutral-900"}`}>
+      <div className="mx-auto flex h-full max-w-md flex-col">{children}</div>
     </main>
   );
 }
