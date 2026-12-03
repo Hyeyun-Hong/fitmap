@@ -7,7 +7,7 @@ import { reloadReviewOverrides, useReviewOverrides } from "@/lib/reviewOverrides
 import ReviewCard from "@/components/ReviewCard";
 
 type Item = { id: string; label: string; published: ReviewSummary | null };
-type Usage = { model: string; input: number; output: number; usd: number | null };
+type Usage = { model: string; provider?: "claude" | "gemini"; input: number; output: number; usd: number | null };
 
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -212,7 +212,11 @@ export default function EditorView({ items }: { items: Item[] }) {
       {usage ? (
         <p className="text-[11px] text-neutral-400">
           {usage.model} · 입력 {usage.input.toLocaleString()} · 출력 {usage.output.toLocaleString()} 토큰
-          {usage.usd !== null ? ` · 약 $${usage.usd.toFixed(4)} (${Math.max(1, Math.round(usage.usd * 1450))}원 안팎)` : ""}
+          {usage.usd !== null
+            ? ` · 약 $${usage.usd.toFixed(4)} (${Math.max(1, Math.round(usage.usd * 1450))}원 안팎)`
+            : usage.provider === "gemini"
+              ? " · 무료 등급(0원)"
+              : ""}
         </p>
       ) : null}
 

@@ -27,7 +27,7 @@ npm run dev
 - 상품 이미지는 사용 권한 확인 전이라 회색 자리만 표시해요.
 
 ## AI 종합 의견
-.env.local 파일에 `ANTHROPIC_API_KEY=...`를 넣으면 AI 문장이 나오고, 없으면 계산 결과로 만든 기본 문장이 나와요. 키는 절대 깃허브에 올리지 마세요.
+.env.local 파일에 `GEMINI_API_KEY=...`(무료) 또는 `ANTHROPIC_API_KEY=...`(유료, 있으면 이걸 먼저 씀)를 넣으면 AI 문장이 나오고, 없으면 계산 결과로 만든 기본 문장이 나와요. 키는 절대 깃허브에 올리지 마세요.
 
 ## 확인 명령
 ```bash
@@ -38,7 +38,7 @@ npm run build   # 배포 전 빌드 확인
 ## Vercel 배포
 1. 이 폴더를 GitHub 새 저장소에 올린다.
 2. vercel.com → Add New → Project → 그 저장소 Import → Deploy.
-3. AI 의견까지 쓰려면 Vercel 프로젝트 Settings → Environment Variables에 ANTHROPIC_API_KEY 추가 후 Redeploy.
+3. AI 의견까지 쓰려면 Vercel 프로젝트 Settings → Environment Variables에 GEMINI_API_KEY(무료, Google AI Studio에서 발급) 또는 ANTHROPIC_API_KEY 추가 후 Redeploy.
 
 자세한 작업 규칙은 CLAUDE.md 참고.
 
