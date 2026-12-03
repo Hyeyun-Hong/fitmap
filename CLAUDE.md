@@ -34,7 +34,7 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
-    onboarding/page.tsx         # 온보딩: 서비스 소개 3장(기기당 처음 한 번, 설정에서 다시 보기)
+    onboarding/page.tsx         # 온보딩: 기능 안내 3장(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기). 시작하기 → /login?next=/register, 먼저 둘러볼게요 → 비회원으로 홈
     login/page.tsx              # 로그인 · 비회원으로 둘러보기
     signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색

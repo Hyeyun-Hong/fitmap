@@ -270,10 +270,19 @@ export function markSplashSeen() {
 }
 
 // ---------- 온보딩(서비스 소개 3장, 기기당 한 번) ----------
+// 이미 이 앱을 써 본 사람(기준 옷·찜·로그인 기록 등 fitmap.* 저장값이 있는 기기)에게는 띄우지 않는다
 const ONBOARDING = "fitmap.onboardingSeen.v1";
 export function hasSeenOnboarding(): boolean {
   try {
-    return localStorage.getItem(ONBOARDING) === "1";
+    if (localStorage.getItem(ONBOARDING) === "1") return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("fitmap.") && k !== ONBOARDING) {
+        localStorage.setItem(ONBOARDING, "1");
+        return true;
+      }
+    }
+    return false;
   } catch {
     return true;
   }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authEnabled, signUp } from "@/lib/auth";
+import { authEnabled, signUp, nextPathFromUrl } from "@/lib/auth";
 import AuthShell, { inputClass, primaryButton } from "@/components/AuthShell";
 
 export default function SignupView() {
@@ -54,7 +54,7 @@ export default function SignupView() {
           setBusy(false);
           if (!r.ok) setError(r.message);
           else if (r.needsConfirm) setSentTo(email.trim());
-          else router.replace("/");
+          else router.replace(nextPathFromUrl());
         }}
       >
         <input autoComplete="nickname" maxLength={12} placeholder="닉네임(12자 이내)" value={nickname} onChange={(e) => setNickname(e.target.value)} className={inputClass} />
