@@ -158,23 +158,6 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
 }
 
 
-/**
- * 상의 사진 윤곽의 소매만 어깨 끝을 축으로 돌린다(기준 옷 사진과 상품 사진의 소매 자세를 맞추려고).
- * 몸판 폭(어깨~가슴) 바깥에 있는 점을 소매로 본다.
- */
-function rotateSleeves(pts: Pt2[], o: { S: number; C: number; yS: number; yA: number; delta: number }): Pt2[] {
-  const half = (y: number) => (y <= o.yS ? o.S / 2 : y >= o.yA ? o.C / 2 : o.S / 2 + ((o.C - o.S) / 2) * ((y - o.yS) / (o.yA - o.yS)));
-  return pts.map(([x, y]) => {
-    if (Math.abs(x) <= half(y) + 1 || y < o.yS - 2) return [x, y];
-    const side = x >= 0 ? 1 : -1;
-    const px = (side * o.S) / 2;
-    const a = side * o.delta;
-    const dx = x - px;
-    const dy = y - o.yS;
-    return [px + dx * Math.cos(a) - dy * Math.sin(a), o.yS + dx * Math.sin(a) + dy * Math.cos(a)];
-  });
-}
-
 const REF_SHAPE_NAME: Record<SubCategory, string> = { tshirt: "티셔츠", shirt: "셔츠", knit: "니트", sweat: "맨투맨·후드", outer: "아우터", denim: "데님", slacks: "슬랙스", cotton: "코튼 팬츠", jogger: "조거 팬츠", etc: "바지" };
 
 /** 차이가 입었을 때 어떤 느낌인지 한 줄(상품이 [클 때, 작을 때]). 단정하지 않게 쓴다 */
@@ -323,14 +306,8 @@ export default function FitOverlay({
     if (!ownShape || !refPhoto || (refPhoto.calib.by === "length") !== (category === "top")) return null;
     const pl = place(refPhoto, ref);
     if (!pl) return null;
-    let pts: Pt2[] = refPhoto.outline.map(([px, py]) => [(px - pl.cx) * pl.s, (py - refPhoto.calib.topY) * pl.s]);
-    if (category === "top") {
-      // 기준 옷 사진의 소매 방향을 상품 소매 방향에 맞춰 돌린다
-      const g = rg as TopGeo;
-      const cuff = pts.reduce((b, q) => (q[0] + q[1] > b[0] + b[1] ? q : b));
-      const from = Math.atan2(cuff[1] - g.P[1], cuff[0] - g.P[0]);
-      pts = rotateSleeves(pts, { S: g.S, C: g.C, yS: g.P[1], yA: g.A[1], delta: (poseDeg * Math.PI) / 180 - from });
-    }
+    // 소매를 돌려 자세를 맞추던 처리는 윤곽에 꼬리 같은 삐침을 만들어서 뺐다(평면 사진은 대부분 소매가 아래로 내려와 있다)
+    const pts: Pt2[] = refPhoto.outline.map(([px, py]) => [(px - pl.cx) * pl.s, (py - refPhoto.calib.topY) * pl.s]);
     const path = "M" + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z";
     return { path, pts };
   })();
@@ -679,7 +656,7 @@ export default function FitOverlay({
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
         {pic
           ? ownShape
-            ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸고, 소매 방향은 상품에 맞췄어요. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
+            ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸어요${category === "top" && !refPic ? "(소매 방향은 상품에 맞춤)" : ""}. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
             : "검은 실선은 상품, 초록 점선 안의 종이가 내 기준 옷이에요. 상품 모양을 기준 옷 실측에 맞춰 늘이고 줄인 것이라, 빗금은 실측 차이만 보여줘요."
           : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
         숫자는 실제 cm 차이예요. 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요.
