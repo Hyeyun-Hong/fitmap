@@ -23,7 +23,7 @@
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - 데이터: `data/*.json` 파일 (DB 없음)
 - 기준 옷 · 찜 · 최근 본 상품 저장: 브라우저 localStorage (`src/lib/storage.ts`에서만 접근)
-- AI: Next.js API Route `src/app/api/opinion/route.ts`에서 Claude API 호출
+- AI: Next.js API Route에서 `src/lib/ai.ts`의 `askAI()`로 호출. `ANTHROPIC_API_KEY`가 있으면 Claude(지금 배포에 설정됨). 없거나 Claude 호출이 실패하면 `GEMINI_API_KEY`가 있을 때 구글 Gemini 무료 등급으로 예비 호출(기본 `gemini-3.1-flash-lite`, `GEMINI_MODEL`로 변경)
 - 회원: Supabase Auth(`@supabase/supabase-js`), `src/lib/auth.ts`에서만 접근. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(브라우저에 노출돼도 되는 공개 키). 세션 토큰은 라이브러리가 localStorage `fitmap.supabase.auth`에 직접 저장한다(storage.ts 규칙의 예외)
 - 배포: GitHub → Vercel 자동 배포
 
@@ -69,6 +69,7 @@ src/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)
     useSimilarity.ts            # 상품 목록에 유사도 붙이기(fit.ts 호출)
     grade.ts                    # 마이페이지 등급(시안)
+    ai.ts                       # 서버 전용 AI 호출: Claude 먼저, 실패하거나 키가 없으면 무료 Gemini(예비)
     prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
     editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
     storage.ts                  # localStorage 접근(비회원 선택 · 시연용 로그인 기록 포함)
@@ -115,10 +116,12 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 ## AI 규칙
 
 - AI는 계산 결과를 설명만 한다. 숫자를 AI에게 계산시키지 않는다.
-- 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`, 기본 모델 Haiku)로 요약한다. 상품당 1~2원 수준이다.
+- 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`)로 요약한다. 무료 Gemini면 0원, Claude Haiku면 상품당 1~2원 수준이다.
 - 사용자 화면의 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
 - 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `SUPABASE_SECRET_KEY`는 서버에서만 쓰고 `NEXT_PUBLIC_`을 붙이지 않는다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
-- API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
+- 리뷰 요약의 사이즈 딱지(작게 느껴짐·정사이즈·크게 느껴짐·의견 갈림·언급 없음)는 AI가 정하지 않고 `prompts.ts`의 `overallFromRatio()`로 개수에서 계산한다. 한쪽이 60% 이상이면 그쪽, 아니면 의견 갈림, 사이즈 언급이 3개 미만이면 언급 없음.
+- AI 호출은 `src/lib/ai.ts`만 거친다. 무료 Gemini는 보낸 내용이 구글 서비스 개선에 쓰일 수 있으니 이름·이메일 같은 개인 정보를 프롬프트에 넣지 않는다.
+- API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`, `process.env.GEMINI_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
 - API 호출이 실패하거나 키가 없으면 `fallbackOpinion()`으로 고정 문장을 보여준다. 화면이 깨지면 안 된다.
 - 리뷰 요약이 없는 상품은 AI 리뷰 영역을 숨기고, 종합 의견은 실측만으로 만든다.
 

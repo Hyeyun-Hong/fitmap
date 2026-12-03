@@ -10,6 +10,11 @@ export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구�
 - 리뷰에 없는 내용은 추측하지 말고 빈 배열로 둔다.
 - 리뷰 문장을 그대로 옮기지 말고 요약한다.
 - "크다/작다" 의견은 실측 수치와 별개로, 신축성·두께·세탁 후 수축 같은 착용감 언급 위주로 정리한다.
+- sizeFit.ratio에는 사이즈를 언급한 리뷰 개수를 센다(작다 small / 정사이즈 true / 크다 large). 리뷰 하나는 한 번만 센다. 사이즈 얘기가 없는 리뷰는 세지 않는다.
+  - "한 치수 작게 사세요", "S로 교환했어요"처럼 작은 사이즈를 권하면 크다(large)로 센다.
+  - "한 치수 크게 사세요", "끼어요", "줄었어요"처럼 큰 사이즈를 권하거나 작다고 하면 작다(small)로 센다.
+  - "평소 사이즈 그대로", "잘 맞아요"는 정사이즈(true)로 센다.
+  - "오버핏이에요"처럼 핏 스타일만 말하고 크다·작다를 판단하지 않은 리뷰는 세지 않는다.
 - JSON 외의 말은 쓰지 않는다.
 
 {
@@ -183,7 +188,23 @@ export const buildReviewInput = (brandName: string, productName: string, product
   REVIEW_ANALYSIS_PROMPT.replace("[브랜드]", brandName).replace("[상품명]", productName) +
   `\n(productId: ${productId})\n\n${reviews.trim()}`;
 
-const OVERALLS = ["작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림", "언급 없음"] as const;
+/** 사이즈 딱지 기준: 한쪽 의견이 이 비율 이상이면 그쪽, 아니면 '의견 갈림' */
+export const SIZE_MAJORITY = 0.6;
+/** 사이즈를 언급한 리뷰가 이보다 적으면 '언급 없음' */
+export const SIZE_MIN_MENTIONS = 3;
+
+/**
+ * 사이즈 딱지(작게 느껴짐 · 정사이즈 · 크게 느껴짐 · 의견 갈림 · 언급 없음)를 AI 판단 대신 개수로 정한다.
+ * 예: 작다 2 · 정사이즈 3 · 크다 5 → 크다 50%라 60% 미만 → '의견 갈림'
+ */
+export function overallFromRatio(ratio: ReviewSummary["sizeFit"]["ratio"]): ReviewSummary["sizeFit"]["overall"] {
+  const total = ratio.small + ratio.true + ratio.large;
+  if (total < SIZE_MIN_MENTIONS) return "언급 없음";
+  if (ratio.small / total >= SIZE_MAJORITY) return "작게 느껴짐";
+  if (ratio.true / total >= SIZE_MAJORITY) return "정사이즈";
+  if (ratio.large / total >= SIZE_MAJORITY) return "크게 느껴짐";
+  return "의견 갈림";
+}
 const STRETCHES = ["있음", "약간", "없음", "언급 없음"] as const;
 const CONFIDENCES = ["높음", "보통", "낮음"] as const;
 const PARTS = ["어깨", "가슴", "기장", "소매", "허리", "허벅지", "밑위", "밑단"];
@@ -212,13 +233,15 @@ export function toReviewSummary(raw: unknown, productId: string, collectedAt: st
     : [];
   const reviewCount = typeof r.reviewCount === "number" && r.reviewCount > 0 ? Math.round(r.reviewCount) : null;
   const oneLine = typeof r.oneLine === "string" ? r.oneLine.trim().slice(0, 160) : "";
+  const sizeRatio = { small: count(ratio.small), true: count(ratio.true), large: count(ratio.large) };
   return {
     productId,
     reviewCount,
     ...(oneLine ? { oneLine } : {}),
     sizeFit: {
-      overall: pick(sf.overall, OVERALLS, "언급 없음"),
-      ratio: { small: count(ratio.small), true: count(ratio.true), large: count(ratio.large) },
+      // 딱지는 AI가 고른 값(sf.overall)을 쓰지 않고 개수로 계산한다
+      overall: overallFromRatio(sizeRatio),
+      ratio: sizeRatio,
       byPart,
       stretch: pick(sf.stretch, STRETCHES, "언급 없음"),
     },
