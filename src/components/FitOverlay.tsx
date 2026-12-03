@@ -111,18 +111,34 @@ function warpTop(
   const half = (y: number) => (y <= o.yS ? o.S / 2 : lerp(o.S / 2, o.C / 2, (y - o.yS) / (o.yA - o.yS)));
   const dBody = (y: number) => (y <= o.yS ? o.dS : lerp(o.dS, o.dC, (y - o.yS) / (o.yA - o.yS)));
   const stretch = (y: number) => (y <= o.yA ? y : o.yA + ((y - o.yA) * (o.L + o.dL - o.yA)) / Math.max(1, o.L - o.yA));
+  // 몸판·소매를 if로 나누면 경계에서 점이 튀어 꼬리 같은 삐침이 생겨서, 모든 점에 같은 식을 쓰고 소매 몫만 부드럽게 더한다
+  const smooth = (v: number) => {
+    const t = clamp01(v);
+    return t * t * (3 - 2 * t);
+  };
+  // 소매 방향은 양쪽 평균을 좌우 대칭으로 쓴다(한쪽 소매 끝을 밑단 모서리로 잘못 잡으면 그림이 한쪽으로 쏠려서)
+  const unit = (q: Pt2, side: number): Pt2 => {
+    const v: Pt2 = [q[0] - (side * o.S) / 2, q[1] - o.yS];
+    const l = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / l, v[1] / l];
+  };
+  const uR = unit(cuffR, 1);
+  const uL = unit(cuffL, -1);
+  const dirX = (Math.abs(uR[0]) + Math.abs(uL[0])) / 2;
+  const dirY = (uR[1] + uL[1]) / 2;
+  const reach = (Math.hypot(cuffR[0] - o.S / 2, cuffR[1] - o.yS) + Math.hypot(cuffL[0] + o.S / 2, cuffL[1] - o.yS)) / 2 || 1;
   return poly.map(([x, y]) => {
     const side = x >= 0 ? 1 : -1;
-    const h = half(y);
-    if (Math.abs(x) <= h + 1 || y < o.yS - 2) {
-      return [x * ((h + dBody(y) / 2) / h), stretch(y)];
-    }
-    const P: Pt2 = [(side * o.S) / 2, o.yS];
-    const cuff = side > 0 ? cuffR : cuffL;
-    const len = Math.hypot(cuff[0] - P[0], cuff[1] - P[1]) || 1;
-    const dir: Pt2 = [(cuff[0] - P[0]) / len, (cuff[1] - P[1]) / len];
-    const t = clamp01(((x - P[0]) * dir[0] + (y - P[1]) * dir[1]) / len);
-    return [x + (side * o.dS) / 2 + dir[0] * o.dSL * t, y + dir[1] * o.dSL * t];
+    const h = Math.max(1, half(y));
+    // 몸판 폭 차이: 높이별 몸판 반폭 비율로 늘이거나 줄인다(소매 점도 같은 비율로 따라 움직인다)
+    const bx = x * ((h + dBody(y) / 2) / h);
+    const by = stretch(y);
+    // 소매 길이 차이: 몸판 밖으로 나간 정도(0~5cm)와 소매 방향 위치(어깨 끝 → 소매 끝)만큼만 더한다
+    const out = smooth((Math.abs(x) - h) / 5);
+    if (out === 0 || y < o.yS - 2) return [bx, by];
+    const dir: Pt2 = [side * dirX, dirY];
+    const t = clamp01(((x - (side * o.S) / 2) * dir[0] + (y - o.yS) * dir[1]) / reach);
+    return [bx + dir[0] * o.dSL * t * out, by + dir[1] * o.dSL * t * out];
   });
 }
 
@@ -143,7 +159,12 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
     return xs.length ? Math.max(...xs.map(Math.abs)) * 2 : 0;
   };
   return poly.map(([x, y]) => {
-    const span = spanAt(poly, x, y);
+    // 밑단 모서리처럼 그 높이에서 다리 폭이 아주 좁게 잡히면 조금씩 위에서 다시 찾는다(밑단 안쪽 꼬리 방지)
+    let span: [number, number] | null = null;
+    for (const up of [0, 1, 2.5, 4]) {
+      span = spanAt(poly, x, Math.min(y, bottomY - 0.6) - up);
+      if (span && span[1] - span[0] >= 4) break;
+    }
     const legW = span ? span[1] - span[0] : 0;
     const joined = !span || (span[0] < 0 && span[1] > 0) || legW < 4;
     if (y <= R || joined) {
