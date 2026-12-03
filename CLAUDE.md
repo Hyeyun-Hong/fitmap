@@ -23,7 +23,7 @@
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - 데이터: `data/*.json` 파일 (DB 없음)
 - 기준 옷 · 찜 · 최근 본 상품 저장: 브라우저 localStorage (`src/lib/storage.ts`에서만 접근)
-- AI: Next.js API Route에서 `src/lib/ai.ts`의 `askAI()`로 호출. `ANTHROPIC_API_KEY`가 있으면 Claude, 없고 `GEMINI_API_KEY`가 있으면 구글 Gemini 무료 등급(기본 `gemini-3.1-flash-lite`, `GEMINI_MODEL`로 변경)
+- AI: Next.js API Route에서 `src/lib/ai.ts`의 `askAI()`로 호출. `ANTHROPIC_API_KEY`가 있으면 Claude(지금 배포에 설정됨). 없거나 Claude 호출이 실패하면 `GEMINI_API_KEY`가 있을 때 구글 Gemini 무료 등급으로 예비 호출(기본 `gemini-3.1-flash-lite`, `GEMINI_MODEL`로 변경)
 - 회원: Supabase Auth(`@supabase/supabase-js`), `src/lib/auth.ts`에서만 접근. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(브라우저에 노출돼도 되는 공개 키). 세션 토큰은 라이브러리가 localStorage `fitmap.supabase.auth`에 직접 저장한다(storage.ts 규칙의 예외)
 - 배포: GitHub → Vercel 자동 배포
 
@@ -69,7 +69,7 @@ src/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)
     useSimilarity.ts            # 상품 목록에 유사도 붙이기(fit.ts 호출)
     grade.ts                    # 마이페이지 등급(시안)
-    ai.ts                       # 서버 전용 AI 호출: Claude 키 있으면 Claude, 없으면 무료 Gemini
+    ai.ts                       # 서버 전용 AI 호출: Claude 먼저, 실패하거나 키가 없으면 무료 Gemini(예비)
     prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
     editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
     storage.ts                  # localStorage 접근(비회원 선택 · 시연용 로그인 기록 포함)
