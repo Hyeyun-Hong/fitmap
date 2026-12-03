@@ -107,6 +107,34 @@ const toInputs = (r: ReferenceGarment) => {
   return v;
 };
 
+/**
+ * 직접 올린 사진을 긴 변 480px JPEG로 줄여 data URL로 만든다.
+ * 기준 옷은 이 기기 localStorage에 저장되므로 용량을 작게 유지한다(보통 30~60KB).
+ */
+async function shrinkPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** 등록·수정 공용 폼. initial이 있으면 수정 모드 */
 function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const router = useRouter();
@@ -123,6 +151,8 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const [basis, setBasis] = useState<MeasurementBasis>(initial?.measurementBasis ?? {});
   const [method, setMethod] = useState<"manual" | "from_product">(initial?.inputMethod ?? "manual");
   const [sourceId, setSourceId] = useState<string | undefined>(initial?.sourceProductId);
+  const [photo, setPhoto] = useState<string | undefined>(initial?.photo);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [error, setError] = useState("");
   // 등급별 기준 옷 등록 한도(상의·하의 따로). 수정은 한도와 상관없다
   const tier = useTier();
@@ -133,6 +163,8 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const pickCandidate = pickedFromUrl ?? (initial?.sourceProductId ? getProduct(initial.sourceProductId) : undefined);
   // 다른 카테고리이거나 실측이 없는 상품은 불러오지 않는다
   const picked = pickCandidate && pickCandidate.category === category && hasMeasurements(pickCandidate) ? pickCandidate : undefined;
+  // 지금 실측을 불러온 FIT MAP 상품(사진 가져오기에 쓴다)
+  const fromProduct = method === "from_product" && sourceId ? getProduct(sourceId) : undefined;
   const selectHref = `/register/select?${new URLSearchParams({ category, ...(initial ? { edit: initial.id } : {}) })}`;
 
   const switchCategory = (c: Category) => {
@@ -144,6 +176,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
     setBasis({});
     setSourceId(undefined);
     setMethod("manual");
+    setPhoto(undefined);
   };
 
   const loadFromProduct = (label: string) => {
@@ -184,11 +217,17 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
       measurementBasis: basis,
       inputMethod: method,
       sourceProductId: method === "from_product" ? sourceId : undefined,
+      photo,
     };
-    if (initial) {
-      if (!updateReference(initial.id, fields)) return setError("수정할 기준 옷을 찾지 못했어요.");
-    } else {
-      addReference({ ...fields, category });
+    try {
+      if (initial) {
+        if (!updateReference(initial.id, fields)) return setError("수정할 기준 옷을 찾지 못했어요.");
+      } else {
+        addReference({ ...fields, category });
+      }
+    } catch {
+      // 기기 저장 공간이 꽉 찼을 때(사진이 많을 때) 화면이 멈추지 않게
+      return setError("이 기기에 저장할 공간이 부족해요. 사진을 빼고 다시 저장해 주세요.");
     }
     router.push("/mypage");
   };
@@ -256,6 +295,57 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
           <Link href={selectHref} className="mt-3 block w-full rounded-lg border border-neutral-300 bg-white py-2.5 text-center text-sm font-semibold">
             {picked ? "다른 상품 선택" : "상품 선택"}
           </Link>
+        </section>
+
+        <section className="space-y-3">
+          <div>
+            <p className="text-sm font-bold">사진 (선택)</p>
+            <p className="mt-1 text-xs text-neutral-500">
+              {fromProduct?.imageUrl ? "FIT MAP에 있는 상품이면 상품 사진을 가져오거나, 직접 찍은 사진을 올릴 수 있어요." : "직접 찍은 사진을 올릴 수 있어요. 사진은 이 기기에만 저장돼요."}
+            </p>
+          </div>
+          {photo ? (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="기준 옷 사진" className="h-20 w-20 rounded-lg border border-neutral-200 bg-neutral-50 object-contain" />
+              <button type="button" onClick={() => setPhoto(undefined)} className="text-xs text-neutral-500 underline">
+                사진 빼기
+              </button>
+            </div>
+          ) : null}
+          <div className={`grid gap-2 ${fromProduct?.imageUrl ? "grid-cols-2" : "grid-cols-1"}`}>
+            {fromProduct?.imageUrl ? (
+              <button
+                type="button"
+                onClick={() => setPhoto(fromProduct.imageUrl ?? undefined)}
+                className={`rounded-lg border py-2.5 text-sm font-semibold ${photo === fromProduct.imageUrl ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}
+              >
+                FIT MAP 사진 가져오기
+              </button>
+            ) : null}
+            <label className={`cursor-pointer rounded-lg border py-2.5 text-center text-sm font-semibold ${photo?.startsWith("data:") ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+              {photoBusy ? "사진 줄이는 중이에요…" : "직접 등록하기"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  setPhotoBusy(true);
+                  try {
+                    setPhoto(await shrinkPhoto(f));
+                    setError("");
+                  } catch {
+                    setError("사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+                  } finally {
+                    setPhotoBusy(false);
+                  }
+                }}
+              />
+            </label>
+          </div>
         </section>
 
         <section className="space-y-3">

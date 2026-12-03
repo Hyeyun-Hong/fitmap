@@ -58,7 +58,7 @@ export function canAddRef(tier: Tier, refs: ReferenceGarment[], category: Catego
 /** 사용 기록. month(YYYY-MM)가 이번 달과 다르면 지난달 기록이라 0회로 본다 */
 export interface CompareUsage {
   month: string;
-  /** 이번 달에 핏 비교를 연 상품 ID. 같은 상품은 한 번만 센다 */
+  /** 이번 달에 핏 비교를 연 기록(compareKey: 상품 ID + 기준 옷 ID). 같은 상품이라도 기준 옷이 다르면 따로 센다 */
   productIds: string[];
 }
 
@@ -76,7 +76,10 @@ export function usageForMonth(raw: unknown, month: string): CompareUsage {
 export const remainingCompares = (tier: Tier, usage: CompareUsage) =>
   tier.monthlyCompareLimit === null ? null : Math.max(0, tier.monthlyCompareLimit - usage.productIds.length);
 
-export const isCompared = (usage: CompareUsage, productId: string) => usage.productIds.includes(productId);
+/** 비교 기록 키: 같은 상품이라도 기준 옷을 바꾸면 새 비교로 센다 */
+export const compareKey = (productId: string, refId?: string) => (refId ? `${productId}|${refId}` : productId);
+
+export const isCompared = (usage: CompareUsage, key: string) => usage.productIds.includes(key);
 
 /**
  * 핏 비교 1회 사용. 이미 이번 달에 비교한 상품이면 차감 없이 그대로 연다.

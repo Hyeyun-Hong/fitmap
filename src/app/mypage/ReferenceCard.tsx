@@ -14,7 +14,11 @@ export default function ReferenceCard({ r, canSetPrimary = false }: { r: Referen
   return (
     <li className={`rounded-xl border p-4 ${r.isPrimary ? "border-neutral-900" : "border-neutral-200"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        {r.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={r.photo} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-neutral-50 object-contain" />
+        ) : null}
+        <div className="min-w-0 flex-1">
           <p className="text-xs text-neutral-500">{[r.brandName, SUB_LABEL[r.subCategory], r.size].filter(Boolean).join(" · ")}</p>
           <p className="font-semibold">{r.name}</p>
         </div>
