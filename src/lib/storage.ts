@@ -269,6 +269,21 @@ export function markSplashSeen() {
   } catch {}
 }
 
+// ---------- 온보딩(서비스 소개 3장, 기기당 한 번) ----------
+const ONBOARDING = "fitmap.onboardingSeen.v1";
+export function hasSeenOnboarding(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING) === "1";
+  } catch {
+    return true;
+  }
+}
+export function markOnboardingSeen() {
+  try {
+    localStorage.setItem(ONBOARDING, "1");
+  } catch {}
+}
+
 // ---------- 구독 등급(목업) · 월 핏 비교 사용량 ----------
 // 결제 없이 고른 등급만 저장한다. 등급 정의와 한도 계산은 grade.ts
 

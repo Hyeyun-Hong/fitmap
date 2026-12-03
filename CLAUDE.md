@@ -34,6 +34,7 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
+    onboarding/page.tsx         # 온보딩: 서비스 소개 3장(기기당 처음 한 번, 설정에서 다시 보기)
     login/page.tsx              # 로그인 · 비회원으로 둘러보기
     signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색
@@ -59,7 +60,7 @@ src/
     api/reviews/apply/route.ts      # 편집자 요약을 모두에게 바로 적용·되돌리기(Supabase, SUPABASE_SECRET_KEY 필요)
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
-    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 이후 /login으로)
+    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 로고 → /onboarding(처음 한 번) → /login)
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
     GarmentDrawing.tsx          # 실사 느낌 옷 도식(옷 종류별 모양·디테일, 실측 비례)
