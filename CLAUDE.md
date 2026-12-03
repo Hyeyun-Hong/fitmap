@@ -119,6 +119,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`)로 요약한다. 무료 Gemini면 0원, Claude Haiku면 상품당 1~2원 수준이다.
 - 사용자 화면의 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
 - 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `SUPABASE_SECRET_KEY`는 서버에서만 쓰고 `NEXT_PUBLIC_`을 붙이지 않는다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
+- 리뷰 요약의 사이즈 딱지(작게 느껴짐·정사이즈·크게 느껴짐·의견 갈림·언급 없음)는 AI가 정하지 않고 `prompts.ts`의 `overallFromRatio()`로 개수에서 계산한다. 한쪽이 60% 이상이면 그쪽, 아니면 의견 갈림, 사이즈 언급이 3개 미만이면 언급 없음.
 - AI 호출은 `src/lib/ai.ts`만 거친다. 무료 Gemini는 보낸 내용이 구글 서비스 개선에 쓰일 수 있으니 이름·이메일 같은 개인 정보를 프롬프트에 넣지 않는다.
 - API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`, `process.env.GEMINI_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
 - API 호출이 실패하거나 키가 없으면 `fallbackOpinion()`으로 고정 문장을 보여준다. 화면이 깨지면 안 된다.

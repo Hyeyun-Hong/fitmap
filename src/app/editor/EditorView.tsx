@@ -5,6 +5,7 @@ import type { ReviewSummary } from "@/types/fitmap";
 import { removeEditorReview, saveEditorReview, useEditorReviews } from "@/lib/storage";
 import { reloadReviewOverrides, useReviewOverrides } from "@/lib/reviewOverrides";
 import ReviewCard from "@/components/ReviewCard";
+import { SIZE_MAJORITY, SIZE_MIN_MENTIONS } from "@/lib/prompts";
 
 type Item = { id: string; label: string; published: ReviewSummary | null };
 type Usage = { model: string; provider?: "claude" | "gemini"; input: number; output: number; usd: number | null };
@@ -261,6 +262,12 @@ export default function EditorView({ items }: { items: Item[] }) {
               ))}
             </select>
           </label>
+          <p className="text-[11px] leading-relaxed text-neutral-400">
+            AI 요약은 사이즈를 언급한 리뷰 개수로 자동으로 정해요: 한쪽이 {Math.round(SIZE_MAJORITY * 100)}% 이상이면 그쪽, 아니면 의견 갈림, 언급이 {SIZE_MIN_MENTIONS}개 미만이면 언급 없음.
+            {draft.sizeFit.ratio.small + draft.sizeFit.ratio.true + draft.sizeFit.ratio.large > 0
+              ? ` (이번 요약: 작아요 ${draft.sizeFit.ratio.small} · 정사이즈 ${draft.sizeFit.ratio.true} · 커요 ${draft.sizeFit.ratio.large})`
+              : ""}
+          </p>
           <p className="text-xs text-neutral-500">미리보기</p>
           <div className="rounded-xl bg-white">
             <ReviewCard review={draft} />
