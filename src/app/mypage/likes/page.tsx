@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import SavedProducts from "@/components/SavedProducts";
-import { getBrand, productsByBrand } from "@/lib/data";
+import BrandCard from "@/components/BrandCard";
+import { getBrand } from "@/lib/data";
 import { removeBrandLike, useBrandLikes, useLikes } from "@/lib/storage";
 import type { Brand } from "@/types/fitmap";
 
@@ -82,34 +83,25 @@ function SavedBrands({ ids }: { ids: string[] | null }) {
           {editing ? "완료" : "편집"}
         </button>
       </div>
-      <ul className="divide-y divide-neutral-100 border-b border-neutral-100">
-        {items.map((b) => {
-          const count = <span className="text-sm text-neutral-400">상품 {productsByBrand(b.id).length}개{editing ? "" : " ›"}</span>;
-          return (
-            <li key={b.id}>
-              {editing ? (
-                // 편집 중에는 실수로 브랜드 페이지로 넘어가지 않게 링크를 끈다
-                <div className="flex items-center gap-3 py-4">
-                  <button
-                    type="button"
-                    onClick={() => removeBrandLike(b.id)}
-                    aria-label={`${b.name} 찜 삭제`}
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-500 text-white"
-                  >
-                    <span className="block h-0.5 w-3 rounded bg-white" />
-                  </button>
-                  <span className="flex-1 text-[15px] font-semibold">{b.name}</span>
-                  {count}
-                </div>
-              ) : (
-                <Link href={`/brands/${b.id}`} className="flex items-center justify-between py-4">
-                  <span className="text-[15px] font-semibold">{b.name}</span>
-                  {count}
-                </Link>
-              )}
-            </li>
-          );
-        })}
+      <ul className="grid grid-cols-2 gap-3 py-4">
+        {items.map((b) => (
+          <li key={b.id} className="relative">
+            <BrandCard brand={b} className="h-full" />
+            {editing ? (
+              // 편집 중에는 실수로 브랜드 페이지로 넘어가거나 하트가 눌리지 않게 카드 위를 덮는다
+              <div className="absolute inset-0 rounded-xl bg-white/50">
+                <button
+                  type="button"
+                  onClick={() => removeBrandLike(b.id)}
+                  aria-label={`${b.name} 찜 삭제`}
+                  className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white"
+                >
+                  <span className="block h-0.5 w-3 rounded bg-white" />
+                </button>
+              </div>
+            ) : null}
+          </li>
+        ))}
       </ul>
       {editing ? (
         <div className="py-4 text-center">

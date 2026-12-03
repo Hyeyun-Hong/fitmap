@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AppHeader from "@/components/AppHeader";
 import Splash from "@/components/Splash";
-import { brands, products } from "@/lib/data";
+import { brands } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "FIT MAP",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-const drawerBrands = brands.map((b) => ({ id: b.id, name: b.name, count: products.filter((p) => p.brandId === b.id).length }));
+const drawerBrands = brands.map((b) => ({ id: b.id, name: b.name, nameEn: b.nameEn }));
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
