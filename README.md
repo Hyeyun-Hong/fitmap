@@ -64,7 +64,8 @@ http://localhost:3000 을 열고, 개발자도구(F12)에서 모바일 보기(37
 
 | 이름 | 용도 | 없으면 |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | AI 종합 의견, 리뷰 AI 요약 | 고정 문장, 리뷰는 직접 쓰기 |
+| `GEMINI_API_KEY` | AI 종합 의견, 리뷰 AI 요약(구글 Gemini 무료 등급, Google AI Studio에서 발급) | 고정 문장, 리뷰는 직접 쓰기 |
+| `ANTHROPIC_API_KEY` (선택) | 넣으면 위 AI가 Claude(유료)로 바뀜. 둘 다 있으면 Claude 우선 | Gemini 사용 |
 | `EDITOR_PASSWORD` | 편집자 화면의 AI 요약·바로 적용·PR 기록 | 그 기능만 막힘 |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 회원가입·로그인, 바로 적용된 리뷰 읽기 | 시연용 로그인 |
 | `SUPABASE_SECRET_KEY` | 리뷰 '모두에게 바로 적용'(서버 전용) | 이 기기 미리 보기만 |
