@@ -15,7 +15,7 @@ export type AiResult = {
   output: number;
 };
 
-export type AiError = { error: "no_key" } | { error: "http"; status: number } | { error: "empty" };
+export type AiError = { error: "no_key" } | { error: "http"; status: number } | { error: "empty" } | { error: "fetch_failed" };
 
 /** 지금 설정으로 쓸 AI. 키가 없으면 null */
 export function aiProvider(): AiProvider | null {
@@ -84,10 +84,11 @@ export async function askAI(ask: Ask): Promise<AiResult | AiError> {
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   if (!hasClaude && !hasGemini) return { error: "no_key" };
   if (hasClaude) {
-    const r = await callClaude(ask).catch((): AiError => ({ error: "empty" }));
+    // 요청 자체가 실패하면(키에 줄바꿈 같은 잘못된 글자가 섞였거나 네트워크 문제) fetch_failed. 오류 문구는 키가 섞일 수 있어 남기지 않는다
+    const r = await callClaude(ask).catch((): AiError => ({ error: "fetch_failed" }));
     if (!("error" in r) || !hasGemini) return r;
   }
-  return callGemini(ask);
+  return callGemini(ask).catch((): AiError => ({ error: "fetch_failed" }));
 }
 
 /** AI 답에서 JSON 객체 부분만 꺼내 읽는다. 못 읽으면 예외 */
