@@ -2,7 +2,7 @@
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
 import type { Category, ReferenceGarment, ReviewSummary } from "../types/fitmap";
-import { monthKey, takeCompareSlot, tierById, usageForMonth } from "./grade";
+import { monthKey, takeCompareSlot, tierById, tierFor, usageForMonth } from "./grade";
 import type { CompareUsage, Tier, TierId } from "./grade";
 
 const KEY = "fitmap.references.v1";
@@ -269,6 +269,30 @@ export function markSplashSeen() {
   } catch {}
 }
 
+// ---------- 온보딩(서비스 소개 3장, 기기당 한 번) ----------
+// 이미 이 앱을 써 본 사람(기준 옷·찜·로그인 기록 등 fitmap.* 저장값이 있는 기기)에게는 띄우지 않는다
+const ONBOARDING = "fitmap.onboardingSeen.v1";
+export function hasSeenOnboarding(): boolean {
+  try {
+    if (localStorage.getItem(ONBOARDING) === "1") return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("fitmap.") && k !== ONBOARDING) {
+        localStorage.setItem(ONBOARDING, "1");
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+export function markOnboardingSeen() {
+  try {
+    localStorage.setItem(ONBOARDING, "1");
+  } catch {}
+}
+
 // ---------- 구독 등급(목업) · 월 핏 비교 사용량 ----------
 // 결제 없이 고른 등급만 저장한다. 등급 정의와 한도 계산은 grade.ts
 
@@ -303,10 +327,10 @@ export const getCompareUsage = (): CompareUsage => usageForMonth(readJson(USAGE)
 
 /**
  * "핏 비교하기"를 눌렀을 때 호출. 이번 달 처음 보는 상품이면 1회 차감하고 true.
- * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false
+ * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false. 비회원은 월 5회(grade.ts GUEST_MONTHLY_COMPARE_LIMIT)
  */
-export function startCompare(productId: string): boolean {
-  const { ok, usage } = takeCompareSlot(getTier(), getCompareUsage(), productId);
+export function startCompare(productId: string, member: boolean): boolean {
+  const { ok, usage } = takeCompareSlot(tierFor(getTier(), member), getCompareUsage(), productId);
   if (ok) writeJson(USAGE, usage);
   return ok;
 }

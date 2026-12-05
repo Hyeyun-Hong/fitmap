@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authEnabled, continueAsGuest, signIn } from "@/lib/auth";
+import { authEnabled, continueAsGuest, nextPathFromUrl, signIn } from "@/lib/auth";
 import AuthShell, { inputClass, primaryButton } from "@/components/AuthShell";
 
 export default function LoginView() {
@@ -30,7 +30,7 @@ export default function LoginView() {
           setError("");
           const r = await signIn(email, password);
           setBusy(false);
-          if (r.ok) router.replace("/");
+          if (r.ok) router.replace(nextPathFromUrl());
           else setError(r.message);
         }}
       >
@@ -43,7 +43,15 @@ export default function LoginView() {
       </form>
       <p className="mt-4 text-center text-sm text-neutral-500">
         아직 회원이 아니신가요?{" "}
-        <Link href="/signup" className="font-semibold text-neutral-900 underline">
+        <Link
+          href="/signup"
+          onClick={(e) => {
+            // 온보딩에서 온 경우(?next=…)를 회원가입에도 이어 준다
+            e.preventDefault();
+            router.push(`/signup${window.location.search}`);
+          }}
+          className="font-semibold text-neutral-900 underline"
+        >
           회원가입
         </Link>
       </p>
@@ -56,7 +64,7 @@ export default function LoginView() {
       <button
         onClick={() => {
           continueAsGuest();
-          router.replace("/");
+          router.replace(nextPathFromUrl());
         }}
         className="w-full rounded-xl border border-neutral-300 py-3.5 text-[15px] font-semibold"
       >

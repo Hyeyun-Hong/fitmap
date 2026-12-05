@@ -30,6 +30,13 @@ export const TIERS: Tier[] = [
 
 export const DEFAULT_TIER: Tier = TIERS[0];
 
+/** 비회원 월 핏 비교 한도(회). 비회원은 고른 등급과 상관없이 이 횟수까지만 비교한다 */
+export const GUEST_MONTHLY_COMPARE_LIMIT = 5;
+
+/** 회원 여부를 반영한 등급. 비회원이면 월 핏 비교 한도만 GUEST_MONTHLY_COMPARE_LIMIT로 줄인다 */
+export const tierFor = (tier: Tier, member: boolean): Tier =>
+  member ? tier : { ...tier, monthlyCompareLimit: GUEST_MONTHLY_COMPARE_LIMIT };
+
 /** 저장된 값으로 등급 찾기. 없거나 모르는 값(예전 데이터 포함)이면 Fit Beginner */
 export const tierById = (id: unknown): Tier => TIERS.find((t) => t.id === id) ?? DEFAULT_TIER;
 

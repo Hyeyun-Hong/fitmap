@@ -119,3 +119,13 @@ export async function signOut() {
 }
 
 export { continueAsGuest };
+
+/** 로그인·회원가입 뒤에 갈 주소(?next=/register 같은 앱 안 경로만 허용, 없으면 홈) */
+export function nextPathFromUrl(): string {
+  try {
+    const n = new URLSearchParams(window.location.search).get("next");
+    return n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  } catch {
+    return "/";
+  }
+}
