@@ -36,7 +36,7 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
-    onboarding/page.tsx         # 온보딩(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기): 소개 1장(이미 회원이면 로그인 링크) → FIT MAP 상품에서 첫 기준 옷 고르기 → 비슷한 상품 보기. 마치면 비회원으로 홈
+    onboarding/page.tsx         # 온보딩(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기): 소개 3장(넘기기 · 건너뛰기, 이미 회원이면 로그인 링크) → FIT MAP 상품에서 첫 기준 옷 고르기 → 비슷한 상품 보기. 마치면 비회원으로 홈
     login/page.tsx              # 로그인 · 비회원으로 둘러보기
     signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색
