@@ -6,8 +6,10 @@ import { removeEditorReview, saveEditorReview, useEditorReviews } from "@/lib/st
 import { reloadReviewOverrides, useReviewOverrides } from "@/lib/reviewOverrides";
 import ReviewCard from "@/components/ReviewCard";
 import { SIZE_MAJORITY, SIZE_MIN_MENTIONS } from "@/lib/prompts";
+import { FIT_LABEL, memberTotal, reloadMemberCounts, useMemberCounts, type Fit } from "@/lib/userReviews";
 
 type Item = { id: string; label: string; published: ReviewSummary | null };
+type MemberReview = { id: string; size_label: string | null; fit: Fit; body: string; created_at: string };
 type Usage = { model: string; provider?: "claude" | "gemini"; input: number; output: number; usd: number | null };
 
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
@@ -29,13 +31,16 @@ const SIZE_FEEL: ReviewSummary["sizeFit"]["overall"][] = ["언급 없음", "작�
 export default function EditorView({ items }: { items: Item[] }) {
   const local = useEditorReviews();
   const live = useReviewOverrides();
+  const memberCounts = useMemberCounts();
   const [password, setPassword] = useState("");
   const [query, setQuery] = useState("");
   const [productId, setProductId] = useState(items[0]?.id ?? "");
   const [reviews, setReviews] = useState("");
   const [draft, setDraft] = useState<ReviewSummary | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [busy, setBusy] = useState<"" | "ai" | "publish" | "apply">("");
+  const [busy, setBusy] = useState<"" | "ai" | "publish" | "apply" | "members">("");
+  // 모은 리뷰에 불러온 회원 리뷰 id(모두에게 적용할 때 '반영됨'으로 표시)
+  const [memberIds, setMemberIds] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string; href?: string } | null>(null);
 
   const shown = useMemo(() => {
@@ -46,12 +51,42 @@ export default function EditorView({ items }: { items: Item[] }) {
   // 지금 모두에게 보이는 요약: 바로 적용된 것이 있으면 그것, 없으면 배포된 데이터
   const shownNow = live?.[productId] ?? current?.published ?? null;
 
+  const pendingMembers = memberTotal(memberCounts?.[productId]);
+
   const pickProduct = (id: string) => {
     setProductId(id);
+    setMemberIds([]);
     setDraft(null);
     setUsage(null);
     setMsg(null);
   };
+
+  async function loadMembers() {
+    setBusy("members");
+    setMsg(null);
+    try {
+      const res = await fetch("/api/reviews/user", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password, productId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "회원 리뷰를 불러오지 못했어요.");
+      const list = (data.reviews as MemberReview[]).filter((r) => !memberIds.includes(r.id));
+      if (!list.length) {
+        setMsg({ tone: "ok", text: "새로 불러올 회원 리뷰가 없어요." });
+        return;
+      }
+      const lines = list.map((r) => `[FIT MAP 회원${r.size_label ? ` · ${r.size_label} 구매` : ""} · 사이즈 느낌: ${FIT_LABEL[r.fit]}] ${r.body.replace(/\s+/g, " ")}`);
+      setReviews((prev) => (prev.trim() ? `${prev.trim()}\n` : "") + lines.join("\n"));
+      setMemberIds((prev) => [...prev, ...list.map((r) => r.id)]);
+      setMsg({ tone: "ok", text: `회원 리뷰 ${list.length}개를 모은 리뷰 아래에 붙였어요. AI로 요약한 뒤 ‘모두에게 바로 적용’하면 반영됨으로 표시돼요.` });
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "회원 리뷰를 불러오지 못했어요." });
+    } finally {
+      setBusy("");
+    }
+  }
 
   async function summarize() {
     setBusy("ai");
@@ -101,13 +136,19 @@ export default function EditorView({ items }: { items: Item[] }) {
       const res = await fetch("/api/reviews/apply", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, review: { ...draft, oneLine: draft.oneLine?.trim() } }),
+        body: JSON.stringify({ password, review: { ...draft, oneLine: draft.oneLine?.trim() }, userReviewIds: memberIds }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "적용에 실패했어요.");
       removeEditorReview(productId);
-      await reloadReviewOverrides();
-      setMsg({ tone: "ok", text: "모두에게 바로 적용했어요. 다른 사람은 상품 페이지를 새로 열면 보여요." });
+      setMemberIds([]);
+      await Promise.all([reloadReviewOverrides(), reloadMemberCounts()]);
+      setMsg({
+        tone: data.warning ? "err" : "ok",
+        text:
+          data.warning ??
+          `모두에게 바로 적용했어요${data.included ? `(회원 리뷰 ${data.included}개 반영됨)` : ""}. 다른 사람은 상품 페이지를 새로 열면 보여요.`,
+      });
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "적용에 실패했어요." });
     } finally {
@@ -190,6 +231,20 @@ export default function EditorView({ items }: { items: Item[] }) {
           className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
         />
       </label>
+
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+        <span>
+          아직 요약에 안 들어간 회원 리뷰 {pendingMembers}개
+          {memberIds.length ? ` · ${memberIds.length}개 불러옴` : ""}
+        </span>
+        <button
+          onClick={loadMembers}
+          disabled={busy !== "" || !password || pendingMembers === 0}
+          className="shrink-0 rounded-md border border-neutral-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-40"
+        >
+          {busy === "members" ? "불러오는 중…" : "불러오기"}
+        </button>
+      </div>
 
       <div className="flex gap-2">
         <button

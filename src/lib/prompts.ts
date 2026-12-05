@@ -251,3 +251,41 @@ export function toReviewSummary(raw: unknown, productId: string, collectedAt: st
     source: { description: "편집자가 모은 리뷰를 AI로 요약하고 사람이 확인한 내용", collectedAt },
   };
 }
+
+/** 회원 리뷰만 있고 편집자 요약이 없는 상품의 출처 문구(이 경우 AI 요약 표시를 붙이지 않는다) */
+export const MEMBER_ONLY_SOURCE = "FIT MAP 회원이 남긴 사이즈 느낌을 센 결과";
+
+/** 회원 리뷰의 사이즈 느낌 개수 */
+export type MemberCounts = ReviewSummary["sizeFit"]["ratio"];
+
+/**
+ * 아직 요약에 들어가지 않은 회원 리뷰의 사이즈 느낌 개수를 화면에 보일 요약에 더한다(AI 없이 개수만).
+ * - 요약에 개수가 있으면 더하고 딱지를 다시 센다
+ * - 요약에 개수가 없고 딱지가 '언급 없음'이면 회원 개수로 딱지를 센다
+ * - 요약에 개수 없이 편집자가 직접 정한 딱지는 그대로 두고, 막대만 회원 개수로 보여준다
+ * - 요약이 없으면 회원 개수만으로 작은 요약을 만든다
+ */
+export function withMemberReviews(base: ReviewSummary | null, productId: string, counts: MemberCounts | undefined): ReviewSummary | null {
+  const n = counts ? counts.small + counts.true + counts.large : 0;
+  if (!counts || n === 0) return base;
+  if (!base) {
+    return {
+      productId,
+      reviewCount: n,
+      sizeFit: { overall: overallFromRatio(counts), ratio: { ...counts }, byPart: [], stretch: "언급 없음" },
+      materialQuality: { pros: [], cons: [] },
+      cautions: [],
+      confidence: n >= 30 ? "높음" : n >= 10 ? "보통" : "낮음",
+      source: { description: MEMBER_ONLY_SOURCE, collectedAt: null },
+    };
+  }
+  const r = base.sizeFit.ratio;
+  const baseTotal = r.small + r.true + r.large;
+  const ratio = { small: r.small + counts.small, true: r.true + counts.true, large: r.large + counts.large };
+  const keepLabel = baseTotal === 0 && base.sizeFit.overall !== "언급 없음";
+  return {
+    ...base,
+    reviewCount: base.reviewCount === null ? null : base.reviewCount + n,
+    sizeFit: { ...base.sizeFit, ratio, overall: keepLabel ? base.sizeFit.overall : overallFromRatio(ratio) },
+  };
+}
