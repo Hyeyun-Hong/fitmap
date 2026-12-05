@@ -10,12 +10,11 @@ import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
 import OpinionCard from "@/components/OpinionCard";
-import ReviewCard from "@/components/ReviewCard";
 import CompareGate from "@/components/CompareGate";
 
 export default function CompareView({ product, review: published }: { product: Product; review: ReviewSummary | null }) {
-  // 편집자가 이 기기에 적용한 요약이 있으면 그것을 먼저 보여준다
-  const review = useShownReview(product.id, published);
+  // 리뷰 요약은 상품 상세에서 보여주고, 여기서는 AI 비교 분석의 재료로만 쓴다
+  const { review } = useShownReview(product.id, published);
   const refs = useReferences();
   const sameCat = useMemo(() => (refs ?? []).filter((r) => r.category === product.category), [refs, product.category]);
   const [picked, setPicked] = useState("");
@@ -100,11 +99,10 @@ export default function CompareView({ product, review: published }: { product: P
             </p>
           ))}
 
-          {result.recommendedSize || review ? (
+          {result.recommendedSize ? (
             <section className="space-y-3">
               <h3 className="text-sm font-bold">AI 비교 분석</h3>
-              {result.recommendedSize ? <OpinionCard reference={reference} product={product} result={result} review={review} /> : null}
-              <ReviewCard review={review} />
+              <OpinionCard reference={reference} product={product} result={result} review={review} />
             </section>
           ) : null}
           </CompareGate>

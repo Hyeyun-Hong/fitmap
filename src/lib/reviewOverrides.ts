@@ -1,10 +1,13 @@
 "use client";
 // 편집자가 '모두에게 바로 적용'한 리뷰 요약(Supabase review_overrides 표)을 읽는다.
 // 화면 우선순위: 이 기기에서만 미리 보기 > 모두에게 바로 적용 > 배포된 data/review-summaries.json
+// 그 위에 아직 요약에 들어가지 않은 회원 리뷰의 사이즈 느낌 개수를 더한다(userReviews.ts).
 import { useSyncExternalStore } from "react";
 import type { ReviewSummary } from "@/types/fitmap";
 import { supabaseBrowser } from "./supabase";
 import { useEditorReviews } from "./storage";
+import { withMemberReviews } from "./prompts";
+import { memberTotal, useMemberCounts } from "./userReviews";
 
 type Overrides = Record<string, ReviewSummary>;
 
@@ -42,9 +45,11 @@ export function useReviewOverrides(): Overrides | undefined {
   );
 }
 
-/** 상품 상세·비교 결과에 보여줄 리뷰 요약 */
-export function useShownReview(productId: string, published: ReviewSummary | null): ReviewSummary | null {
+/** 상품 상세·비교 결과에 보여줄 리뷰 요약(회원 리뷰 개수 포함)과 더해진 회원 리뷰 수 */
+export function useShownReview(productId: string, published: ReviewSummary | null): { review: ReviewSummary | null; memberCount: number } {
   const local = useEditorReviews();
   const live = useReviewOverrides();
-  return local?.[productId] ?? live?.[productId] ?? published;
+  const members = useMemberCounts()?.[productId];
+  const base = local?.[productId] ?? live?.[productId] ?? published;
+  return { review: withMemberReviews(base, productId, members), memberCount: memberTotal(members) };
 }
