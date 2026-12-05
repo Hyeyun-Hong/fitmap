@@ -14,7 +14,7 @@ import ReviewCard from "@/components/ReviewCard";
 import type { Category, Measurements, Product, ReferenceGarment } from "@/types/fitmap";
 
 /**
- * 온보딩: 소개 3장(넘기기) → 갖고 있는 옷을 상품 사진 목록에서 고르기 → 그 옷 기준으로 비슷한 상품 보기.
+ * 온보딩: 소개 4장(넘기기: 같은 M 다른 핏 → 재는 법도 제각각 → 실제 모양으로 겹치기 → 숫자로 모르는 건 리뷰로) → 갖고 있는 옷을 상품 사진 목록에서 고르기 → 그 옷 기준으로 비슷한 상품 보기.
  * 흰 바탕 · 검정 글씨 · 사진 그리드 · 각진 검정 버튼(쇼핑 앱 목록 화면처럼).
  * 소개 화면의 숫자·트레이싱지·리뷰 요약은 모두 실제 상품 데이터로 계산한다(지어낸 값 없음).
  * '둘러보기만 할게요'는 기준 옷 없이 비회원으로 홈에 간다. 직접 재서 등록하는 건 회원 기능이다.
@@ -22,6 +22,7 @@ import type { Category, Measurements, Product, ReferenceGarment } from "@/types/
 
 // 소개 화면 예시 상품(데이터에 없으면 그 부분만 숨긴다)
 const SAME_M = ["P198", "P189"] as const; // 같은 M, 가슴단면이 크게 다른 두 상품
+const METHOD_PAIR = ["P198", "P199"] as const; // 같은 브랜드 롱슬리브: 일반 소매(어깨너비 있음) vs 래글런(어깨너비 없음)
 const OVERLAY_REF = "P201"; // 트레이싱지 예시: 기준 옷(M)
 const OVERLAY_CMP = "P200"; // 트레이싱지 예시: 비교 상품
 const REVIEW_EXAMPLE = "P202"; // 리뷰 요약 예시
@@ -99,6 +100,70 @@ function SlideSameM() {
   );
 }
 
+const PART_LABEL = { shoulder: "어깨", chest: "가슴", length: "총장", sleeve: "소매" } as const;
+// 상의 그림(소매 재는 법 설명용)
+const TOP_SHAPE = "M36 14 L50 8 Q60 16 70 8 L84 14 L112 80 L100 84 L82 38 L82 104 L38 104 L38 38 L20 84 L8 80 Z";
+
+function SleeveHow({ from }: { from: "shoulder" | "neck" }) {
+  return (
+    <div className="flex flex-1 flex-col items-center border border-neutral-200 py-2">
+      <svg width="80" height="72" viewBox="0 0 120 110" aria-hidden>
+        <path d={TOP_SHAPE} fill="#f5f5f5" stroke="#a3a3a3" strokeWidth="1.5" strokeLinejoin="round" />
+        {from === "shoulder" ? (
+          <polyline points="84,14 106,82" fill="none" stroke="#000" strokeWidth="3" strokeLinecap="round" />
+        ) : (
+          <polyline points="60,11 84,14 106,82" fill="none" stroke="#e11d48" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 4" />
+        )}
+        <circle cx={from === "shoulder" ? 84 : 60} cy={from === "shoulder" ? 14 : 11} r="4" fill={from === "shoulder" ? "#000" : "#e11d48"} />
+      </svg>
+      <p className="text-[12px] font-bold">{from === "shoulder" ? "소매길이" : "화장"}</p>
+      <p className="text-[11px] text-neutral-500">{from === "shoulder" ? "어깨선부터" : "목 뒤 중심부터"}</p>
+    </div>
+  );
+}
+
+/** 상품마다 재는 부위·재는 법이 다르다는 것과, FIT MAP이 그걸 어떻게 다루는지 */
+function SlideMethods() {
+  const pair = METHOD_PAIR.map(find).filter((p): p is Product => p !== null);
+  const measured = (p: Product) => (Object.keys(PART_LABEL) as (keyof typeof PART_LABEL)[]).map((k) => [k, p.sizes.some((sz) => typeof sz.measurements[k] === "number")] as const);
+  return (
+    <>
+      {pair.length === 2 ? (
+        <div className="space-y-2">
+          {pair.map((p) => (
+            <div key={p.id} className="flex gap-3 border-b border-neutral-200 pb-2">
+              <ProductImage label={p.brandName} src={p.imageUrl} alt="" className="h-[76px] w-[57px] shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase">{brandEn(p)}</p>
+                <p className="truncate text-[12px] text-neutral-500">{p.name}</p>
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {measured(p).map(([k, has]) => (
+                    <span key={k} className={`px-1.5 py-0.5 text-[11px] ${has ? "bg-black font-bold text-white" : "border border-dashed border-neutral-300 text-neutral-400 line-through"}`}>
+                      {PART_LABEL[k]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div className="mt-3 flex gap-2">
+        <SleeveHow from="shoulder" />
+        <SleeveHow from="neck" />
+      </div>
+      <h1 className="mt-4 text-[28px] font-black leading-[1.25]">
+        재는 법도
+        <br />
+        제각각이에요.
+      </h1>
+      <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">
+        래글런은 어깨너비를 안 재고, 소매는 어깨선부터 재기도 목 뒤부터 재기도 해요. 기준이 다른 숫자는 억지로 맞추지 않고 &lsquo;비교 불가&rsquo;로 알려 드려요.
+      </p>
+    </>
+  );
+}
+
 function SlideOverlay() {
   const refP = find(OVERLAY_REF);
   const p = find(OVERLAY_CMP);
@@ -136,11 +201,13 @@ function SlideOverlay() {
         </>
       ) : null}
       <h1 className="mt-3 text-[28px] font-black leading-[1.25]">
-        겹쳐 보면
+        실제 옷 모양으로
         <br />
-        차이가 보여요.
+        겹쳐 봐요.
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">내 옷과 상품을 트레이싱지처럼 겹쳐서 어디가 크고 작은지 cm로 보여 드려요.</p>
+      <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">
+        상품 사진의 윤곽을 실측에 맞춰 트레이싱지처럼 겹쳐요. 숫자로 비교할 수 없는 부위도 모양으로 확인하고, 비교할 수 있는 부위는 cm 차이로 보여 드려요.
+      </p>
     </>
   );
 }
@@ -165,16 +232,18 @@ function SlideReview() {
         </>
       ) : null}
       <h1 className="mt-6 text-[28px] font-black leading-[1.25]">
-        리뷰는
+        숫자로 모르는 건
         <br />
-        AI가 정리해요.
+        리뷰로 채워요.
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">흩어진 구매 리뷰를 사이즈·소재 중심으로 요약하고, 내 옷과의 비교도 쉬운 말로 풀어 드려요.</p>
+      <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">
+        신축성, 두께, 크게 나왔는지는 실측표에 없어요. 실제 구매 리뷰를 AI가 정리하고, 작게·크게 느꼈다는 의견은 개수로 세서 보여 드려요.
+      </p>
     </>
   );
 }
 
-const SLIDES = [SlideSameM, SlideOverlay, SlideReview];
+const SLIDES = [SlideSameM, SlideMethods, SlideOverlay, SlideReview];
 
 /** 소개 화면: 옆으로 넘기는 3장. 마지막 장에서 시작, 언제든 둘러보기·로그인 가능 */
 function Intro({ member, onStart, onBrowse }: { member: boolean; onStart: () => void; onBrowse: () => void }) {
