@@ -1,4 +1,5 @@
 import type { ReviewSummary } from "@/types/fitmap";
+import { MEMBER_ONLY_SOURCE } from "@/lib/prompts";
 
 const OVERALL_TONE: Record<string, string> = {
   "작게 느껴짐": "bg-sky-50 text-sky-700",
@@ -7,9 +8,14 @@ const OVERALL_TONE: Record<string, string> = {
   "의견 갈림": "bg-amber-50 text-amber-700",
 };
 
-export default function ReviewCard({ review }: { review: ReviewSummary | null }) {
+/**
+ * 리뷰 요약. memberCount: 요약에 더해진, 아직 AI 요약에 들어가지 않은 회원 리뷰 수(사이즈 느낌 개수만 반영)
+ */
+export default function ReviewCard({ review, memberCount = 0 }: { review: ReviewSummary | null; memberCount?: number }) {
   // 리뷰 분석 데이터가 없는 상품은 영역 자체를 숨긴다(CLAUDE.md AI 규칙)
   if (!review) return null;
+  // 회원 리뷰 개수만 있는 요약은 AI가 만든 문장이 없으니 'AI 생성' 표시를 붙이지 않는다
+  const aiMade = review.source.description !== MEMBER_ONLY_SOURCE;
   const r = review.sizeFit.ratio;
   const total = r.small + r.true + r.large;
   const { pros, cons } = review.materialQuality;
@@ -17,7 +23,10 @@ export default function ReviewCard({ review }: { review: ReviewSummary | null })
   return (
     <section className="space-y-3 rounded-xl border border-neutral-200 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold">리뷰 요약</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+          리뷰 요약
+          {aiMade ? <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">AI 생성</span> : null}
+        </h3>
         {review.reviewCount !== null ? (
           <span className="text-[11px] text-neutral-400">
             리뷰 {review.reviewCount}개 · 신뢰도 {review.confidence}
@@ -76,9 +85,10 @@ export default function ReviewCard({ review }: { review: ReviewSummary | null })
         </div>
       ) : null}
       {review.confidence === "낮음" ? <p className="text-xs text-neutral-400">리뷰가 적어 참고용이에요.</p> : null}
-      <p className="text-[11px] text-neutral-400">
+      <p className="text-[11px] leading-relaxed text-neutral-400">
         {review.source.description}
         {review.source.collectedAt ? ` · 정리일 ${review.source.collectedAt}` : ""}
+        {aiMade && memberCount > 0 ? ` · FIT MAP 회원 리뷰 ${memberCount}개의 사이즈 느낌을 더했어요` : ""}
       </p>
     </section>
   );

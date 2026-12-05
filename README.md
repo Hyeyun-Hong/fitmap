@@ -24,7 +24,7 @@
 - Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4
 - 데이터: `data/*.json` 파일 (상품·브랜드·리뷰 요약·트레이싱지 사진 정보)
 - 기준 옷·찜·최근 본 상품: 브라우저 localStorage (`src/lib/storage.ts`)
-- 회원·리뷰 바로 적용: Supabase (Auth, `review_overrides` 표 하나)
+- 회원·리뷰: Supabase (Auth, 편집자 요약 `review_overrides` 표, 회원 리뷰 `user_reviews` 표)
 - AI: 서버 API Route에서 호출 (`/api/opinion`, `/api/reviews/summarize`)
 - 배포: GitHub → Vercel 자동 배포 (PR마다 미리보기 주소 생성)
 
@@ -32,18 +32,18 @@
 
 ```
 src/app/            화면(라우트)과 API
-  products/[productId]  상품 상세 · 핏 비교 · 트레이싱지
-  compare/[productId]   비교 결과 자세히(사이즈 바꿔 보기)
+  products/[productId]  상품 상세 · 핏 비교 · 트레이싱지 · 리뷰 요약 · 리뷰 쓰기
+  compare/[productId]   비교 결과 자세히(사이즈 바꿔 보기 · AI 비교 분석)
   register, mypage, settings, login, signup, editor …
   api/opinion           AI 종합 의견
-  api/reviews/*         리뷰 AI 요약 · 바로 적용 · PR 기록
+  api/reviews/*         리뷰 AI 요약 · 바로 적용 · PR 기록 · 회원 리뷰 불러오기
 src/components/     공통 UI (FitOverlay 트레이싱지, GarmentDrawing 옷 도식, FitVerdict 등)
 src/lib/            fit.ts(실측 비교 계산), prompts.ts(AI 프롬프트), storage.ts, auth.ts, data.ts
 src/types/fitmap.ts 공통 타입
 data/               products.json, brands.json, review-summaries.json, overlay-photos.json
 public/images/      상품 사진(배경 제거, 수업 시연용)
 scripts/            check-data.ts(데이터 형식 검사)
-supabase/           review_overrides 표 만드는 SQL
+supabase/           review_overrides · user_reviews 표 만드는 SQL(SQL Editor에서 한 번씩 Run)
 ```
 
 ## 내 컴퓨터에서 실행
