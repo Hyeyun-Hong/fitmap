@@ -108,6 +108,11 @@ export default function OnboardingView() {
           <button onClick={browse} className="h-11 text-sm text-stone-300">
             둘러보기만 할게요
           </button>
+          {member ? null : (
+            <Link href="/login" onClick={() => markOnboardingSeen()} className="py-2 text-center text-xs text-stone-500">
+              이미 회원이에요? <span className="font-semibold text-stone-300 underline">로그인</span>
+            </Link>
+          )}
         </div>
       </Shell>
     );

@@ -2,7 +2,7 @@
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
 import type { Category, ReferenceGarment, ReviewSummary } from "../types/fitmap";
-import { monthKey, takeCompareSlot, tierById, usageForMonth } from "./grade";
+import { monthKey, takeCompareSlot, tierById, tierFor, usageForMonth } from "./grade";
 import type { CompareUsage, Tier, TierId } from "./grade";
 
 const KEY = "fitmap.references.v1";
@@ -327,10 +327,10 @@ export const getCompareUsage = (): CompareUsage => usageForMonth(readJson(USAGE)
 
 /**
  * "핏 비교하기"를 눌렀을 때 호출. 이번 달 처음 보는 상품이면 1회 차감하고 true.
- * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false
+ * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false. 비회원은 월 5회(grade.ts GUEST_MONTHLY_COMPARE_LIMIT)
  */
-export function startCompare(productId: string): boolean {
-  const { ok, usage } = takeCompareSlot(getTier(), getCompareUsage(), productId);
+export function startCompare(productId: string, member: boolean): boolean {
+  const { ok, usage } = takeCompareSlot(tierFor(getTier(), member), getCompareUsage(), productId);
   if (ok) writeJson(USAGE, usage);
   return ok;
 }
