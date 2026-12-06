@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeClient from "./_home/HomeClient";
+import GenderTabs from "@/components/GenderTabs";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
           </svg>
           브랜드나 상품명을 검색해 보세요
         </Link>
+        <GenderTabs className="mt-3" />
       </div>
 
       <HomeClient />

@@ -1,12 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
-import { products, matchesQuery, normalizeQuery } from "@/lib/data";
+import { products, matchesGender, matchesQuery, normalizeQuery } from "@/lib/data";
+import { useGenderFilter } from "@/lib/storage";
+import GenderTabs from "@/components/GenderTabs";
 import { bySimilarity, useScored } from "@/lib/useSimilarity";
 import ProductCard from "@/components/ProductCard";
 
 export default function SearchPage() {
   const [q, setQ] = useState("");
-  const { scored } = useScored(products);
+  const gender = useGenderFilter();
+  const shown = useMemo(() => products.filter((p) => matchesGender(p, gender)), [gender]);
+  const { scored } = useScored(shown);
   const query = normalizeQuery(q);
   const results = useMemo(() => {
     if (!query) return [];
@@ -24,6 +28,7 @@ export default function SearchPage() {
         placeholder="브랜드나 상품명을 검색해 보세요"
         className="h-11 w-full rounded-xl bg-neutral-100 px-4 text-sm outline-none"
       />
+      <GenderTabs className="mt-3" />
       {query ? (
         <p className="mt-4 text-xs text-neutral-500">검색 결과 {results.length}개</p>
       ) : (

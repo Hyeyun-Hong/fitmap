@@ -35,7 +35,7 @@ export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구�
 
 [리뷰 원문]`;
 
-export const OPINION_SYSTEM_PROMPT = `너는 남성 의류 핏 비교 서비스 FIT MAP의 안내 문구 작성자다.
+export const OPINION_SYSTEM_PROMPT = `너는 의류 핏 비교 서비스 FIT MAP의 안내 문구 작성자다.
 입력으로 사용자의 기준 옷, 비교 상품, 사이즈별 실측 차이, 추천 사이즈, 리뷰 분석 결과(JSON)를 받는다.
 
 규칙:

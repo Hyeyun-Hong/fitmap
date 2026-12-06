@@ -1,7 +1,7 @@
 "use client";
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
-import type { Category, ReferenceGarment, ReviewSummary } from "../types/fitmap";
+import type { Category, GenderFilter, ReferenceGarment, ReviewSummary } from "../types/fitmap";
 import { monthKey, takeCompareSlot, tierById, tierFor, usageForMonth } from "./grade";
 import type { CompareUsage, Tier, TierId } from "./grade";
 
@@ -358,6 +358,45 @@ export function useCompareUsage(): CompareUsage | null {
 
 // ---------- 홈 추천 최소 핏 유사도 (0~100 정수) ----------
 // 0이면 거르지 않는다. 홈 추천 슬라이드에만 쓴다.
+
+// ---------- 목록 성별 필터(전체 · 남성 · 여성) ----------
+const GENDER = "fitmap.genderFilter.v1";
+const GENDER_EVT = "fitmap-gender-filter";
+
+const parseGender = (raw: string | null): GenderFilter => (raw === "men" || raw === "women" ? raw : "all");
+
+/** 목록 성별 필터. 저장값이 없거나 이상하면 전체 */
+export const getGenderFilter = (): GenderFilter => {
+  try {
+    return parseGender(localStorage.getItem(GENDER));
+  } catch {
+    return "all";
+  }
+};
+
+export function setGenderFilter(v: GenderFilter) {
+  try {
+    if (v === "all") localStorage.removeItem(GENDER);
+    else localStorage.setItem(GENDER, v);
+  } catch {
+    // 저장이 안 되는 브라우저면 이번 화면에서만 바뀌지 않는다
+  }
+  window.dispatchEvent(new Event(GENDER_EVT));
+}
+
+const subscribeGender = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(GENDER_EVT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(GENDER_EVT, cb);
+  };
+};
+
+/** 목록 성별 필터. 서버 렌더링 중에는 전체 */
+export function useGenderFilter(): GenderFilter {
+  return useSyncExternalStore(subscribeGender, getGenderFilter, () => "all" as GenderFilter);
+}
 
 const MIN_SIM = "fitmap.minSimilarity.v1";
 const MIN_SIM_EVT = "fitmap-min-similarity";

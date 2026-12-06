@@ -65,6 +65,11 @@ export interface SizeMeasurement {
   measurements: Measurements;
 }
 
+/** 상품 성별 구분. 목록에서 전체·남성·여성으로 골라 볼 수 있다 */
+export type Gender = "men" | "women";
+/** 목록 성별 필터. 기본은 전체 */
+export type GenderFilter = "all" | Gender;
+
 export interface Product {
   /** 팀 내부 ID: "P001" 형식 */
   id: string;
@@ -73,6 +78,8 @@ export interface Product {
   name: string;
   category: Category;
   subCategory: SubCategory;
+  /** 남성·여성 상품 구분(핏 비교 계산에는 쓰지 않는다) */
+  gender: Gender;
   /** 브랜드 공식 상품 URL (입점 플랫폼 URL이면 source.note에 적는다) */
   officialUrl: string;
   price: { regular: number | null; sale: number | null };

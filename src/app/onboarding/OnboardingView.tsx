@@ -2,10 +2,11 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { addReference, getTier, markOnboardingSeen, primaryOf, useReferences } from "@/lib/storage";
+import { addReference, getTier, markOnboardingSeen, primaryOf, useGenderFilter, useReferences } from "@/lib/storage";
+import GenderTabs from "@/components/GenderTabs";
 import { canAddRef } from "@/lib/grade";
 import { continueAsGuest, getAccount, useAccount } from "@/lib/auth";
-import { products, getBrand, getOverlayPhoto, getReview, hasMeasurements, matchesQuery, normalizeQuery, CATEGORY_LABEL } from "@/lib/data";
+import { products, getBrand, getOverlayPhoto, getReview, hasMeasurements, matchesGender, matchesQuery, normalizeQuery, CATEGORY_LABEL } from "@/lib/data";
 import { compareProduct } from "@/lib/fit";
 import { bySimilarity, useScored } from "@/lib/useSimilarity";
 import ProductImage from "@/components/ProductImage";
@@ -330,10 +331,11 @@ export default function OnboardingView() {
   // 목록에 없는 옷을 직접 재서 등록하기: 회원 기능이라 비회원이면 로그인 뒤 등록 화면으로
   const manualHref = member ? "/register" : "/login?next=/register";
 
+  const gender = useGenderFilter();
   const list = useMemo(() => {
     const query = normalizeQuery(q);
-    return products.filter((p) => p.category === category && hasMeasurements(p) && (!query || matchesQuery(p, query))).slice(0, 60);
-  }, [category, q]);
+    return products.filter((p) => p.category === category && matchesGender(p, gender) && hasMeasurements(p) && (!query || matchesQuery(p, query))).slice(0, 60);
+  }, [category, q, gender]);
 
   const save = async () => {
     if (!picked || !size) return;
@@ -391,6 +393,7 @@ export default function OnboardingView() {
             <span className="sr-only">상품 검색</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="브랜드, 상품명 검색" className="min-w-0 flex-1 text-[14px] outline-none placeholder:text-neutral-400" />
           </label>
+          <GenderTabs className="mt-2" />
           <div className="mt-1 flex gap-5 border-b border-neutral-200 text-[14px]">
             {(["top", "bottom"] as Category[]).map((c) => (
               <button

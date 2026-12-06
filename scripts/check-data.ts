@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 형식이 맞는지 모르는 JSON을 검사하는 스크립트라 any로 읽는다 */
 // 데이터 파일 검사: npm run check:data
-// data/products.json의 이미지 경로와 data/review-summaries.json의 형식을 확인한다.
+// data/products.json의 성별·이미지 경로와 data/review-summaries.json의 형식을 확인한다.
 // 문제가 있으면 어느 상품의 어느 칸인지 알려주고 실패(exit 1)로 끝난다.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,6 +28,7 @@ for (const p of products) {
   if (productIds.has(p.id)) err(at, "id가 중복돼요");
   productIds.add(p.id);
   if (!brandIds.has(p.brandId)) err(at, `brandId "${p.brandId}"가 brands.json에 없어요`);
+  if (p.gender !== "men" && p.gender !== "women") err(at, 'gender는 "men"(남성) 또는 "women"(여성)이어야 해요');
   if (p.imageUrl !== null && p.imageUrl !== undefined) {
     if (!isStr(p.imageUrl)) err(at, "imageUrl은 문자열이나 null이어야 해요");
     else if (p.imageUrl.startsWith("/")) {

@@ -5,7 +5,9 @@ import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
-import { brands, products, hasMeasurements, matchesQuery, normalizeQuery, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
+import { brands, products, hasMeasurements, matchesGender, matchesQuery, normalizeQuery, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
+import { useGenderFilter } from "@/lib/storage";
+import GenderTabs from "@/components/GenderTabs";
 import type { Category, Product } from "@/types/fitmap";
 
 export default function SelectProductPage() {
@@ -33,8 +35,9 @@ function SelectProduct() {
   };
 
   // 브랜드 목록 순서대로 묶는다. 상품이 없는 브랜드는 뺀다
+  const gender = useGenderFilter();
   const groups = useMemo(() => {
-    const list = products.filter((p) => (!category || p.category === category) && (!query || matchesQuery(p, query)));
+    const list = products.filter((p) => (!category || p.category === category) && matchesGender(p, gender) && (!query || matchesQuery(p, query)));
     const known = new Set(brands.map((b) => b.id));
     const out = brands
       .map((b) => ({ id: b.id, name: b.name, items: list.filter((p) => p.brandId === b.id) }))
@@ -47,7 +50,7 @@ function SelectProduct() {
       else out.push({ id: p.brandId, name: p.brandName, items: [p] });
     }
     return out;
-  }, [category, query]);
+  }, [category, query, gender]);
 
   const count = groups.reduce((n, g) => n + g.items.length, 0);
 
@@ -62,6 +65,7 @@ function SelectProduct() {
           placeholder="상품명이나 브랜드명을 검색해 보세요"
           className="h-11 w-full rounded-xl bg-neutral-100 px-4 text-sm outline-none"
         />
+        <GenderTabs className="mt-2" />
         <p className="mt-2 text-xs text-neutral-500">
           {category ? `${CATEGORY_LABEL[category]} ` : ""}상품 {count}개 · 실측이 없는 상품은 불러올 수 없어요
         </p>

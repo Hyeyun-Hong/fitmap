@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { products } from "@/lib/data";
-import { useMinSimilarity } from "@/lib/storage";
+import { matchesGender, products } from "@/lib/data";
+import { useGenderFilter, useMinSimilarity } from "@/lib/storage";
 import { bySimilarity, useScored, type Scored } from "@/lib/useSimilarity";
 import { simText } from "@/components/SimilarityBadge";
 import ProductImage from "@/components/ProductImage";
@@ -14,7 +14,10 @@ const PAUSE_MS = 6000; // 손으로 넘긴 뒤 자동 넘김을 쉬는 시간
 const GAP = 12; // 슬라이드 사이 간격(px), 아래 gap-3과 같게 유지
 
 export default function HomeClient() {
-  const { refs, scored } = useScored(products);
+  // 상단 '전체 · 남성 · 여성'에서 고른 상품만 추천한다
+  const gender = useGenderFilter();
+  const shown = useMemo(() => products.filter((p) => matchesGender(p, gender)), [gender]);
+  const { refs, scored } = useScored(shown);
   const hasRef = (refs ?? []).length > 0;
   const minSimilarity = useMinSimilarity(); // 마이페이지에서 정한 최소 핏 유사도(%). 기준 옷이 있을 때만 적용
 
@@ -54,7 +57,7 @@ export default function HomeClient() {
   if (picks.length === 0) {
     return (
       <p className="mx-5 mt-4 rounded-2xl bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">
-        아직 비교할 수 있는 상품이 없어요.
+        {gender === "all" ? "아직 비교할 수 있는 상품이 없어요." : "이 조건의 상품은 아직 없어요. '전체'로 보면 다른 상품이 있어요."}
       </p>
     );
   }

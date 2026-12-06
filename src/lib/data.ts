@@ -3,7 +3,7 @@ import productsJson from "../../data/products.json";
 import brandsJson from "../../data/brands.json";
 import reviewsJson from "../../data/review-summaries.json";
 import overlayPhotosJson from "../../data/overlay-photos.json";
-import type { Brand, Category, OverlayPhoto, Product, ReviewSummary, SubCategory } from "../types/fitmap";
+import type { Brand, Category, GenderFilter, OverlayPhoto, Product, ReviewSummary, SubCategory } from "../types/fitmap";
 
 export const products = productsJson as Product[];
 export const brands = brandsJson as Brand[];
@@ -26,6 +26,12 @@ export const productsByBrand = (brandId: string, category?: Category) =>
   products.filter((p) => p.brandId === brandId && (!category || p.category === category));
 
 export const CATEGORY_LABEL: Record<Category, string> = { top: "상의", bottom: "하의" };
+
+/** 목록 성별 필터 이름(무신사처럼 전체가 기본) */
+export const GENDER_FILTER_LABEL: Record<GenderFilter, string> = { all: "전체", men: "남성", women: "여성" };
+
+/** 성별 필터에 맞는 상품인가. 전체면 모두 */
+export const matchesGender = (p: Product, filter: GenderFilter) => filter === "all" || p.gender === filter;
 
 export const SUB_LABEL: Record<SubCategory, string> = {
   tshirt: "티셔츠",
