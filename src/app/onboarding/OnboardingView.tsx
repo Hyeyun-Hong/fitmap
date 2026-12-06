@@ -485,7 +485,11 @@ function Done({ productId, onFinish }: { productId: string | null; onFinish: () 
   const refs = useReferences();
   const source = products.find((p) => p.id === productId) ?? null;
   const ref = source ? primaryOf(refs, source.category) : undefined;
-  const candidates = useMemo(() => (source ? products.filter((p) => p.category === source.category && p.id !== source.id && hasMeasurements(p)) : []), [source]);
+  const gender = useGenderFilter();
+  const candidates = useMemo(
+    () => (source ? products.filter((p) => p.category === source.category && p.id !== source.id && matchesGender(p, gender) && hasMeasurements(p)) : []),
+    [source, gender],
+  );
   const { scored } = useScored(candidates);
   const top = useMemo(() => [...scored].filter((s) => s.similarity !== null).sort(bySimilarity).slice(0, 6), [scored]);
 

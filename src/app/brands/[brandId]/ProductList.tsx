@@ -36,7 +36,8 @@ export default function ProductList({ items: all }: { items: Product[] }) {
         <CategoryTabs value={tab} onChange={changeTab} />
       </div>
       <div className="px-5 pt-3">
-        <GenderTabs className="mb-2" />
+        <GenderTabs className="mb-1" />
+        <p className="mb-2 text-xs text-neutral-500">상품 {items.length}개</p>
         <SortTabs value={sort} onChange={setSort} />
       </div>
       {shown.length === 0 ? (

@@ -29,8 +29,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[brandId]
         </div>
         <BrandLikeButton brandId={brand.id} className="h-10 w-10" />
       </section>
-      <div className="flex items-center justify-between px-5 pt-4 text-xs text-neutral-500">
-        <span>상품 {items.length}개</span>
+      <div className="flex items-center justify-end px-5 pt-4 text-xs text-neutral-500">
         {storeUrl ? (
           <Link href={storeUrl} target="_blank" rel="noopener noreferrer" className="underline">
             공식 스토어

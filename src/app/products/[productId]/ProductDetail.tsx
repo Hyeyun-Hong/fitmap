@@ -7,7 +7,7 @@ import { primaryOf, useCompareUsage, useReferences } from "@/lib/storage";
 import { useShownReview } from "@/lib/reviewOverrides";
 import { compareKey, isCompared } from "@/lib/grade";
 import { compareProduct, partsOf } from "@/lib/fit";
-import { CATEGORY_LABEL, SUB_LABEL, won, getOverlayPhoto } from "@/lib/data";
+import { CATEGORY_LABEL, GENDER_FILTER_LABEL, SUB_LABEL, won, getOverlayPhoto } from "@/lib/data";
 import ProductImage from "@/components/ProductImage";
 import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
@@ -52,7 +52,7 @@ export default function ProductDetail({ product, review: published }: { product:
 
       <section>
         <p className="text-xs text-neutral-500">
-          {product.brandName} · {CATEGORY_LABEL[product.category]} · {SUB_LABEL[product.subCategory]}
+          {product.brandName} · {GENDER_FILTER_LABEL[product.gender]} · {CATEGORY_LABEL[product.category]} · {SUB_LABEL[product.subCategory]}
         </p>
         <h2 className="mt-1 text-lg font-bold leading-snug">{product.name}</h2>
         <p className="mt-1">
