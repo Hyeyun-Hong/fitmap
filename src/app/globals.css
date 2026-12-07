@@ -51,3 +51,19 @@ html[data-splash="seen"] .fm-splash {
 @media (prefers-reduced-motion: reduce) {
   .fm-trace-in, .fm-diff-in { animation: none; }
 }
+
+/* 홈 프로모션 흐르는 띠(PromoMarquee): 같은 카드 목록 두 개를 이어 붙인 트랙을 -50%만큼 옮겨 끊김 없이 돌고, 누르거나 올려 두면 멈춘다 */
+.fm-marquee-track {
+  animation: fm-marquee 20s linear infinite;
+}
+.fm-marquee:hover .fm-marquee-track,
+.fm-marquee:active .fm-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes fm-marquee {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-marquee-track { animation: none; }
+  .fm-marquee { overflow-x: auto; }
+}

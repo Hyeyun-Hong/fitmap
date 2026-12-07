@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeClient from "./_home/HomeClient";
+import PromoMarquee from "./_home/PromoMarquee";
 
 export default function Home() {
   return (
@@ -26,13 +27,13 @@ export default function Home() {
         </Link>
       </div>
 
-      {/* 프로모션 배너: 제휴 프로모션이 확인되기 전까지는 빈 자리로 둔다. 할인 정보를 지어내지 않는다 */}
+      {/* 프로모션 배너: 발표용 예시 프로모션. 실제 제휴 확정 시 PROMOS 교체 */}
       <section className="space-y-3 px-5 pt-8" aria-label="프로모션">
-        <h2 className="font-bold">프로모션</h2>
-        <div className="flex h-[72px] flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 text-center">
-          <p className="text-sm font-semibold text-neutral-500">브랜드 기획전</p>
-          <p className="mt-0.5 text-xs text-neutral-400">제휴 브랜드 프로모션이 들어갈 자리예요.</p>
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-bold">프로모션</h2>
+          <span className="text-[11px] text-neutral-400">예시</span>
         </div>
+        <PromoMarquee />
       </section>
     </main>
   );
