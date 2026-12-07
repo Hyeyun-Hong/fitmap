@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import { PARAMS, partScore, partsOf, sizeStepOf, zeroPointOf } from "@/lib/fit";
 import { CATEGORY_LABEL } from "@/lib/data";
+import { eunNeun } from "@/lib/prompts";
 import { PART_LABEL } from "@/types/fitmap";
 import type { Category } from "@/types/fitmap";
 
@@ -28,7 +29,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: "항목마다 점수를 매겨요",
-    body: `차이가 없으면 1점에서 시작해요. 오차 범위(${EPS}cm)까지는 측정 오차일 수 있어서 ${HALF} 깎고, 넘는 부분은 그대로 깎아요. 차이가 "오차 ${EPS}cm + 사이즈 ${PARAMS.k}칸"만큼 벌어지면 0점이에요. 예를 들어 상의 ${EX_NAME}은 사이즈 간격이 ${EX_STEP}cm라 ${EX_ZERO}cm 차이에서 0점이 되고, ${EX_IN}cm 차이면 ${score(EX_IN)}점, ${EX_OUT}cm 차이면 ${score(EX_OUT)}점이에요.`,
+    body: `차이가 없으면 1점에서 시작해요. 오차 범위(${EPS}cm)까지는 측정 오차일 수 있어서 ${HALF} 깎고, 넘는 부분은 그대로 깎아요. 차이가 "오차 ${EPS}cm + 사이즈 ${PARAMS.k}칸"만큼 벌어지면 0점이에요. 예를 들어 상의 ${EX_NAME}${eunNeun(EX_NAME)} 사이즈 간격이 ${EX_STEP}cm라 ${EX_ZERO}cm 차이에서 0점이 되고, ${EX_IN}cm 차이면 ${score(EX_IN)}점, ${EX_OUT}cm 차이면 ${score(EX_OUT)}점이에요.`,
   },
   {
     title: "가중평균을 내서 100점 만점으로 바꿔요",
