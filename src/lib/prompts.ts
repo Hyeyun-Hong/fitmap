@@ -3,13 +3,18 @@
 // OPINION_SYSTEM_PROMPT: 개인 맞춤 종합 의견 (/api/opinion에서 실시간 호출)
 
 import { AiOpinion, ComparisonResult, Product, ReferenceGarment, ReviewSummary } from "../types/fitmap";
-import { describeDiff } from "./fit";
+import { PARAMS, describeDiff, similarityGrade } from "./fit";
 
 export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구매 리뷰다. 리뷰에 적힌 내용만 근거로 JSON으로 정리해라.
 규칙:
 - 리뷰에 없는 내용은 추측하지 말고 빈 배열로 둔다.
 - 리뷰 문장을 그대로 옮기지 말고 요약한다.
 - "크다/작다" 의견은 실측 수치와 별개로, 신축성·두께·세탁 후 수축 같은 착용감 언급 위주로 정리한다.
+- sizeFit.ratio에는 사이즈를 언급한 리뷰 개수를 센다(작다 small / 정사이즈 true / 크다 large). 리뷰 하나는 한 번만 센다. 사이즈 얘기가 없는 리뷰는 세지 않는다.
+  - "한 치수 작게 사세요", "S로 교환했어요"처럼 작은 사이즈를 권하면 크다(large)로 센다.
+  - "한 치수 크게 사세요", "끼어요", "줄었어요"처럼 큰 사이즈를 권하거나 작다고 하면 작다(small)로 센다.
+  - "평소 사이즈 그대로", "잘 맞아요"는 정사이즈(true)로 센다.
+  - "오버핏이에요"처럼 핏 스타일만 말하고 크다·작다를 판단하지 않은 리뷰는 세지 않는다.
 - JSON 외의 말은 쓰지 않는다.
 
 {
@@ -30,12 +35,14 @@ export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구�
 
 [리뷰 원문]`;
 
-export const OPINION_SYSTEM_PROMPT = `너는 남성 의류 핏 비교 서비스 FIT MAP의 안내 문구 작성자다.
+export const OPINION_SYSTEM_PROMPT = `너는 의류 핏 비교 서비스 FIT MAP의 안내 문구 작성자다.
 입력으로 사용자의 기준 옷, 비교 상품, 사이즈별 실측 차이, 추천 사이즈, 리뷰 분석 결과(JSON)를 받는다.
 
 규칙:
 - 숫자는 입력값만 쓴다. 새 수치를 만들거나 계산하지 않는다.
-- 차이 해석은 입력에 주어진 문구(거의 같음 / 약간 큼 / 큼 등)를 따른다.
+- 차이 해석은 입력에 주어진 문구(거의 같음 (오차 범위) / 약간 큼 / 큼 등)를 따른다. "오차 범위"는 측정 오차 안이라 사실상 같다는 뜻이다.
+- 유사도 등급(grade: 매우 비슷 / 비슷 / 차이 있음)은 입력값을 그대로 쓴다.
+- closeSizes가 비어 있지 않으면 추천 사이즈와 그 사이즈들이 모두 비슷하다고 알리고, 추천 사이즈가 조금 더 가깝다고 쓴다.
 - 비교 불가 항목은 "비교 불가"라고만 쓰고 추정하지 않는다.
 - 리뷰 분석이 없으면 실측 근거로만 쓴다. confidence가 "낮음"이면 "리뷰가 적어 참고 수준"이라고 밝힌다.
 - 실측과 리뷰가 엇갈리면 둘 다 제시하고 단정하지 않는다.
@@ -59,6 +66,8 @@ export function buildOpinionInput(
       product: { brand: product.brandName, name: product.name },
       recommendedSize: result.recommendedSize,
       similarity: rec?.similarity ?? null,
+      grade: similarityGrade(rec?.similarity),
+      closeSizes: result.closeSizes,
       diffs: (rec?.diffs ?? []).map((d) => ({ part: d.label, diffCm: d.diff, meaning: describeDiff(d) })),
       warnings: result.warnings,
       review,
@@ -76,8 +85,28 @@ export const eunNeun = (word: string) => {
   return (code - 0xac00) % 28 ? "은" : "는";
 };
 
-/** 유사도가 이보다 낮으면 "가장 비슷한 사이즈"라고만 말한다 */
-const LOW_SIMILARITY = 50;
+/** 알파벳·숫자를 읽었을 때 받침이 있으면 true (M=엠, L=엘, 30=삼십 / S=에스, 32=삼십이) */
+const LATIN_BATCHIM = new Set(["L", "M", "N", "R", "0", "1", "3", "6", "7", "8"]);
+
+/** 마지막 글자 받침에 맞춰 이/가를 붙인다. 사이즈 라벨(M, XL, 30, 28(074))도 읽는 소리로 판단한다 */
+export const iGa = (word: string) => {
+  const w = word.replace(/\([^)]*\)\s*$/, "").trim() || word;
+  const last = w.charAt(w.length - 1);
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? "이" : "가";
+  if (/[A-Za-z0-9]/.test(last)) return LATIN_BATCHIM.has(last.toUpperCase()) ? "이" : "가";
+  return "이(가)";
+};
+
+/**
+ * 추천 사이즈와 점수가 가까운 사이즈가 있을 때 안내: "M·L 모두 비슷해요 (M이 조금 더 가까워요)"
+ * 어떤 사이즈를 넣을지는 fit.ts의 closeSizes가 정한다.
+ */
+export function closeSizesText(result: ComparisonResult): string | null {
+  if (!result.recommendedSize || result.closeSizes.length === 0) return null;
+  const rec = result.recommendedSize;
+  return `${[rec, ...result.closeSizes].join("·")} 모두 비슷해요 (${rec}${iGa(rec)} 조금 더 가까워요)`;
+}
 
 /** API 키가 없거나 호출이 실패했을 때 계산 결과만으로 만드는 종합 의견 */
 export function fallbackOpinion(result: ComparisonResult): AiOpinion {
@@ -106,13 +135,16 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
   const unknown = rec.diffs.filter((d) => d.diff === null).map((d) => d.label);
   const unknownText = unknown.length ? ` ${unknown.join(", ")}${eunNeun(unknown.at(-1) as string)} 비교하지 못했어요.` : "";
 
-  const low = rec.similarity < LOW_SIMILARITY;
+  // 등급이 "차이 있음"이면 "가장 비슷한 사이즈"라고만 말한다
+  const low = similarityGrade(rec.similarity) === "차이 있음";
   const lead = low
     ? `어느 사이즈도 기준 옷과 차이가 큰 편이에요. 그중 ${rec.sizeLabel} 사이즈가 가장 비슷해요.`
     : `${rec.sizeLabel} 사이즈가 기준 옷과 가장 비슷해요.`;
-  const body = differ.length === 0 ? " 비교한 항목은 모두 1cm 이내로 거의 같아요." : ` 기준 옷보다 ${phrase}.`;
+  const close = closeSizesText(result);
+  const closeText = close ? ` ${close}.` : "";
+  const body = differ.length === 0 ? ` 비교한 항목은 모두 측정 오차(${PARAMS.errorMargin}cm) 안이라 거의 같아요.` : ` 기준 옷보다 ${phrase}.`;
 
-  // 차이가 가장 큰 부위를 짚어 준다(3cm 초과일 때만)
+  // 차이가 가장 큰 부위를 짚어 준다("큼" 상태, 즉 오차 + 사이즈 한 칸을 넘을 때만)
   const biggest = [...differ].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0];
   const caution =
     result.warnings[0] ??
@@ -123,8 +155,8 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
         : "실측이 비슷해도 소재와 신축성에 따라 착용감은 다를 수 있어요.");
 
   return {
-    headline: low ? `가장 비슷한 사이즈 ${rec.sizeLabel}` : `${rec.sizeLabel} 사이즈 유사도 ${rec.similarity}%`,
-    opinion: lead + body + unknownText,
+    headline: low ? `가장 비슷한 사이즈 ${rec.sizeLabel}` : `${rec.sizeLabel} 사이즈 유사도 ${rec.similarity}% · ${similarityGrade(rec.similarity)}`,
+    opinion: lead + closeText + body + unknownText,
     recommendedSize: rec.sizeLabel,
     caution,
     fallback: true,
@@ -132,7 +164,7 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
 }
 
 /** 유사도 숫자 아래에 붙이는 계산 기준 한 줄(자세한 설명은 서비스 안내) */
-export const SIMILARITY_ONE_LINER = "같은 부위끼리 cm 차이를 점수로 바꾸고, 핏에 중요한 부위일수록 크게 반영한 평균이에요.";
+export const SIMILARITY_ONE_LINER = "같은 부위끼리 cm 차이를 점수로 바꾸고(측정 오차 안은 약하게 감점), 핏에 중요한 부위일수록 크게 반영한 평균이에요.";
 
 const SHORT: Record<string, string> = {
   shoulder: "어깨",
@@ -183,7 +215,23 @@ export const buildReviewInput = (brandName: string, productName: string, product
   REVIEW_ANALYSIS_PROMPT.replace("[브랜드]", brandName).replace("[상품명]", productName) +
   `\n(productId: ${productId})\n\n${reviews.trim()}`;
 
-const OVERALLS = ["작게 느껴짐", "정사이즈", "크게 느껴짐", "의견 갈림", "언급 없음"] as const;
+/** 사이즈 딱지 기준: 한쪽 의견이 이 비율 이상이면 그쪽, 아니면 '의견 갈림' */
+export const SIZE_MAJORITY = 0.6;
+/** 사이즈를 언급한 리뷰가 이보다 적으면 '언급 없음' */
+export const SIZE_MIN_MENTIONS = 3;
+
+/**
+ * 사이즈 딱지(작게 느껴짐 · 정사이즈 · 크게 느껴짐 · 의견 갈림 · 언급 없음)를 AI 판단 대신 개수로 정한다.
+ * 예: 작다 2 · 정사이즈 3 · 크다 5 → 크다 50%라 60% 미만 → '의견 갈림'
+ */
+export function overallFromRatio(ratio: ReviewSummary["sizeFit"]["ratio"]): ReviewSummary["sizeFit"]["overall"] {
+  const total = ratio.small + ratio.true + ratio.large;
+  if (total < SIZE_MIN_MENTIONS) return "언급 없음";
+  if (ratio.small / total >= SIZE_MAJORITY) return "작게 느껴짐";
+  if (ratio.true / total >= SIZE_MAJORITY) return "정사이즈";
+  if (ratio.large / total >= SIZE_MAJORITY) return "크게 느껴짐";
+  return "의견 갈림";
+}
 const STRETCHES = ["있음", "약간", "없음", "언급 없음"] as const;
 const CONFIDENCES = ["높음", "보통", "낮음"] as const;
 const PARTS = ["어깨", "가슴", "기장", "소매", "허리", "허벅지", "밑위", "밑단"];
@@ -212,13 +260,15 @@ export function toReviewSummary(raw: unknown, productId: string, collectedAt: st
     : [];
   const reviewCount = typeof r.reviewCount === "number" && r.reviewCount > 0 ? Math.round(r.reviewCount) : null;
   const oneLine = typeof r.oneLine === "string" ? r.oneLine.trim().slice(0, 160) : "";
+  const sizeRatio = { small: count(ratio.small), true: count(ratio.true), large: count(ratio.large) };
   return {
     productId,
     reviewCount,
     ...(oneLine ? { oneLine } : {}),
     sizeFit: {
-      overall: pick(sf.overall, OVERALLS, "언급 없음"),
-      ratio: { small: count(ratio.small), true: count(ratio.true), large: count(ratio.large) },
+      // 딱지는 AI가 고른 값(sf.overall)을 쓰지 않고 개수로 계산한다
+      overall: overallFromRatio(sizeRatio),
+      ratio: sizeRatio,
       byPart,
       stretch: pick(sf.stretch, STRETCHES, "언급 없음"),
     },
@@ -226,5 +276,43 @@ export function toReviewSummary(raw: unknown, productId: string, collectedAt: st
     cautions: strs(r.cautions),
     confidence: pick(r.confidence, CONFIDENCES, reviewCount === null ? "보통" : reviewCount >= 30 ? "높음" : reviewCount >= 10 ? "보통" : "낮음"),
     source: { description: "편집자가 모은 리뷰를 AI로 요약하고 사람이 확인한 내용", collectedAt },
+  };
+}
+
+/** 회원 리뷰만 있고 편집자 요약이 없는 상품의 출처 문구(이 경우 AI 요약 표시를 붙이지 않는다) */
+export const MEMBER_ONLY_SOURCE = "FIT MAP 회원이 남긴 사이즈 느낌을 센 결과";
+
+/** 회원 리뷰의 사이즈 느낌 개수 */
+export type MemberCounts = ReviewSummary["sizeFit"]["ratio"];
+
+/**
+ * 아직 요약에 들어가지 않은 회원 리뷰의 사이즈 느낌 개수를 화면에 보일 요약에 더한다(AI 없이 개수만).
+ * - 요약에 개수가 있으면 더하고 딱지를 다시 센다
+ * - 요약에 개수가 없고 딱지가 '언급 없음'이면 회원 개수로 딱지를 센다
+ * - 요약에 개수 없이 편집자가 직접 정한 딱지는 그대로 두고, 막대만 회원 개수로 보여준다
+ * - 요약이 없으면 회원 개수만으로 작은 요약을 만든다
+ */
+export function withMemberReviews(base: ReviewSummary | null, productId: string, counts: MemberCounts | undefined): ReviewSummary | null {
+  const n = counts ? counts.small + counts.true + counts.large : 0;
+  if (!counts || n === 0) return base;
+  if (!base) {
+    return {
+      productId,
+      reviewCount: n,
+      sizeFit: { overall: overallFromRatio(counts), ratio: { ...counts }, byPart: [], stretch: "언급 없음" },
+      materialQuality: { pros: [], cons: [] },
+      cautions: [],
+      confidence: n >= 30 ? "높음" : n >= 10 ? "보통" : "낮음",
+      source: { description: MEMBER_ONLY_SOURCE, collectedAt: null },
+    };
+  }
+  const r = base.sizeFit.ratio;
+  const baseTotal = r.small + r.true + r.large;
+  const ratio = { small: r.small + counts.small, true: r.true + counts.true, large: r.large + counts.large };
+  const keepLabel = baseTotal === 0 && base.sizeFit.overall !== "언급 없음";
+  return {
+    ...base,
+    reviewCount: base.reviewCount === null ? null : base.reviewCount + n,
+    sizeFit: { ...base.sizeFit, ratio, overall: keepLabel ? base.sizeFit.overall : overallFromRatio(ratio) },
   };
 }

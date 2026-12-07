@@ -2,12 +2,16 @@
 import { useState } from "react";
 import Header from "@/components/Header";
 import TierTable from "../TierTable";
+import Link from "next/link";
 import { setTier, useTier } from "@/lib/storage";
-import { formatPrice, tierById } from "@/lib/grade";
+import { useAccount } from "@/lib/auth";
+import { GUEST_MONTHLY_COMPARE_LIMIT, formatPrice, tierById } from "@/lib/grade";
 import type { Tier, TierId } from "@/lib/grade";
 
 export default function GradePage() {
   const tier = useTier();
+  const account = useAccount();
+  const guest = account !== undefined && account?.mode !== "member";
   // 결제 안내를 띄운 유료 등급. 결제 기능은 아직 없어서 "결제하기"는 흐름만 보여준다(목업)
   const [paying, setPaying] = useState<Tier | null>(null);
   const [notice, setNotice] = useState("");
@@ -33,6 +37,14 @@ export default function GradePage() {
         <p className="text-sm text-neutral-500">
           등급에 따라 등록할 수 있는 기준 옷 수와 한 달 동안 쓸 수 있는 핏 비교 횟수가 달라져요. 핏 비교 횟수는 상의와 하의를 합쳐서 세고, 매월 1일에 다시 채워져요.
         </p>
+        {guest ? (
+          <p className="rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+            지금은 비회원이라 등급과 상관없이 핏 비교를 한 달 {GUEST_MONTHLY_COMPARE_LIMIT}회까지 할 수 있어요.{" "}
+            <Link href="/login?next=/mypage/grade" className="font-semibold underline">
+              로그인하면 등급 한도가 적용돼요 ›
+            </Link>
+          </p>
+        ) : null}
         {tier === null ? null : <TierTable current={tier.id} onChange={change} />}
         {notice ? <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</p> : null}
         <p className="text-xs leading-relaxed text-neutral-400">

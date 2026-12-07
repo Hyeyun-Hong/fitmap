@@ -5,6 +5,7 @@ import LogoutRow from "./LogoutRow";
 const ITEMS = [
   { label: "측정 가이드", href: "/settings/guide" },
   { label: "서비스 안내", href: "/settings/about" },
+  { label: "처음 소개 다시 보기", href: "/onboarding" },
   { label: "문의", href: "/settings/contact" },
 ];
 

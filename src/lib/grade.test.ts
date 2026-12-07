@@ -1,7 +1,7 @@
 // 실행: npx tsx --test src/lib/grade.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TIERS, canAddRef, formatLimit, formatPrice, monthKey, remainingCompares, takeCompareSlot, tierById, usageForMonth } from "./grade";
+import { GUEST_MONTHLY_COMPARE_LIMIT, TIERS, canAddRef, tierFor, compareKey, formatLimit, formatPrice, monthKey, remainingCompares, takeCompareSlot, tierById, usageForMonth } from "./grade";
 import type { CompareUsage } from "./grade";
 import type { Category, ReferenceGarment } from "../types/fitmap";
 
@@ -75,6 +75,16 @@ test("이번 달에 이미 비교한 상품은 차감하지 않는다", () => {
   assert.equal(takeCompareSlot(tierById("beginner"), usage, "NEW").ok, false);
 });
 
+test("같은 상품이라도 기준 옷을 바꾸면 새로 차감한다", () => {
+  const t = tierById("beginner");
+  const first = takeCompareSlot(t, { month: "2026-12", productIds: [] }, compareKey("P101", "R1"));
+  const same = takeCompareSlot(t, first.usage, compareKey("P101", "R1"));
+  assert.equal(same.usage.productIds.length, 1);
+  const other = takeCompareSlot(t, same.usage, compareKey("P101", "R2"));
+  assert.equal(other.usage.productIds.length, 2);
+  assert.equal(compareKey("P101"), "P101");
+});
+
 test("월이 바뀌면 사용량이 초기화된다", () => {
   assert.equal(monthKey(new Date(2026, 10, 30, 23, 59)), "2026-11");
   assert.equal(monthKey(new Date(2026, 11, 1, 0, 0)), "2026-12");
@@ -85,4 +95,17 @@ test("월이 바뀌면 사용량이 초기화된다", () => {
   assert.equal(remainingCompares(tierById("beginner"), dec), 10);
   // 깨진 기록도 빈 기록으로
   assert.deepEqual(usageForMonth("oops", "2026-12").productIds, []);
+});
+
+test("비회원은 등급과 상관없이 월 핏 비교 5회", () => {
+  const usage: CompareUsage = { month: "2026-12", productIds: ["P1", "P2", "P3", "P4", "P5"] };
+  for (const t of TIERS) {
+    assert.equal(tierFor(t, false).monthlyCompareLimit, GUEST_MONTHLY_COMPARE_LIMIT);
+    assert.equal(takeCompareSlot(tierFor(t, false), usage, "P6").ok, false);
+    // 이미 비교한 상품은 비회원도 그대로 열린다
+    assert.equal(takeCompareSlot(tierFor(t, false), usage, "P1").ok, true);
+    // 회원은 등급 한도 그대로
+    assert.deepEqual(tierFor(t, true), t);
+  }
+  assert.equal(takeCompareSlot(tierFor(TIERS[0], true), usage, "P6").ok, true);
 });

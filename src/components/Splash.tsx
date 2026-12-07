@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { markSplashSeen } from "@/lib/storage";
+import { hasSeenOnboarding, markSplashSeen } from "@/lib/storage";
 import { getAccount } from "@/lib/auth";
 import { LogoMark } from "./Logo";
 
 /**
  * 세션당 한 번 로고를 보여준다. 이미 본 세션이면 layout.tsx 인라인 스크립트가 그리기 전에 숨긴다.
- * 처음 온 사람(로그인·비회원 선택 전)이 홈으로 들어오면 로고 뒤에 로그인 화면으로 보낸다.
+ * 처음 온 사람(로그인·비회원 선택 전)이 홈으로 들어오면 로고 → 온보딩 3장(처음 한 번) → 로그인 순서로 보낸다.
  */
 export default function Splash() {
   const [gone, setGone] = useState(false);
@@ -19,7 +19,7 @@ export default function Splash() {
     markSplashSeen();
     const t = setTimeout(() => {
       setGone(true);
-      if (pathname === "/") getAccount().then((a) => a === null && router.replace("/login"));
+      if (pathname === "/") getAccount().then((a) => a === null && router.replace(hasSeenOnboarding() ? "/login" : "/onboarding"));
     }, 1500);
     return () => clearTimeout(t);
     // 처음 한 번만

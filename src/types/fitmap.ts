@@ -131,6 +131,8 @@ export interface ReferenceGarment {
   inputMethod: "from_product" | "manual";
   /** "상품에서 불러오기"로 등록했을 때 불러온 상품 ID(Product.id). 직접 입력했거나 이 필드가 생기기 전에 저장한 옷은 없음 */
   sourceProductId?: string;
+  /** 기준 옷 사진(선택). FIT MAP 상품 사진 경로(/images/products/…) 또는 직접 올린 사진(data URL, 이 기기에만 저장) */
+  photo?: string;
   /** 상의·하의 각각 대표 기준 옷 1개 */
   isPrimary: boolean;
   createdAt: string;
@@ -177,6 +179,8 @@ export interface ComparisonResult {
   bySize: SizeComparison[];
   /** 유사도가 가장 높은 사이즈. 계산 불가면 null */
   recommendedSize: string | null;
+  /** 추천 사이즈와 핏 유사도 차이가 PARAMS.closeGap 이내인 다른 사이즈(점수 높은 순). 없으면 빈 배열 */
+  closeSizes: string[];
   warnings: string[];
 }
 

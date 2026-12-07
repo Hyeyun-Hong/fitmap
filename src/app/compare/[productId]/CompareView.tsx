@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { useShownReview } from "@/lib/reviewOverrides";
@@ -9,13 +10,14 @@ import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
+import CloseSizesNote from "@/components/CloseSizesNote";
+import { simLabel } from "@/components/SimilarityBadge";
 import OpinionCard from "@/components/OpinionCard";
-import ReviewCard from "@/components/ReviewCard";
 import CompareGate from "@/components/CompareGate";
 
 export default function CompareView({ product, review: published }: { product: Product; review: ReviewSummary | null }) {
-  // 편집자가 이 기기에 적용한 요약이 있으면 그것을 먼저 보여준다
-  const review = useShownReview(product.id, published);
+  // 리뷰 요약은 상품 상세에서 보여주고, 여기서는 AI 비교 분석의 재료로만 쓴다
+  const { review } = useShownReview(product.id, published);
   const refs = useReferences();
   const sameCat = useMemo(() => (refs ?? []).filter((r) => r.category === product.category), [refs, product.category]);
   const [picked, setPicked] = useState("");
@@ -36,6 +38,10 @@ export default function CompareView({ product, review: published }: { product: P
         <>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <div className="rounded-xl bg-neutral-50 p-3">
+              {reference.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={reference.photo} alt="" className="mb-2 h-16 w-16 rounded-md bg-white object-contain" />
+              ) : null}
               <p className="text-xs text-neutral-400">내 기준 옷</p>
               <p className="mt-1 line-clamp-2 font-semibold">{reference.name}</p>
               <p className="text-xs text-neutral-500">{reference.size ?? ""}</p>
@@ -47,8 +53,17 @@ export default function CompareView({ product, review: published }: { product: P
             </div>
           </div>
 
+          {reference.inputMethod === "manual" ? (
+            <p className="rounded-lg bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+              직접 측정은 오차가 클 수 있어요. 측정 가이드를 확인해 주세요.{" "}
+              <Link href="/settings/guide" className="font-semibold underline">
+                측정 가이드 보기
+              </Link>
+            </p>
+          ) : null}
+
           {/* 주소로 바로 들어와도 "핏 비교하기"를 눌러야 열린다. 사이즈 바꿔 보기는 차감하지 않는다 */}
-          <CompareGate productId={product.id} similarity={best?.similarity ?? null}>
+          <CompareGate productId={product.id} refId={reference.id} similarity={best?.similarity ?? null}>
           {result.bySize.length > 0 ? (
             <section>
               <p className="mb-2 text-xs text-neutral-500">사이즈를 눌러 비교해 보세요</p>
@@ -60,11 +75,12 @@ export default function CompareView({ product, review: published }: { product: P
                     className={`rounded-full border px-3 py-1.5 text-sm ${s.sizeLabel === shownLabel ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}
                   >
                     {s.sizeLabel}
-                    {s.similarity !== null ? <span className="ml-1 text-xs opacity-70">{s.similarity}%</span> : null}
+                    {s.similarity !== null ? <span className="ml-1 text-xs opacity-70">{simLabel(s.similarity)}</span> : null}
                     {s.sizeLabel === result.recommendedSize ? <span className="ml-1 text-xs text-emerald-500">추천</span> : null}
                   </button>
                 ))}
               </div>
+              <CloseSizesNote result={result} className="mt-3" />
             </section>
           ) : null}
 
@@ -81,6 +97,7 @@ export default function CompareView({ product, review: published }: { product: P
                 photo={getOverlayPhoto(product.id)}
                 refSub={reference?.subCategory}
                 refPhoto={reference?.sourceProductId ? getOverlayPhoto(reference.sourceProductId) : null}
+                showZooms
               />
               <div className="rounded-xl bg-white p-3">
                 <p className="mb-3 text-sm font-semibold">부위별 차이</p>
@@ -95,11 +112,10 @@ export default function CompareView({ product, review: published }: { product: P
             </p>
           ))}
 
-          {result.recommendedSize || review ? (
+          {result.recommendedSize ? (
             <section className="space-y-3">
               <h3 className="text-sm font-bold">AI 비교 분석</h3>
-              {result.recommendedSize ? <OpinionCard reference={reference} product={product} result={result} review={review} /> : null}
-              <ReviewCard review={review} />
+              <OpinionCard reference={reference} product={product} result={result} review={review} />
             </section>
           ) : null}
           </CompareGate>
@@ -110,9 +126,11 @@ export default function CompareView({ product, review: published }: { product: P
         </>
       ) : null}
 
-      <a href={product.officialUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-neutral-900 py-4 text-center font-bold text-white">
-        공식 페이지에서 보기
-      </a>
+      <div className="sticky bottom-0 z-20 -mx-5 border-t border-neutral-100 bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <a href={product.officialUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-neutral-900 py-3.5 text-center font-bold text-white">
+          공식 페이지에서 보기
+        </a>
+      </div>
     </div>
   );
 }

@@ -111,18 +111,34 @@ function warpTop(
   const half = (y: number) => (y <= o.yS ? o.S / 2 : lerp(o.S / 2, o.C / 2, (y - o.yS) / (o.yA - o.yS)));
   const dBody = (y: number) => (y <= o.yS ? o.dS : lerp(o.dS, o.dC, (y - o.yS) / (o.yA - o.yS)));
   const stretch = (y: number) => (y <= o.yA ? y : o.yA + ((y - o.yA) * (o.L + o.dL - o.yA)) / Math.max(1, o.L - o.yA));
+  // 몸판·소매를 if로 나누면 경계에서 점이 튀어 꼬리 같은 삐침이 생겨서, 모든 점에 같은 식을 쓰고 소매 몫만 부드럽게 더한다
+  const smooth = (v: number) => {
+    const t = clamp01(v);
+    return t * t * (3 - 2 * t);
+  };
+  // 소매 방향은 양쪽 평균을 좌우 대칭으로 쓴다(한쪽 소매 끝을 밑단 모서리로 잘못 잡으면 그림이 한쪽으로 쏠려서)
+  const unit = (q: Pt2, side: number): Pt2 => {
+    const v: Pt2 = [q[0] - (side * o.S) / 2, q[1] - o.yS];
+    const l = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / l, v[1] / l];
+  };
+  const uR = unit(cuffR, 1);
+  const uL = unit(cuffL, -1);
+  const dirX = (Math.abs(uR[0]) + Math.abs(uL[0])) / 2;
+  const dirY = (uR[1] + uL[1]) / 2;
+  const reach = (Math.hypot(cuffR[0] - o.S / 2, cuffR[1] - o.yS) + Math.hypot(cuffL[0] + o.S / 2, cuffL[1] - o.yS)) / 2 || 1;
   return poly.map(([x, y]) => {
     const side = x >= 0 ? 1 : -1;
-    const h = half(y);
-    if (Math.abs(x) <= h + 1 || y < o.yS - 2) {
-      return [x * ((h + dBody(y) / 2) / h), stretch(y)];
-    }
-    const P: Pt2 = [(side * o.S) / 2, o.yS];
-    const cuff = side > 0 ? cuffR : cuffL;
-    const len = Math.hypot(cuff[0] - P[0], cuff[1] - P[1]) || 1;
-    const dir: Pt2 = [(cuff[0] - P[0]) / len, (cuff[1] - P[1]) / len];
-    const t = clamp01(((x - P[0]) * dir[0] + (y - P[1]) * dir[1]) / len);
-    return [x + (side * o.dS) / 2 + dir[0] * o.dSL * t, y + dir[1] * o.dSL * t];
+    const h = Math.max(1, half(y));
+    // 몸판 폭 차이: 높이별 몸판 반폭 비율로 늘이거나 줄인다(소매 점도 같은 비율로 따라 움직인다)
+    const bx = x * ((h + dBody(y) / 2) / h);
+    const by = stretch(y);
+    // 소매 길이 차이: 몸판 밖으로 나간 정도(0~5cm)와 소매 방향 위치(어깨 끝 → 소매 끝)만큼만 더한다
+    const out = smooth((Math.abs(x) - h) / 5);
+    if (out === 0 || y < o.yS - 2) return [bx, by];
+    const dir: Pt2 = [side * dirX, dirY];
+    const t = clamp01(((x - (side * o.S) / 2) * dir[0] + (y - o.yS) * dir[1]) / reach);
+    return [bx + dir[0] * o.dSL * t * out, by + dir[1] * o.dSL * t * out];
   });
 }
 
@@ -143,7 +159,12 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
     return xs.length ? Math.max(...xs.map(Math.abs)) * 2 : 0;
   };
   return poly.map(([x, y]) => {
-    const span = spanAt(poly, x, y);
+    // 밑단 모서리처럼 그 높이에서 다리 폭이 아주 좁게 잡히면 조금씩 위에서 다시 찾는다(밑단 안쪽 꼬리 방지)
+    let span: [number, number] | null = null;
+    for (const up of [0, 1, 2.5, 4]) {
+      span = spanAt(poly, x, Math.min(y, bottomY - 0.6) - up);
+      if (span && span[1] - span[0] >= 4) break;
+    }
     const legW = span ? span[1] - span[0] : 0;
     const joined = !span || (span[0] < 0 && span[1] > 0) || legW < 4;
     if (y <= R || joined) {
@@ -157,23 +178,6 @@ function warpBottom(poly: Pt2[], o: { R: number; dW: number; dT: number; dH: num
   });
 }
 
-
-/**
- * 상의 사진 윤곽의 소매만 어깨 끝을 축으로 돌린다(기준 옷 사진과 상품 사진의 소매 자세를 맞추려고).
- * 몸판 폭(어깨~가슴) 바깥에 있는 점을 소매로 본다.
- */
-function rotateSleeves(pts: Pt2[], o: { S: number; C: number; yS: number; yA: number; delta: number }): Pt2[] {
-  const half = (y: number) => (y <= o.yS ? o.S / 2 : y >= o.yA ? o.C / 2 : o.S / 2 + ((o.C - o.S) / 2) * ((y - o.yS) / (o.yA - o.yS)));
-  return pts.map(([x, y]) => {
-    if (Math.abs(x) <= half(y) + 1 || y < o.yS - 2) return [x, y];
-    const side = x >= 0 ? 1 : -1;
-    const px = (side * o.S) / 2;
-    const a = side * o.delta;
-    const dx = x - px;
-    const dy = y - o.yS;
-    return [px + dx * Math.cos(a) - dy * Math.sin(a), o.yS + dx * Math.sin(a) + dy * Math.cos(a)];
-  });
-}
 
 const REF_SHAPE_NAME: Record<SubCategory, string> = { tshirt: "티셔츠", shirt: "셔츠", knit: "니트", sweat: "맨투맨·후드", outer: "아우터", denim: "데님", slacks: "슬랙스", cotton: "코튼 팬츠", jogger: "조거 팬츠", etc: "바지" };
 
@@ -244,6 +248,7 @@ export default function FitOverlay({
   photo = null,
   refSub,
   refPhoto = null,
+  showZooms = false,
 }: {
   category: Category;
   /** 옷 종류별 그림(티셔츠·셔츠·니트·데님·슬랙스 …) */
@@ -260,6 +265,8 @@ export default function FitOverlay({
   refSub?: SubCategory;
   /** 기준 옷을 FIT MAP 상품에서 불러왔으면 그 상품 사진(윤곽을 기준 옷 모양으로 쓴다) */
   refPhoto?: OverlayPhoto | null;
+  /** '차이 나는 곳 크게 보기'를 그림 아래에 붙일지(비교 결과 자세히 화면에서만) */
+  showZooms?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const [paper, setPaper] = useState(45);
@@ -323,14 +330,8 @@ export default function FitOverlay({
     if (!ownShape || !refPhoto || (refPhoto.calib.by === "length") !== (category === "top")) return null;
     const pl = place(refPhoto, ref);
     if (!pl) return null;
-    let pts: Pt2[] = refPhoto.outline.map(([px, py]) => [(px - pl.cx) * pl.s, (py - refPhoto.calib.topY) * pl.s]);
-    if (category === "top") {
-      // 기준 옷 사진의 소매 방향을 상품 소매 방향에 맞춰 돌린다
-      const g = rg as TopGeo;
-      const cuff = pts.reduce((b, q) => (q[0] + q[1] > b[0] + b[1] ? q : b));
-      const from = Math.atan2(cuff[1] - g.P[1], cuff[0] - g.P[0]);
-      pts = rotateSleeves(pts, { S: g.S, C: g.C, yS: g.P[1], yA: g.A[1], delta: (poseDeg * Math.PI) / 180 - from });
-    }
+    // 소매를 돌려 자세를 맞추던 처리는 윤곽에 꼬리 같은 삐침을 만들어서 뺐다(평면 사진은 대부분 소매가 아래로 내려와 있다)
+    const pts: Pt2[] = refPhoto.outline.map(([px, py]) => [(px - pl.cx) * pl.s, (py - refPhoto.calib.topY) * pl.s]);
     const path = "M" + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" L") + " Z";
     return { path, pts };
   })();
@@ -638,7 +639,7 @@ export default function FitOverlay({
           </span>
         </div>
       ) : null}
-      {labels && zooms.length ? (
+      {showZooms && labels && zooms.length ? (
         <div className="mt-3">
           <p className="text-xs font-semibold text-neutral-700">차이 나는 곳 크게 보기</p>
           <div className="mt-1.5 space-y-2">
@@ -679,10 +680,10 @@ export default function FitOverlay({
       <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400">
         {pic
           ? ownShape
-            ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸고, 소매 방향은 상품에 맞췄어요. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
+            ? `검은 실선은 상품, 초록 점선 안의 반투명한 종이가 내 기준 옷(트레이싱지)이에요. 기준 옷은 ${refPic ? "불러온 상품 사진 윤곽" : `${REF_SHAPE_NAME[refShapeSub]} 모양`}을 기준 옷 실측에 맞춰 그렸어요${category === "top" && !refPic ? "(소매 방향은 상품에 맞춤)" : ""}. 빗금은 두 옷의 모양 차이 전체(핏 모양 포함)예요. 실측 차이만 보려면 '실측만 보기'를 눌러 주세요.`
             : "검은 실선은 상품, 초록 점선 안의 종이가 내 기준 옷이에요. 상품 모양을 기준 옷 실측에 맞춰 늘이고 줄인 것이라, 빗금은 실측 차이만 보여줘요."
           : "진한 그림은 상품, 초록 점선은 내 기준 옷이에요. 옷 색은 종류를 보여주는 예시예요."}{" "}
-        숫자는 실제 cm 차이예요. 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요.
+        숫자는 실제 cm 차이예요.{showZooms ? " 아래 막대에서 차이 나는 부위를 크게 볼 수 있어요." : ""}
         {approx.length ? (
           <>
             {" "}

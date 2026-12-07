@@ -3,17 +3,20 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
-import ReferenceCard from "./ReferenceCard";
-import { primaryOf, useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import ReferenceSlider from "./ReferenceSlider";
+import { useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
 import { useAccount } from "@/lib/auth";
-import { countRefs, formatPrice, formatUsage } from "@/lib/grade";
+import { countRefs, formatPrice, formatUsage, tierFor, GUEST_MONTHLY_COMPARE_LIMIT } from "@/lib/grade";
 import { CATEGORY_LABEL, getBrand, getProduct } from "@/lib/data";
 import type { Brand, Category, Product } from "@/types/fitmap";
 
 export default function MyPage() {
   const refs = useReferences();
-  const tier = useTier();
+  const savedTier = useTier();
   const auth = useAccount();
+  // 비회원은 등급과 상관없이 월 핏 비교 5회
+  const guest = auth !== undefined && auth?.mode !== "member";
+  const tier = savedTier && tierFor(savedTier, !guest);
   const usage = useCompareUsage();
   const likes = useLikes();
   const brandLikes = useBrandLikes();
@@ -63,6 +66,11 @@ export default function MyPage() {
                     </div>
                   ))}
                 </dl>
+                {guest ? (
+                  <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
+                    비회원은 핏 비교가 한 달 {GUEST_MONTHLY_COMPARE_LIMIT}회예요. 로그인하면 등급 한도({savedTier?.monthlyCompareLimit === null ? "무제한" : `${savedTier?.monthlyCompareLimit}회`})까지 쓸 수 있어요.
+                  </p>
+                ) : null}
                 <Link href="/mypage/grade" className="mt-4 inline-block rounded-full border border-neutral-600 px-3 py-1.5 text-xs text-neutral-200">
                   등급 기준 조회 및 변경 ›
                 </Link>
@@ -87,14 +95,15 @@ export default function MyPage() {
           ) : null}
           <div className="space-y-5">
             {(["top", "bottom"] as Category[]).map((c) => {
-              const primary = primaryOf(refs, c);
-              if (!primary) return null;
+              const list = (refs ?? []).filter((r) => r.category === c);
+              if (list.length === 0) return null;
               return (
                 <div key={c}>
-                  <p className="mb-2 text-xs font-semibold text-neutral-400">{CATEGORY_LABEL[c]}</p>
-                  <ul>
-                    <ReferenceCard r={primary} />
-                  </ul>
+                  <p className="mb-2 text-xs font-semibold text-neutral-400">
+                    {CATEGORY_LABEL[c]}
+                    {list.length > 1 ? <span className="ml-1 font-normal">{list.length}벌 · 옆으로 넘겨 보세요</span> : null}
+                  </p>
+                  <ReferenceSlider list={list} />
                 </div>
               );
             })}

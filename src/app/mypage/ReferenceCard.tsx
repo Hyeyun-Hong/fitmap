@@ -7,14 +7,18 @@ import { partsOf } from "@/lib/fit";
 import type { ReferenceGarment } from "@/types/fitmap";
 
 /**
- * 기준 옷 카드. 마이페이지(대표 옷만)와 기준 옷 전체 화면에서 같이 쓴다.
- * canSetPrimary: 대표가 아닌 옷에 "대표로" 버튼을 보여줄지(전체 화면에서만)
+ * 기준 옷 카드. 마이페이지 기준 옷 슬라이드와 기준 옷 전체 화면에서 같이 쓴다.
+ * canSetPrimary: 대표가 아닌 옷에 "대표로" 버튼을 보여줄지(슬라이드·전체 화면)
  */
 export default function ReferenceCard({ r, canSetPrimary = false }: { r: ReferenceGarment; canSetPrimary?: boolean }) {
   return (
     <li className={`rounded-xl border p-4 ${r.isPrimary ? "border-neutral-900" : "border-neutral-200"}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        {r.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={r.photo} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-neutral-50 object-contain" />
+        ) : null}
+        <div className="min-w-0 flex-1">
           <p className="text-xs text-neutral-500">{[r.brandName, SUB_LABEL[r.subCategory], r.size].filter(Boolean).join(" · ")}</p>
           <p className="font-semibold">{r.name}</p>
         </div>

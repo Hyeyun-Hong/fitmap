@@ -4,7 +4,7 @@
 
 ## 프로젝트 한 줄 요약
 
-남성 사용자가 이미 입어보고 만족한 옷(기준 옷)의 실측을 입력하면, 다른 브랜드 상품의 사이즈별 실측과 비교해 핏 유사도·추천 사이즈·AI 리뷰 요약을 보여주는 모바일 웹서비스. 'AI 실무활용과 스마트비즈니스' 기말 프로젝트, 발표 2026-12-11.
+온라인으로 옷을 자주 사는 2030 사용자가 이미 입어보고 만족한 옷(기준 옷)의 실측을 입력하면, 다른 브랜드 상품의 사이즈별 실측과 비교해 핏 유사도·추천 사이즈·AI 리뷰 요약을 보여주는 모바일 웹서비스. 'AI 실무활용과 스마트비즈니스' 기말 프로젝트, 발표 2026-12-11.
 
 ## 범위
 
@@ -12,9 +12,13 @@
 
 **시간이 남으면**: 비교함, 측정 가이드 그림, 실제 브랜드 프로모션(제휴 확인 후), 등급 기준 확정.
 
-**회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
+**회원**: 회원가입·로그인·로그아웃만 Supabase Auth(무료 플랜)로 실제 동작한다. 비회원은 FIT MAP 상품에서 불러온 옷만 기준 옷으로 등록할 수 있고, 내 옷을 직접 재서 입력하기와 직접 찍은 사진 올리기, 리뷰 쓰기는 회원 기능이다. 비회원의 월 핏 비교는 등급과 상관없이 5회(`grade.ts`의 `GUEST_MONTHLY_COMPARE_LIMIT`), 회원은 등급 한도를 따른다. 계정에는 이메일·닉네임만 둔다. 기준 옷·찜·최근 본 상품은 계정에 저장하지 않고 지금처럼 이 기기 localStorage에 둔다. Supabase 설정이 없으면(로컬·설정 전 미리보기) 시연용 로그인으로 동작한다.
 
-**리뷰 바로 적용**: 편집자가 고친 리뷰 요약은 Supabase `review_overrides` 표(상품 ID → 요약 JSON) 하나에 저장해 모두에게 바로 보여준다. 이 표 말고는 DB를 만들지 않는다. 표 만드는 SQL은 `supabase/review_overrides.sql`.
+**여성 상품**: 성별 필드나 남녀 탭은 두지 않는다. 여성 라인은 별도 브랜드로 넣는다(예: `musinsa-standard-woman` 무신사 스탠다드 우먼). 핏 비교 계산은 성별을 보지 않는다. 여성 상품은 상의와 바지만 넣는다(스커트·원피스는 비교 항목이 달라 넣지 않는다).
+
+**리뷰 바로 적용**: 편집자가 고친 리뷰 요약은 Supabase `review_overrides` 표(상품 ID → 요약 JSON) 하나에 저장해 모두에게 바로 보여준다. 표 만드는 SQL은 `supabase/review_overrides.sql`.
+
+**회원 리뷰**: 회원은 상품 상세 아래 '리뷰 쓰기'로 산 사이즈 · 사이즈 느낌(작아요·정사이즈예요·커요) · 착용 후기를 상품당 한 번 남긴다. Supabase `user_reviews` 표에 저장한다(`supabase/user_reviews.sql`). 사이즈 느낌 개수는 리뷰 요약 막대에 바로 더하고(AI 없이 개수만), 글은 편집자가 `/editor`에서 불러와 AI 요약에 넣고 확인한 뒤 '모두에게 바로 적용'할 때 반영된다(반영된 리뷰는 `included`로 표시해 두 번 세지 않는다). DB는 `review_overrides`와 `user_reviews` 두 표만 쓴다.
 
 **만들지 않는다**: 사용자 데이터 DB(기준 옷·찜을 계정에 저장), 소셜 로그인, 회원 탈퇴·비밀번호 찾기, 크롤링·실시간 수집, 결제, 무신사 할인 탐지·코디 추천 등 이전 기획 기능.
 
@@ -23,7 +27,7 @@
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - 데이터: `data/*.json` 파일 (DB 없음)
 - 기준 옷 · 찜 · 최근 본 상품 저장: 브라우저 localStorage (`src/lib/storage.ts`에서만 접근)
-- AI: Next.js API Route `src/app/api/opinion/route.ts`에서 Claude API 호출
+- AI: Next.js API Route에서 `src/lib/ai.ts`의 `askAI()`로 호출. `ANTHROPIC_API_KEY`가 있으면 Claude(지금 배포에 설정됨). 없거나 Claude 호출이 실패하면 `GEMINI_API_KEY`가 있을 때 구글 Gemini 무료 등급으로 예비 호출(기본 `gemini-3.1-flash-lite`, `GEMINI_MODEL`로 변경)
 - 회원: Supabase Auth(`@supabase/supabase-js`), `src/lib/auth.ts`에서만 접근. 환경변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(브라우저에 노출돼도 되는 공개 키). 세션 토큰은 라이브러리가 localStorage `fitmap.supabase.auth`에 직접 저장한다(storage.ts 규칙의 예외)
 - 배포: GitHub → Vercel 자동 배포
 
@@ -34,14 +38,15 @@ src/
   app/
     layout.tsx                  # 공통 상단 헤더(AppHeader) 포함
     page.tsx                    # 홈: 검색창 · 추천 상품 슬라이드 · 프로모션
+    onboarding/page.tsx         # 온보딩(앱을 처음 쓰는 기기에서만, 설정에서 다시 보기): 소개 4장(같은 M 다른 핏 · 재는 법도 제각각 · 실제 모양으로 겹치기 · 리뷰로 채우기, 넘기기 · 건너뛰기, 이미 회원이면 로그인 링크) → FIT MAP 상품에서 첫 기준 옷 고르기 → 비슷한 상품 보기. 마치면 비회원으로 홈
     login/page.tsx              # 로그인 · 비회원으로 둘러보기
     signup/page.tsx             # 회원가입(닉네임 · 이메일 · 비밀번호)
     search/page.tsx             # 검색
     category/[slug]/page.tsx    # 카테고리별 상품 (top, tshirt, bottom, denim, outer …)
     brands/page.tsx             # 브랜드 전체
     brands/[brandId]/page.tsx   # 브랜드별 상품 목록
-    products/[productId]/page.tsx  # 상품 상세: 핏 비교 · 트레이싱지 겹쳐 보기 · AI 비교 분석
-    compare/[productId]/page.tsx   # 비교 결과(사이즈 바꿔 보기)
+    products/[productId]/page.tsx  # 상품 상세: 핏 비교 · 트레이싱지 겹쳐 보기 · 리뷰 요약(AI 생성 표시) · 리뷰 쓰기
+    compare/[productId]/page.tsx   # 비교 결과(사이즈 바꿔 보기) · AI 비교 분석. 리뷰 요약은 여기 두지 않는다
     mypage/page.tsx             # 마이페이지: 등급 · 기준 옷 목록 · 메뉴(새 기준 옷 등록, 찜, 최근 본 상품, 설정)
     mypage/likes/page.tsx       # 찜
     mypage/recent/page.tsx      # 최근 본 상품
@@ -56,25 +61,30 @@ src/
     api/opinion/route.ts        # AI 종합 의견
     api/reviews/summarize/route.ts  # 편집자용 리뷰 AI 요약(EDITOR_PASSWORD 필요)
     api/reviews/publish/route.ts    # 편집자 요약을 review-summaries.json PR로 올림(GITHUB_TOKEN 필요)
-    api/reviews/apply/route.ts      # 편집자 요약을 모두에게 바로 적용·되돌리기(Supabase, SUPABASE_SECRET_KEY 필요)
+    api/reviews/apply/route.ts      # 편집자 요약을 모두에게 바로 적용·되돌리기(Supabase, SUPABASE_SECRET_KEY 필요). 넣은 회원 리뷰는 반영됨 표시
+    api/reviews/user/route.ts       # 편집자용: 아직 반영 안 된 회원 리뷰 글 불러오기(EDITOR_PASSWORD · SUPABASE_SECRET_KEY 필요)
   components/
     AppHeader.tsx, CategoryDrawer.tsx  # 상단 헤더, 왼쪽 카테고리 메뉴
-    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 온 사람은 이후 /login으로)
+    Logo.tsx, Splash.tsx        # 로고, 세션당 한 번 뜨는 로고 화면(처음 쓰는 기기는 로고 → /onboarding, 써 본 적 있고 로그인·비회원 선택 전이면 → /login)
     ProductCard.tsx             # 상품 카드(슬라이드·목록 공용)
     FitOverlay.tsx              # 트레이싱지 겹쳐 보기(그림만, 계산은 fit.ts)
     GarmentDrawing.tsx          # 실사 느낌 옷 도식(옷 종류별 모양·디테일, 실측 비례)
     FitVerdict.tsx              # 핏 비교 결론: 사이즈 · 유사도 · 한 줄 요약 · 유사도 기준
+    ReviewCard.tsx              # 리뷰 요약('AI 생성' 표시, 더해진 회원 리뷰 수)
+    ReviewWriteSheet.tsx        # 리뷰 쓰기 창(회원만)
     …                           # 그 밖의 공통 UI
   lib/
     fit.ts                      # 실측 비교 계산 (수정 시 테스트 필수)
     useSimilarity.ts            # 상품 목록에 유사도 붙이기(fit.ts 호출)
     grade.ts                    # 마이페이지 등급(시안)
+    ai.ts                       # 서버 전용 AI 호출: Claude 먼저, 실패하거나 키가 없으면 무료 Gemini(예비)
     prompts.ts                  # AI 프롬프트, 고정 문장, AI 리뷰 결과 정리(toReviewSummary)
-    editorAuth.ts               # 편집자 비밀번호 확인(서버 전용)
+    editorAuth.ts               # 편집자 비밀번호 확인, 서버 키 Supabase 연결(서버 전용)
     storage.ts                  # localStorage 접근(비회원 선택 · 시연용 로그인 기록 포함)
     supabase.ts                 # 브라우저용 Supabase 연결(공개 키)
     auth.ts                     # 회원가입·로그인·로그아웃(Supabase), 로그인 상태 useAccount()
-    reviewOverrides.ts          # 바로 적용된 리뷰 요약 읽기, 화면에 보일 요약 useShownReview()
+    reviewOverrides.ts          # 바로 적용된 리뷰 요약 읽기, 화면에 보일 요약 useShownReview()(회원 리뷰 개수 포함)
+    userReviews.ts              # 회원 리뷰 등록, 상품별 사이즈 느낌 개수 읽기(공개 키로는 글을 못 읽는다)
     data.ts                     # JSON 데이터 읽기, 카테고리 주소 정의(CATEGORY_SLUGS)
   types/
     fitmap.ts                   # 공통 타입 (팀 공유)
@@ -100,7 +110,7 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 - 상품 사진은 팀이 공식 상품 페이지에서 모은 사진을 수업 과제 시연용(비상업)으로만 쓴다. 배경을 지운 파일을 `public/images/products/<상품ID>.webp`에 두고 `imageUrl`에 적는다. 출처는 `source.note`와 `overlay-photos.json`의 `note`에 적고(화면에 그대로 표시됨), 사이트는 검색 엔진 비노출(noindex)로 두며, 발표가 끝나면 사진을 지운다.
 - 트레이싱지 사진(`overlay-photos.json`)은 평면(바닥에 펼친 정면) 사진만 쓰고, 배율 맞춤점과 윤곽은 사진에서 계산해 넣는다. 잘라내기가 어색한 사진은 항목을 빼서 도식 그림으로 보여준다.
 - 리뷰 요약은 `data/review-summaries.json` 배열에 상품당 하나씩 넣는다. 리뷰 개수를 모르면 `reviewCount: null`, 리뷰에 언급이 없는 항목은 빈 배열이나 "언급 없음"으로 둔다. 넣은 뒤 `npm run check:data`가 통과해야 PR을 올린다.
-- 편집자는 `/editor`에서 요약을 직접 쓰거나 리뷰를 붙여 넣어 AI 요약을 만들 수 있다. AI 결과는 사람이 읽고 고친 뒤에만 적용한다. '모두에게 바로 적용'은 Supabase 표에 저장돼 바로 모두에게 보이고, '이 기기에서만 미리 보기'는 그 브라우저에서만 보인다. 화면 우선순위는 이 기기 미리 보기 > 바로 적용 > `review-summaries.json`. 발표 뒤 바로 적용된 요약을 남기려면 JSON으로 옮겨 PR로 올린다.
+- 편집자는 `/editor`에서 요약을 직접 쓰거나 리뷰를 붙여 넣어 AI 요약을 만들 수 있다. AI 결과는 사람이 읽고 고친 뒤에만 적용한다. '모두에게 바로 적용'은 Supabase 표에 저장돼 바로 모두에게 보이고, '이 기기에서만 미리 보기'는 그 브라우저에서만 보인다. 화면 우선순위는 이 기기 미리 보기 > 바로 적용 > `review-summaries.json`이고, 그 위에 아직 반영 안 된 회원 리뷰의 사이즈 느낌 개수를 더한다(`withMemberReviews()`). 발표 뒤 바로 적용된 요약을 남기려면 JSON으로 옮겨 PR로 올린다.
 
 ## 계산 규칙 (src/lib/fit.ts)
 
@@ -115,12 +125,16 @@ scripts/check-data.ts           # 데이터 형식 검사(npm run check:data)
 ## AI 규칙
 
 - AI는 계산 결과를 설명만 한다. 숫자를 AI에게 계산시키지 않는다.
-- 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`, 기본 모델 Haiku)로 요약한다. 상품당 1~2원 수준이다.
+- 상품별 리뷰 요약은 `data/review-summaries.json`에 저장된 것을 보여준다. 앱이 리뷰를 수집하지 않는다. 편집자가 붙여 넣은 리뷰만 `/api/reviews/summarize`(`REVIEW_ANALYSIS_PROMPT`)로 요약한다. 무료 Gemini면 0원, Claude Haiku면 상품당 1~2원 수준이다.
 - 사용자 화면의 실시간 호출은 `/api/opinion` 하나뿐이고, 시스템 프롬프트는 `OPINION_SYSTEM_PROMPT`를 쓴다.
 - 편집자 API는 `EDITOR_PASSWORD`가 맞을 때만 동작한다. `SUPABASE_SECRET_KEY`는 서버에서만 쓰고 `NEXT_PUBLIC_`을 붙이지 않는다. `GITHUB_TOKEN`은 이 저장소 Contents·Pull requests 쓰기 권한만 준다.
-- API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
+- 리뷰 요약의 사이즈 딱지(작게 느껴짐·정사이즈·크게 느껴짐·의견 갈림·언급 없음)는 AI가 정하지 않고 `prompts.ts`의 `overallFromRatio()`로 개수에서 계산한다. 한쪽이 60% 이상이면 그쪽, 아니면 의견 갈림, 사이즈 언급이 3개 미만이면 언급 없음.
+- AI 호출은 `src/lib/ai.ts`만 거친다. 무료 Gemini는 보낸 내용이 구글 서비스 개선에 쓰일 수 있으니 이름·이메일 같은 개인 정보를 프롬프트에 넣지 않는다.
+- API 키는 서버에서만 쓴다(`process.env.ANTHROPIC_API_KEY`, `process.env.GEMINI_API_KEY`). 클라이언트 코드, 커밋, 스크린샷에 키가 나오면 안 된다. `.env.local`은 커밋하지 않는다.
 - API 호출이 실패하거나 키가 없으면 `fallbackOpinion()`으로 고정 문장을 보여준다. 화면이 깨지면 안 된다.
 - 리뷰 요약이 없는 상품은 AI 리뷰 영역을 숨기고, 종합 의견은 실측만으로 만든다.
+- 리뷰 요약에는 'AI 생성' 표시를 붙인다. 회원 리뷰 개수만으로 만든 요약에는 붙이지 않는다.
+- 회원 리뷰 글은 편집자가 읽기 전에는 AI에 자동으로 보내지 않는다.
 
 ## 화면·문구 규칙
 
@@ -152,7 +166,7 @@ npm run build                          # 배포 전 빌드 확인
 ## 하지 말 것
 
 - 새 라이브러리 추가 (필요하면 PR 설명에 이유를 쓴다)
-- DB, 크롤러 코드 추가. 인증은 `src/lib/auth.ts`의 Supabase Auth만, DB는 `review_overrides` 표만 쓴다
+- DB, 크롤러 코드 추가. 인증은 `src/lib/auth.ts`의 Supabase Auth만, DB는 `review_overrides`·`user_reviews` 표만 쓴다
 - 브랜드 사이트 이미지를 직접 링크하기. 다운로드한 사진은 데이터 규칙의 '수업 시연용 상품 사진' 예외로만 쓰고 발표 후 지운다
 - 다른 팀원 담당 폴더를 대규모로 고치기 (필요하면 먼저 이야기한다)
 

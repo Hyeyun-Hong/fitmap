@@ -30,6 +30,13 @@ export const TIERS: Tier[] = [
 
 export const DEFAULT_TIER: Tier = TIERS[0];
 
+/** 비회원 월 핏 비교 한도(회). 비회원은 고른 등급과 상관없이 이 횟수까지만 비교한다 */
+export const GUEST_MONTHLY_COMPARE_LIMIT = 5;
+
+/** 회원 여부를 반영한 등급. 비회원이면 월 핏 비교 한도만 GUEST_MONTHLY_COMPARE_LIMIT로 줄인다 */
+export const tierFor = (tier: Tier, member: boolean): Tier =>
+  member ? tier : { ...tier, monthlyCompareLimit: GUEST_MONTHLY_COMPARE_LIMIT };
+
 /** 저장된 값으로 등급 찾기. 없거나 모르는 값(예전 데이터 포함)이면 Fit Beginner */
 export const tierById = (id: unknown): Tier => TIERS.find((t) => t.id === id) ?? DEFAULT_TIER;
 
@@ -58,7 +65,7 @@ export function canAddRef(tier: Tier, refs: ReferenceGarment[], category: Catego
 /** 사용 기록. month(YYYY-MM)가 이번 달과 다르면 지난달 기록이라 0회로 본다 */
 export interface CompareUsage {
   month: string;
-  /** 이번 달에 핏 비교를 연 상품 ID. 같은 상품은 한 번만 센다 */
+  /** 이번 달에 핏 비교를 연 기록(compareKey: 상품 ID + 기준 옷 ID). 같은 상품이라도 기준 옷이 다르면 따로 센다 */
   productIds: string[];
 }
 
@@ -76,7 +83,10 @@ export function usageForMonth(raw: unknown, month: string): CompareUsage {
 export const remainingCompares = (tier: Tier, usage: CompareUsage) =>
   tier.monthlyCompareLimit === null ? null : Math.max(0, tier.monthlyCompareLimit - usage.productIds.length);
 
-export const isCompared = (usage: CompareUsage, productId: string) => usage.productIds.includes(productId);
+/** 비교 기록 키: 같은 상품이라도 기준 옷을 바꾸면 새 비교로 센다 */
+export const compareKey = (productId: string, refId?: string) => (refId ? `${productId}|${refId}` : productId);
+
+export const isCompared = (usage: CompareUsage, key: string) => usage.productIds.includes(key);
 
 /**
  * 핏 비교 1회 사용. 이미 이번 달에 비교한 상품이면 차감 없이 그대로 연다.
