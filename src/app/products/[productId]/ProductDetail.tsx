@@ -13,6 +13,7 @@ import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
+import CloseSizesNote from "@/components/CloseSizesNote";
 import LikeButton from "@/components/LikeButton";
 import RecentTracker from "@/components/RecentTracker";
 import ReviewCard from "@/components/ReviewCard";
@@ -77,6 +78,7 @@ export default function ProductDetail({ product, review: published }: { product:
           <>
             <CompareGate productId={product.id} refId={reference?.id} similarity={best?.similarity ?? null}>
             {best && best.similarity !== null ? <FitVerdict size={best} recommended /> : null}
+            {result ? <CloseSizesNote result={result} /> : null}
             {best ? (
               <FitOverlay
                 category={product.category}

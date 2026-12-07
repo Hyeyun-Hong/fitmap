@@ -81,6 +81,29 @@ export const eunNeun = (word: string) => {
   return (code - 0xac00) % 28 ? "은" : "는";
 };
 
+/** 알파벳·숫자를 읽었을 때 받침이 있으면 true (M=엠, L=엘, 30=삼십 / S=에스, 32=삼십이) */
+const LATIN_BATCHIM = new Set(["L", "M", "N", "R", "0", "1", "3", "6", "7", "8"]);
+
+/** 마지막 글자 받침에 맞춰 이/가를 붙인다. 사이즈 라벨(M, XL, 30, 28(074))도 읽는 소리로 판단한다 */
+export const iGa = (word: string) => {
+  const w = word.replace(/\([^)]*\)\s*$/, "").trim() || word;
+  const last = w.charAt(w.length - 1);
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? "이" : "가";
+  if (/[A-Za-z0-9]/.test(last)) return LATIN_BATCHIM.has(last.toUpperCase()) ? "이" : "가";
+  return "이(가)";
+};
+
+/**
+ * 추천 사이즈와 점수가 가까운 사이즈가 있을 때 안내: "M·L 모두 비슷해요 (M이 조금 더 가까워요)"
+ * 어떤 사이즈를 넣을지는 fit.ts의 closeSizes가 정한다.
+ */
+export function closeSizesText(result: ComparisonResult): string | null {
+  if (!result.recommendedSize || result.closeSizes.length === 0) return null;
+  const rec = result.recommendedSize;
+  return `${[rec, ...result.closeSizes].join("·")} 모두 비슷해요 (${rec}${iGa(rec)} 조금 더 가까워요)`;
+}
+
 /** 유사도가 이보다 낮으면 "가장 비슷한 사이즈"라고만 말한다 */
 const LOW_SIMILARITY = 50;
 

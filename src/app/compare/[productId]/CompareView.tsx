@@ -9,6 +9,7 @@ import RefPicker from "@/components/RefPicker";
 import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
+import CloseSizesNote from "@/components/CloseSizesNote";
 import OpinionCard from "@/components/OpinionCard";
 import CompareGate from "@/components/CompareGate";
 
@@ -68,6 +69,7 @@ export default function CompareView({ product, review: published }: { product: P
                   </button>
                 ))}
               </div>
+              <CloseSizesNote result={result} className="mt-3" />
             </section>
           ) : null}
 
