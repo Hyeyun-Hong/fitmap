@@ -3,7 +3,7 @@
 // OPINION_SYSTEM_PROMPT: 개인 맞춤 종합 의견 (/api/opinion에서 실시간 호출)
 
 import { AiOpinion, ComparisonResult, Product, ReferenceGarment, ReviewSummary } from "../types/fitmap";
-import { describeDiff } from "./fit";
+import { PARAMS, describeDiff, similarityGrade } from "./fit";
 
 export const REVIEW_ANALYSIS_PROMPT = `아래는 [브랜드] [상품명]의 구매 리뷰다. 리뷰에 적힌 내용만 근거로 JSON으로 정리해라.
 규칙:
@@ -40,7 +40,9 @@ export const OPINION_SYSTEM_PROMPT = `너는 의류 핏 비교 서비스 FIT MAP
 
 규칙:
 - 숫자는 입력값만 쓴다. 새 수치를 만들거나 계산하지 않는다.
-- 차이 해석은 입력에 주어진 문구(거의 같음 / 약간 큼 / 큼 등)를 따른다.
+- 차이 해석은 입력에 주어진 문구(거의 같음 (오차 범위) / 약간 큼 / 큼 등)를 따른다. "오차 범위"는 측정 오차 안이라 사실상 같다는 뜻이다.
+- 유사도 등급(grade: 매우 비슷 / 비슷 / 차이 있음)은 입력값을 그대로 쓴다.
+- closeSizes가 비어 있지 않으면 추천 사이즈와 그 사이즈들이 모두 비슷하다고 알리고, 추천 사이즈가 조금 더 가깝다고 쓴다.
 - 비교 불가 항목은 "비교 불가"라고만 쓰고 추정하지 않는다.
 - 리뷰 분석이 없으면 실측 근거로만 쓴다. confidence가 "낮음"이면 "리뷰가 적어 참고 수준"이라고 밝힌다.
 - 실측과 리뷰가 엇갈리면 둘 다 제시하고 단정하지 않는다.
@@ -64,6 +66,8 @@ export function buildOpinionInput(
       product: { brand: product.brandName, name: product.name },
       recommendedSize: result.recommendedSize,
       similarity: rec?.similarity ?? null,
+      grade: similarityGrade(rec?.similarity),
+      closeSizes: result.closeSizes,
       diffs: (rec?.diffs ?? []).map((d) => ({ part: d.label, diffCm: d.diff, meaning: describeDiff(d) })),
       warnings: result.warnings,
       review,
@@ -104,9 +108,6 @@ export function closeSizesText(result: ComparisonResult): string | null {
   return `${[rec, ...result.closeSizes].join("·")} 모두 비슷해요 (${rec}${iGa(rec)} 조금 더 가까워요)`;
 }
 
-/** 유사도가 이보다 낮으면 "가장 비슷한 사이즈"라고만 말한다 */
-const LOW_SIMILARITY = 50;
-
 /** API 키가 없거나 호출이 실패했을 때 계산 결과만으로 만드는 종합 의견 */
 export function fallbackOpinion(result: ComparisonResult): AiOpinion {
   const rec = result.bySize.find((s) => s.sizeLabel === result.recommendedSize);
@@ -134,13 +135,16 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
   const unknown = rec.diffs.filter((d) => d.diff === null).map((d) => d.label);
   const unknownText = unknown.length ? ` ${unknown.join(", ")}${eunNeun(unknown.at(-1) as string)} 비교하지 못했어요.` : "";
 
-  const low = rec.similarity < LOW_SIMILARITY;
+  // 등급이 "차이 있음"이면 "가장 비슷한 사이즈"라고만 말한다
+  const low = similarityGrade(rec.similarity) === "차이 있음";
   const lead = low
     ? `어느 사이즈도 기준 옷과 차이가 큰 편이에요. 그중 ${rec.sizeLabel} 사이즈가 가장 비슷해요.`
     : `${rec.sizeLabel} 사이즈가 기준 옷과 가장 비슷해요.`;
-  const body = differ.length === 0 ? " 비교한 항목은 모두 1cm 이내로 거의 같아요." : ` 기준 옷보다 ${phrase}.`;
+  const close = closeSizesText(result);
+  const closeText = close ? ` ${close}.` : "";
+  const body = differ.length === 0 ? ` 비교한 항목은 모두 측정 오차(${PARAMS.errorMargin}cm) 안이라 거의 같아요.` : ` 기준 옷보다 ${phrase}.`;
 
-  // 차이가 가장 큰 부위를 짚어 준다(3cm 초과일 때만)
+  // 차이가 가장 큰 부위를 짚어 준다("큼" 상태, 즉 오차 + 사이즈 한 칸을 넘을 때만)
   const biggest = [...differ].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0];
   const caution =
     result.warnings[0] ??
@@ -152,7 +156,7 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
 
   return {
     headline: low ? `가장 비슷한 사이즈 ${rec.sizeLabel}` : `${rec.sizeLabel} 사이즈 유사도 ${rec.similarity}%`,
-    opinion: lead + body + unknownText,
+    opinion: lead + closeText + body + unknownText,
     recommendedSize: rec.sizeLabel,
     caution,
     fallback: true,
@@ -160,7 +164,7 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
 }
 
 /** 유사도 숫자 아래에 붙이는 계산 기준 한 줄(자세한 설명은 서비스 안내) */
-export const SIMILARITY_ONE_LINER = "같은 부위끼리 cm 차이를 점수로 바꾸고, 핏에 중요한 부위일수록 크게 반영한 평균이에요.";
+export const SIMILARITY_ONE_LINER = "같은 부위끼리 cm 차이를 점수로 바꾸고(측정 오차 안은 약하게 감점), 핏에 중요한 부위일수록 크게 반영한 평균이에요.";
 
 const SHORT: Record<string, string> = {
   shoulder: "어깨",
