@@ -2923,5 +2923,642 @@
    "description": "무신사·공식몰 상품 리뷰를 팀이 읽고 정리한 내용",
    "collectedAt": "2026-12-01"
   }
+ },
+ {
+  "productId": "P218",
+  "reviewCount": null,
+  "oneLine": "156cm 여성이 2사이즈를 입으면 골반 중간까지 오는 크롭 기장에 적당히 여유 있는 핏이에요. 색은 아이보리보다 생화이트에 가깝고 원단은 탄탄해요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "156cm 여성 기준 2사이즈가 골반 중간까지 오는 크롭 기장"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "원단이 탄탄하고 두께가 적당함"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P219",
+  "reviewCount": null,
+  "oneLine": "총장은 정사이즈예요. 팔이 길게 느껴질 수 있지만 소매 시보리가 탄탄해서 보완된다는 후기예요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "정사이즈"
+    },
+    {
+     "part": "소매",
+     "note": "팔이 길게 느껴질 수 있음(시보리로 보완)"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P220",
+  "reviewCount": null,
+  "oneLine": "크롭 기장이라 코디 포인트로 입기 좋고, 큰 단추와 목을 감싸는 넥라인이 특징이라는 후기예요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "크롭 기장"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P221",
+  "reviewCount": null,
+  "oneLine": "여성은 딱 맞게 입으려면 W, 넉넉하게 입으려면 M을 추천해요. 남성이 M을 골랐는데도 작아서 놀랐다는 후기가 있어요. 얇은데 따뜻한 편이에요.",
+  "sizeFit": {
+   "overall": "작게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "얇은 두께에 비해 따뜻함"
+   ],
+   "cons": []
+  },
+  "cautions": [
+   "남성은 Men 사이즈도 작게 느낄 수 있음"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P222",
+  "reviewCount": null,
+  "oneLine": "딱 맞고 핏이 예쁘다는 후기예요. 딱 맞게 입으려면 W, 여유 있게 입으려면 M을 추천하고, 원단이 얇아 간절기에 입기 좋아요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": [
+    "원단이 조금 얇음"
+   ]
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P223",
+  "reviewCount": null,
+  "oneLine": "재질이 탄탄하고 스터드·자수 디테일이 좋다는 평이에요. 다만 크고 기장이 많이 길어서 허리와 밑단 스트링을 조여 입는다는 후기가 많아요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "기장이 많이 김"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "재질이 탄탄하고 마감이 좋음"
+   ],
+   "cons": []
+  },
+  "cautions": [
+   "기장이 길어 키가 작으면 스트링을 조여 입어야 함"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P224",
+  "reviewCount": null,
+  "oneLine": "기장이 매우 길고 허리도 커서 스트링을 조이고 벨트를 함께 하는 게 좋다는 후기예요. 하이웨이스트와 로우웨이스트 모두 가능해요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "매우 김"
+    },
+    {
+     "part": "허리",
+     "note": "커서 벨트 필요"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [
+   "기장이 길어 160cm대 초반은 핀이나 스트링으로 고정"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P225",
+  "reviewCount": null,
+  "oneLine": "기장이 아주 길어 스트링을 다 조이거나 핀으로 밑단을 잡아 입는다는 후기예요. 허리와 밑단을 조절할 수 있고 색이 예쁘다는 평이 많아요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "아주 김"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "색감이 예쁨"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P226",
+  "reviewCount": null,
+  "oneLine": "골반에 걸쳐지는 핏이고 밑위는 짧은 편이에요. 2사이즈도 괜찮지만 크게 새깅하려면 3사이즈를 고민했다는 후기가 있어요. 재질이 탄탄해요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "밑위",
+     "note": "짧은 편"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "재질이 탄탄함"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P227",
+  "reviewCount": null,
+  "oneLine": "기장이 매우 길어 발목 끈을 조여야 바닥에 닿지 않는다는 후기예요. 통은 적당한 일자 핏이고 코튼 원단이 탄탄하게 모양을 잡아줘요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "매우 김"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "탄탄한 코튼 소재"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P228",
+  "reviewCount": null,
+  "oneLine": "160cm 이하 여성이 M을 입어도 기장이 적당하고 품이 넉넉하다는 후기예요. 172cm 남성에게도 여유 있게 맞아 남녀 모두 입기 좋다는 평이에요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "가슴",
+     "note": "품이 넉넉함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P229",
+  "reviewCount": null,
+  "oneLine": "몸통과 팔이 커서 박시하게 떨어지고, 한 사이즈 작게 사라는 후기가 있어요. 165cm 기준 기장은 적당하고 생각보다 따뜻해요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "가슴",
+     "note": "몸통이 큼"
+    },
+    {
+     "part": "소매",
+     "note": "팔 부분이 특히 큼"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "생각보다 따뜻함"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P230",
+  "reviewCount": null,
+  "oneLine": "프리사이즈인데 엉덩이를 덮는 기장에 품도 알맞다는 후기예요. 생각보다 얇아 초겨울까지 입기 좋아요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "엉덩이~허벅지 위를 덮는 기장"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": [
+    "생각보다 얇음"
+   ]
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P231",
+  "reviewCount": null,
+  "oneLine": "70kg까지 M이 잘 맞았다는 후기예요. 크롭 기장에 어깨가 각진 편이고, 가볍고 따뜻해요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "크롭으로 짧은 편"
+    },
+    {
+     "part": "어깨",
+     "note": "직각으로 각진 핏"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "가볍고 따뜻함"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P232",
+  "reviewCount": null,
+  "oneLine": "키·몸무게별 권장 사이즈대로 사면 잘 맞는다는 후기예요. 어깨가 각지지 않고 자연스럽게 떨어지고, 밑단 스트링으로 핏을 잡을 수 있어요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "어깨",
+     "note": "자연스럽게 떨어짐"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P233",
+  "reviewCount": null,
+  "oneLine": "사이즈가 커서 한 치수 작게 사라는 후기가 많아요. 허리 밴딩이 느슨해 끈을 꼭 묶어야 한다는 의견이 있어요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "허리",
+     "note": "밴딩이 느슨함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P234",
+  "reviewCount": null,
+  "oneLine": "적당히 넉넉한 핏이라는 후기와 함께, 세탁 후 많이 줄었다는 후기가 있어요. 기장은 길다는 의견과 짧다는 의견이 갈려요.",
+  "sizeFit": {
+   "overall": "의견 갈림",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "길다·짧다 의견이 갈림"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [
+   "세탁 후 줄어들었다는 후기가 있음"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P235",
+  "reviewCount": null,
+  "oneLine": "생각보다 크다는 후기가 많아 한 사이즈 작게 사도 된다는 의견이 있어요. 밑단을 조일 수 있어요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P236",
+  "reviewCount": null,
+  "oneLine": "기장이 길고 허리가 커서 벨트를 함께 한다는 후기예요. 와이드보다 일자에 가까운 핏이고, 사이즈표보다 크게 느껴진다는 의견이 있어요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "허리",
+     "note": "큰 편"
+    },
+    {
+     "part": "기장",
+     "note": "긴 편"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
+ },
+ {
+  "productId": "P237",
+  "reviewCount": null,
+  "oneLine": "기장이 길고 허리가 넉넉해서, 다리 길이에 맞춰 입고 허리끈으로 조이면 된다는 후기예요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "허리",
+     "note": "넉넉함"
+    },
+    {
+     "part": "기장",
+     "note": "긴 편"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-07"
+  }
  }
 ]

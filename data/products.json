@@ -7580,5 +7580,1060 @@
       "checkedAt": null,
       "note": "팀 데이터 시트(2026-12-01 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
     }
+  },
+  {
+    "id": "P218",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "홀스 래빗 후드집업 (화이트)",
+    "category": "top",
+    "subCategory": "sweat",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=855&cate_no=45&display_group=1",
+    "price": {
+      "regular": 158000,
+      "sale": null
+    },
+    "colors": [
+      "화이트"
+    ],
+    "sizeOptions": [
+      "1",
+      "2",
+      "3"
+    ],
+    "material": "Cotton 60% Poly 40%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 53.5,
+          "shoulder": 49.0,
+          "chest": 50.5,
+          "sleeve": 58.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 57.0,
+          "shoulder": 52.0,
+          "chest": 52.5,
+          "sleeve": 61.0
+        }
+      },
+      {
+        "label": "3",
+        "measurements": {
+          "length": 57.6,
+          "shoulder": 55.0,
+          "chest": 52.5,
+          "sleeve": 63.0
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P218.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=855&cate_no=45&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P219",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "마루는 강쥐X탄산 와앙 마루 퍼 후드집업 (백멜란지)",
+    "category": "top",
+    "subCategory": "sweat",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=962&cate_no=45&display_group=1",
+    "price": {
+      "regular": 198000,
+      "sale": null
+    },
+    "colors": [
+      "백멜란지"
+    ],
+    "sizeOptions": [
+      "1",
+      "2"
+    ],
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 55.5,
+          "shoulder": 49.0,
+          "chest": 50.5,
+          "sleeve": 58.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 59.5,
+          "shoulder": 52.0,
+          "chest": 52.5,
+          "sleeve": 61.0
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P219.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=962&cate_no=45&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P220",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "빅버튼 하이넥 자켓 (블랙)",
+    "category": "top",
+    "subCategory": "outer",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=454&cate_no=45&display_group=1",
+    "price": {
+      "regular": 199000,
+      "sale": null
+    },
+    "colors": [
+      "블랙"
+    ],
+    "sizeOptions": [
+      "OS"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "OS",
+        "measurements": {
+          "length": 53.0,
+          "shoulder": 48.0,
+          "chest": 50.0,
+          "sleeve": 59.0
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P220.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=454&cate_no=45&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P221",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "아일렛 스몰로고 후드집업 (스트라이프 그레이)",
+    "category": "top",
+    "subCategory": "sweat",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=321&cate_no=45&display_group=1",
+    "price": {
+      "regular": 158000,
+      "sale": null
+    },
+    "colors": [
+      "스트라이프 그레이"
+    ],
+    "sizeOptions": [
+      "Women",
+      "Men"
+    ],
+    "material": "Polyester 80%Acrylic 15%Spandex 5%",
+    "sizes": [
+      {
+        "label": "Women",
+        "measurements": {
+          "length": 55.0,
+          "shoulder": 49.0,
+          "chest": 50.0,
+          "sleeve": 58.0
+        }
+      },
+      {
+        "label": "Men",
+        "measurements": {
+          "length": 59.0,
+          "shoulder": 52.0,
+          "chest": 52.0,
+          "sleeve": 61.0
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P221.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=321&cate_no=45&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P222",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "링거 후드집업 (카키)",
+    "category": "top",
+    "subCategory": "sweat",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=225&cate_no=45&display_group=1",
+    "price": {
+      "regular": 158000,
+      "sale": null
+    },
+    "colors": [
+      "카키"
+    ],
+    "sizeOptions": [
+      "Women",
+      "Men"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "Women",
+        "measurements": {
+          "length": 55.5,
+          "shoulder": 49.0,
+          "chest": 50.5,
+          "sleeve": 58.0
+        }
+      },
+      {
+        "label": "Men",
+        "measurements": {
+          "length": 59.5,
+          "shoulder": 52.0,
+          "chest": 52.5,
+          "sleeve": 61.0
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P222.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=225&cate_no=45&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P223",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "코튼 와이드 스터드 팬츠 (스트라이프 차콜)",
+    "category": "bottom",
+    "subCategory": "cotton",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=236&cate_no=47&display_group=1",
+    "price": {
+      "regular": 198000,
+      "sale": null
+    },
+    "colors": [
+      "스트라이프 차콜"
+    ],
+    "sizeOptions": [
+      "1",
+      "2"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 116.5,
+          "waist": 38.5,
+          "thigh": 32.0,
+          "hem": 31.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 118.0,
+          "waist": 41.0,
+          "thigh": 34.0,
+          "hem": 33.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P223.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=236&cate_no=47&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P224",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "스타 아플리케 팬츠 (블랙)",
+    "category": "bottom",
+    "subCategory": "cotton",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=100&cate_no=47&display_group=1",
+    "price": {
+      "regular": 187000,
+      "sale": null
+    },
+    "colors": [
+      "블랙"
+    ],
+    "sizeOptions": [
+      "1",
+      "2"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 116.5,
+          "waist": 38.5,
+          "thigh": 32.0,
+          "hem": 31.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 118.0,
+          "waist": 41.0,
+          "thigh": 34.0,
+          "hem": 33.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P224.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=100&cate_no=47&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P225",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "코튼 와이드 스터드 팬츠 (스트라이프 버건디)",
+    "category": "bottom",
+    "subCategory": "cotton",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=237&cate_no=47&display_group=1",
+    "price": {
+      "regular": 198000,
+      "sale": null
+    },
+    "colors": [
+      "스트라이프 버건디"
+    ],
+    "sizeOptions": [
+      "1",
+      "2"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 116.5,
+          "waist": 38.5,
+          "thigh": 32.0,
+          "hem": 31.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 118.0,
+          "waist": 41.0,
+          "thigh": 34.0,
+          "hem": 33.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P225.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=237&cate_no=47&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P226",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "설라노X탄산 드롭 백포켓 레더팬츠",
+    "category": "bottom",
+    "subCategory": "etc",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=379&cate_no=47&display_group=1",
+    "price": {
+      "regular": 198000,
+      "sale": null
+    },
+    "colors": [],
+    "sizeOptions": [
+      "1",
+      "2",
+      "3"
+    ],
+    "material": "Polyurethane 50%Rayon 50%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 100.0,
+          "waist": 39.0,
+          "thigh": 32.0,
+          "hem": 25.5
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 103.0,
+          "waist": 43.0,
+          "thigh": 36.0,
+          "hem": 29.5
+        }
+      },
+      {
+        "label": "3",
+        "measurements": {
+          "length": 107.0,
+          "waist": 44.0,
+          "thigh": 37.0,
+          "hem": 30.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P226.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=379&cate_no=47&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P227",
+    "brandId": "tansanmagnesium",
+    "brandName": "탄산마그네슘",
+    "name": "코튼 와이드 스타 스터드 팬츠 (베이지)",
+    "category": "bottom",
+    "subCategory": "cotton",
+    "officialUrl": "https://tansanmagnesium.kr/product/detail.html?product_no=339&cate_no=47&display_group=1",
+    "price": {
+      "regular": 187000,
+      "sale": null
+    },
+    "colors": [
+      "베이지"
+    ],
+    "sizeOptions": [
+      "1",
+      "2"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "1",
+        "measurements": {
+          "length": 116.5,
+          "waist": 38.5,
+          "thigh": 32.0,
+          "hem": 31.0
+        }
+      },
+      {
+        "label": "2",
+        "measurements": {
+          "length": 118.0,
+          "waist": 41.0,
+          "thigh": 34.0,
+          "hem": 33.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P227.webp",
+    "source": {
+      "url": "https://tansanmagnesium.kr/product/detail.html?product_no=339&cate_no=47&display_group=1",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P228",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "(우먼) 스퀘어 로고 데미지 후드 집업_오트밀",
+    "category": "top",
+    "subCategory": "sweat",
+    "officialUrl": "https://code-graphy.com/shop_view/?idx=3109",
+    "price": {
+      "regular": 99000,
+      "sale": null
+    },
+    "colors": [
+      "오트밀"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "Cotton 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 62.0,
+          "chest": 55.0,
+          "sleeve": 58.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 64.0,
+          "chest": 57.5,
+          "sleeve": 59.5
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 66.0,
+          "chest": 60.0,
+          "sleeve": 61.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P228.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop_view/?idx=3109",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P229",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "피쉬테일 후드 롱파카-카키",
+    "category": "top",
+    "subCategory": "outer",
+    "officialUrl": "https://code-graphy.com/shop/?idx=2781",
+    "price": {
+      "regular": 159000,
+      "sale": null
+    },
+    "colors": [
+      "카키"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "겉감: 폴리에스터 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 101.0,
+          "chest": 68.0,
+          "sleeve": 88.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 103.0,
+          "chest": 70.5,
+          "sleeve": 90.5
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 105.0,
+          "chest": 73.0,
+          "sleeve": 93.0
+        }
+      }
+    ],
+    "measurementBasis": {
+      "sleeve": "center_back"
+    },
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P229.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop/?idx=2781",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값, 소매는 화장(등 중심~소매 끝) 기준 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P230",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "(우먼) 패디드 체크 배색 후드 파카-다크 브라운",
+    "category": "top",
+    "subCategory": "outer",
+    "officialUrl": "https://code-graphy.com/shop/?idx=2790",
+    "price": {
+      "regular": 189000,
+      "sale": null
+    },
+    "colors": [
+      "다크 브라운"
+    ],
+    "sizeOptions": [
+      "Free"
+    ],
+    "material": "겉감: 면 73%, 나일론 27% / 후드: 폴리에스터 77%, 면 18%, 폴리우레탄 5%",
+    "sizes": [
+      {
+        "label": "Free",
+        "measurements": {
+          "length": 77.0,
+          "chest": 65.5,
+          "sleeve": 60.5
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P230.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop/?idx=2790",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P231",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "(우먼) RDS 에센셜 숏다운 점퍼_브라운",
+    "category": "top",
+    "subCategory": "outer",
+    "officialUrl": "https://code-graphy.com/shop_view/?idx=3190",
+    "price": {
+      "regular": 219000,
+      "sale": null
+    },
+    "colors": [
+      "브라운"
+    ],
+    "sizeOptions": [
+      "S",
+      "M"
+    ],
+    "material": "겉감: 나일론 100% / 충전재: 오리솜털 80%, 깃털 20%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 53.5,
+          "chest": 57.0,
+          "sleeve": 61.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 55.5,
+          "chest": 59.6,
+          "sleeve": 62.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P231.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop_view/?idx=3190",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P232",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "레글런 경량 후드 패딩-메탈 그레이",
+    "category": "top",
+    "subCategory": "outer",
+    "officialUrl": "https://code-graphy.com/shop/?idx=2762",
+    "price": {
+      "regular": 154000,
+      "sale": null
+    },
+    "colors": [
+      "메탈 그레이"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "겉감 : 나일론 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 64.0,
+          "chest": 57.0,
+          "sleeve": 86.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 66.0,
+          "chest": 59.5,
+          "sleeve": 88.5
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 68.0,
+          "chest": 62.0,
+          "sleeve": 91.0
+        }
+      }
+    ],
+    "measurementBasis": {
+      "sleeve": "center_back"
+    },
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P232.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop/?idx=2762",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값, 소매는 화장(등 중심~소매 끝) 기준 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P233",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "CGP 아치 로고 트레이닝 팬츠_라이트그레이",
+    "category": "bottom",
+    "subCategory": "jogger",
+    "officialUrl": "https://code-graphy.com/shop_view/?idx=3204",
+    "price": {
+      "regular": 59000,
+      "sale": null
+    },
+    "colors": [
+      "라이트그레이"
+    ],
+    "sizeOptions": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "면 100%",
+    "sizes": [
+      {
+        "label": "XS",
+        "measurements": {
+          "length": 100.0,
+          "waist": 30.5,
+          "thigh": 32.6,
+          "rise": 31.0,
+          "hem": 22.5
+        }
+      },
+      {
+        "label": "S",
+        "measurements": {
+          "length": 102.0,
+          "waist": 33.0,
+          "thigh": 33.9,
+          "rise": 32.0,
+          "hem": 23.5
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 104.0,
+          "waist": 35.5,
+          "thigh": 35.2,
+          "rise": 33.0,
+          "hem": 24.5
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 106.0,
+          "waist": 38.0,
+          "thigh": 36.5,
+          "rise": 34.0,
+          "hem": 25.5
+        }
+      }
+    ],
+    "measurementStatus": "full",
+    "imageUrl": "/images/products/P233.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop_view/?idx=3204",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P234",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "카펜터 트레이닝 팬츠_카키",
+    "category": "bottom",
+    "subCategory": "jogger",
+    "officialUrl": "https://code-graphy.com/shop_view/?idx=2980",
+    "price": {
+      "regular": 59000,
+      "sale": null
+    },
+    "colors": [
+      "카키"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "면 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 102.0,
+          "waist": 33.0,
+          "thigh": 35.0,
+          "rise": 32.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 104.0,
+          "waist": 35.5,
+          "thigh": 36.25,
+          "rise": 33.0
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 106.0,
+          "waist": 38.0,
+          "thigh": 37.5,
+          "rise": 34.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P234.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop_view/?idx=2980",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P235",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "플리스 커브드 팬츠-퍼플",
+    "category": "bottom",
+    "subCategory": "jogger",
+    "officialUrl": "https://code-graphy.com/shop/?idx=2747",
+    "price": {
+      "regular": 59000,
+      "sale": null
+    },
+    "colors": [
+      "퍼플"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "면 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 104.0,
+          "waist": 35.0,
+          "thigh": 35.4,
+          "rise": 22.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 106.0,
+          "waist": 37.5,
+          "thigh": 36.7,
+          "rise": 23.0
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 108.0,
+          "waist": 40.0,
+          "thigh": 38.0,
+          "rise": 24.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P235.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop/?idx=2747",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P236",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "체크 배색 카고 팬츠-블랙",
+    "category": "bottom",
+    "subCategory": "cotton",
+    "officialUrl": "https://code-graphy.com/shop/?idx=2708",
+    "price": {
+      "regular": 94000,
+      "sale": null
+    },
+    "colors": [
+      "블랙"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L"
+    ],
+    "material": "면 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 104.0,
+          "waist": 37.0,
+          "thigh": 32.4,
+          "rise": 30.0
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 106.0,
+          "waist": 39.5,
+          "thigh": 33.7,
+          "rise": 31.0
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 108.0,
+          "waist": 42.0,
+          "thigh": 35.0,
+          "rise": 32.0
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P236.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop/?idx=2708",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
+  },
+  {
+    "id": "P237",
+    "brandId": "codegraphy",
+    "brandName": "코드그라피",
+    "name": "나일론 카고 파라슈트 팬츠-블랙",
+    "category": "bottom",
+    "subCategory": "etc",
+    "officialUrl": "https://code-graphy.com/shop_view/?idx=3139",
+    "price": {
+      "regular": 59000,
+      "sale": null
+    },
+    "colors": [
+      "블랙"
+    ],
+    "sizeOptions": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "material": "나일론 100%",
+    "sizes": [
+      {
+        "label": "S",
+        "measurements": {
+          "length": 103.0,
+          "waist": 37.0,
+          "thigh": 36.5,
+          "rise": 30.5
+        }
+      },
+      {
+        "label": "M",
+        "measurements": {
+          "length": 105.0,
+          "waist": 39.5,
+          "thigh": 37.75,
+          "rise": 31.5
+        }
+      },
+      {
+        "label": "L",
+        "measurements": {
+          "length": 107.0,
+          "waist": 41.0,
+          "thigh": 39.0,
+          "rise": 32.5
+        }
+      },
+      {
+        "label": "XL",
+        "measurements": {
+          "length": 109.0,
+          "waist": 43.5,
+          "thigh": 40.25,
+          "rise": 33.5
+        }
+      }
+    ],
+    "measurementStatus": "partial",
+    "imageUrl": "/images/products/P237.webp",
+    "source": {
+      "url": "https://code-graphy.com/shop_view/?idx=3139",
+      "checkedAt": null,
+      "note": "팀 데이터 시트(2026-12-07 공유) 기준. 실측은 단면·총장 기준으로 적힌 값 · 상품 사진: 공식 상품 페이지 사진(수업 과제 시연용, 발표 후 삭제)"
+    }
   }
 ]

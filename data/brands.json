@@ -140,5 +140,27 @@
       "bottom"
     ],
     "officialUrl": "https://wkndrs.com/"
+  },
+  {
+    "id": "codegraphy",
+    "name": "코드그라피",
+    "nameEn": "CODEGRAPHY",
+    "initials": "CG",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://code-graphy.com/"
+  },
+  {
+    "id": "tansanmagnesium",
+    "name": "탄산마그네슘",
+    "nameEn": "TANSAN MAGNESIUM",
+    "initials": "TM",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://tansanmagnesium.kr/"
   }
 ]
