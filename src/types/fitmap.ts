@@ -179,6 +179,8 @@ export interface ComparisonResult {
   bySize: SizeComparison[];
   /** 유사도가 가장 높은 사이즈. 계산 불가면 null */
   recommendedSize: string | null;
+  /** 추천 사이즈와 핏 유사도 차이가 PARAMS.closeGap 이내인 다른 사이즈(점수 높은 순). 없으면 빈 배열 */
+  closeSizes: string[];
   warnings: string[];
 }
 
