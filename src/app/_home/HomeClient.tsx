@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { products } from "@/lib/data";
 import { useMinSimilarity } from "@/lib/storage";
 import { bySimilarity, useScored, type Scored } from "@/lib/useSimilarity";
-import { simText } from "@/components/SimilarityBadge";
+import { simLabel, simText } from "@/components/SimilarityBadge";
 import ProductImage from "@/components/ProductImage";
 import LikeButton from "@/components/LikeButton";
 
@@ -198,7 +198,7 @@ function HeroCarousel({ items, hasRef }: { items: Scored[]; hasRef: boolean }) {
         {hasRef ? (
           <p className="mt-0.5 text-xs text-neutral-500">
             내 기준 옷 대비 핏 유사도{" "}
-            <span className={`text-sm font-bold ${simText(cur.similarity)}`}>{cur.similarity}%</span>
+            <span className={`text-sm font-bold ${simText(cur.similarity)}`}>{simLabel(cur.similarity)}</span>
           </p>
         ) : null}
       </Link>

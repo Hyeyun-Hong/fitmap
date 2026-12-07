@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { SizeComparison } from "@/types/fitmap";
 import { SIMILARITY_ONE_LINER, fitSummary } from "@/lib/prompts";
+import { similarityGrade } from "@/lib/fit";
 import { simText } from "./SimilarityBadge";
 
 /** 핏 비교 결론: 사이즈 · 핏 유사도 · 한 줄 요약 · 유사도 기준 */
 export default function FitVerdict({ size, recommended }: { size: SizeComparison; recommended: boolean }) {
   const summary = fitSummary(size.diffs);
-  const low = size.similarity !== null && size.similarity < 50;
+  const grade = similarityGrade(size.similarity);
+  const low = grade === "차이 있음";
   return (
     <div>
       <div className="flex items-end justify-between">
@@ -17,6 +19,7 @@ export default function FitVerdict({ size, recommended }: { size: SizeComparison
         <div className="text-right">
           <p className="text-xs text-neutral-500">핏 유사도</p>
           <p className={`text-3xl font-bold ${simText(size.similarity)}`}>{size.similarity === null ? "-" : `${size.similarity}%`}</p>
+          {grade ? <p className={`text-xs font-semibold ${simText(size.similarity)}`}>{grade}</p> : null}
         </div>
       </div>
       <Link href="/settings/about#similarity" className="mt-1 block text-right text-[11px] leading-snug text-neutral-400">
