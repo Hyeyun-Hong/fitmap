@@ -115,51 +115,65 @@ export default function MyPage() {
           ) : null}
         </section>
 
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold">
-              찜한 상품 <span className="text-emerald-600">{likedProducts.length}</span>
-            </h2>
-            {likedProducts.length > 0 ? (
-              <Link href="/mypage/likes" className="text-xs text-neutral-500">
-                전체 보기 ›
-              </Link>
-            ) : null}
-          </div>
-          {likes === null ? null : likedProducts.length === 0 ? (
-            <div className="py-6 text-center">
-              <p className="text-sm text-neutral-500">찜한 상품이 없어요. 상품의 하트를 눌러 담아 보세요.</p>
-              <Link href="/" className="mt-4 inline-block rounded-lg border border-neutral-300 px-4 py-2 text-sm">
-                상품 보러 가기
+        {auth === undefined ? null : guest ? (
+          <section>
+            <h2 className="mb-3 text-lg font-bold">찜</h2>
+            <div className="rounded-xl bg-neutral-50 px-4 py-5 text-center">
+              <p className="text-sm text-neutral-600">찜은 회원만 쓸 수 있어요. 로그인하면 마음에 드는 상품과 브랜드를 모아 볼 수 있어요.</p>
+              <Link href="/login?next=%2Fmypage" className="mt-3 inline-block rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
+                로그인하기
               </Link>
             </div>
-          ) : (
-            <LikedProductsRow products={likedProducts} />
-          )}
-        </section>
+          </section>
+        ) : (
+          <>
+            <section>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  찜한 상품 <span className="text-emerald-600">{likedProducts.length}</span>
+                </h2>
+                {likedProducts.length > 0 ? (
+                  <Link href="/mypage/likes" className="text-xs text-neutral-500">
+                    전체 보기 ›
+                  </Link>
+                ) : null}
+              </div>
+              {likes === null ? null : likedProducts.length === 0 ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-neutral-500">찜한 상품이 없어요. 상품의 하트를 눌러 담아 보세요.</p>
+                  <Link href="/" className="mt-4 inline-block rounded-lg border border-neutral-300 px-4 py-2 text-sm">
+                    상품 보러 가기
+                  </Link>
+                </div>
+              ) : (
+                <LikedProductsRow products={likedProducts} />
+              )}
+            </section>
 
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold">
-              찜한 브랜드 <span className="text-emerald-600">{likedBrands.length}</span>
-            </h2>
-            {likedBrands.length > 0 ? (
-              <Link href="/mypage/likes?tab=brand" className="text-xs text-neutral-500">
-                전체 보기 ›
-              </Link>
-            ) : null}
-          </div>
-          {brandLikes === null ? null : likedBrands.length === 0 ? (
-            <div className="py-6 text-center">
-              <p className="text-sm text-neutral-500">찜한 브랜드가 없어요. 브랜드 페이지의 하트를 눌러 담아 보세요.</p>
-              <Link href="/brands" className="mt-4 inline-block rounded-lg border border-neutral-300 px-4 py-2 text-sm">
-                브랜드 보러 가기
-              </Link>
-            </div>
-          ) : (
-            <LikedBrandsRow brands={likedBrands} />
-          )}
-        </section>
+            <section>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-lg font-bold">
+                  찜한 브랜드 <span className="text-emerald-600">{likedBrands.length}</span>
+                </h2>
+                {likedBrands.length > 0 ? (
+                  <Link href="/mypage/likes?tab=brand" className="text-xs text-neutral-500">
+                    전체 보기 ›
+                  </Link>
+                ) : null}
+              </div>
+              {brandLikes === null ? null : likedBrands.length === 0 ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-neutral-500">찜한 브랜드가 없어요. 브랜드 페이지의 하트를 눌러 담아 보세요.</p>
+                  <Link href="/brands" className="mt-4 inline-block rounded-lg border border-neutral-300 px-4 py-2 text-sm">
+                    브랜드 보러 가기
+                  </Link>
+                </div>
+              ) : (
+                <LikedBrandsRow brands={likedBrands} />
+              )}
+            </section>
+          </>
+        )}
 
         <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
           {menu.map((it) => (

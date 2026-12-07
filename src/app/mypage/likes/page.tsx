@@ -7,6 +7,7 @@ import SavedProducts from "@/components/SavedProducts";
 import BrandCard from "@/components/BrandCard";
 import { getBrand } from "@/lib/data";
 import { removeBrandLike, useBrandLikes, useLikes } from "@/lib/storage";
+import { useAccount } from "@/lib/auth";
 import type { Brand } from "@/types/fitmap";
 
 type Tab = "brand" | "product";
@@ -22,6 +23,7 @@ export default function LikesPage() {
 
 function Likes() {
   const router = useRouter();
+  const account = useAccount();
   const likes = useLikes();
   const brandLikes = useBrandLikes();
   const tab: Tab = useSearchParams().get("tab") === "brand" ? "brand" : "product";
@@ -32,6 +34,26 @@ function Likes() {
     { key: "brand", label: "브랜드", count: brandLikes?.filter((id) => getBrand(id)).length },
     { key: "product", label: "상품", count: likes?.length },
   ];
+
+  // 찜은 회원 기능. 비회원에게는 이 기기에 남은 찜 기록도 보여주지 않는다
+  if (account === undefined) return null;
+  if (account?.mode !== "member") {
+    return (
+      <main className="flex-1">
+        <Header title="찜" back="/mypage" />
+        <div className="px-5 py-16 text-center">
+          <p className="text-sm text-neutral-600">찜은 회원만 쓸 수 있어요.</p>
+          <p className="mt-1 text-sm text-neutral-500">로그인하면 마음에 드는 상품과 브랜드를 모아 볼 수 있어요.</p>
+          <Link
+            href={`/login?next=${encodeURIComponent(tab === "brand" ? "/mypage/likes?tab=brand" : "/mypage/likes")}`}
+            className="mt-4 inline-block rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
+          >
+            로그인하기
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="flex-1">
