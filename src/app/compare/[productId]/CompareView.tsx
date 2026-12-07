@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { primaryOf, useReferences } from "@/lib/storage";
 import { useShownReview } from "@/lib/reviewOverrides";
@@ -50,6 +51,15 @@ export default function CompareView({ product, review: published }: { product: P
               <p className="text-xs text-neutral-500">{product.brandName}</p>
             </div>
           </div>
+
+          {reference.inputMethod === "manual" ? (
+            <p className="rounded-lg bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+              직접 측정은 오차가 클 수 있어요. 측정 가이드를 확인해 주세요.{" "}
+              <Link href="/settings/guide" className="font-semibold underline">
+                측정 가이드 보기
+              </Link>
+            </p>
+          ) : null}
 
           {/* 주소로 바로 들어와도 "핏 비교하기"를 눌러야 열린다. 사이즈 바꿔 보기는 차감하지 않는다 */}
           <CompareGate productId={product.id} refId={reference.id} similarity={best?.similarity ?? null}>
