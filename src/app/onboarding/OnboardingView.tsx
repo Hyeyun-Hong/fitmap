@@ -6,7 +6,8 @@ import { addReference, getTier, markOnboardingSeen, primaryOf, useReferences } f
 import { canAddRef } from "@/lib/grade";
 import { continueAsGuest, getAccount, useAccount } from "@/lib/auth";
 import { products, getBrand, getOverlayPhoto, getReview, hasMeasurements, matchesQuery, normalizeQuery, CATEGORY_LABEL } from "@/lib/data";
-import { compareProduct } from "@/lib/fit";
+import { compareProduct, similarityGrade } from "@/lib/fit";
+import { simLabel } from "@/components/SimilarityBadge";
 import { bySimilarity, useScored } from "@/lib/useSimilarity";
 import ProductImage from "@/components/ProductImage";
 import FitOverlay from "@/components/FitOverlay";
@@ -184,6 +185,7 @@ function SlideOverlay() {
             <p className="shrink-0 text-right">
               <span className="block text-[11px] text-neutral-500">핏 유사도</span>
               <span className="text-[26px] font-black leading-none">{best.similarity}%</span>
+              <span className="mt-0.5 block text-[11px] font-bold">{similarityGrade(best.similarity)}</span>
             </p>
           </div>
           {/* 트레이싱지 그림만 보이게 아래 조작 버튼은 잘라 낸다 */}
@@ -512,7 +514,7 @@ function Done({ productId, onFinish }: { productId: string | null; onFinish: () 
             <Link key={p.id} href={`/products/${p.id}`}>
               <span className="relative block">
                 <ProductImage label={p.brandName} src={p.imageUrl} alt={`${p.brandName} ${p.name}`} className="aspect-[3/4] w-full" />
-                <span className="absolute bottom-1.5 left-1.5 bg-black px-1.5 py-0.5 text-[10px] font-bold text-white">유사도 {similarity}%</span>
+                <span className="absolute bottom-1.5 left-1.5 bg-black px-1.5 py-0.5 text-[10px] font-bold text-white">{simLabel(similarity)}</span>
               </span>
               <span className="mt-1 block truncate text-[10px] font-bold uppercase">{brandEn(p)}</span>
               <span className="block truncate text-[11px] text-neutral-500">{p.name}</span>

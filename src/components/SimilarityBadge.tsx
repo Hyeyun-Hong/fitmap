@@ -13,10 +13,16 @@ export default function SimilarityBadge({ value }: { value: number | null | unde
   if (grade === null) return null;
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${TONE[grade].badge}`}>
-      유사도 {value}% · {grade}
+      유사도 {simLabel(value)}
     </span>
   );
 }
+
+/** 점수와 등급을 함께: "71% · 비슷". 점수가 없으면 "-" */
+export const simLabel = (v: number | null | undefined) => {
+  const grade = similarityGrade(v);
+  return grade === null ? "-" : `${v}% · ${grade}`;
+};
 
 /** 큰 숫자로 보여줄 때 쓰는 글자색(등급별) */
 export const simText = (v: number | null | undefined) => {

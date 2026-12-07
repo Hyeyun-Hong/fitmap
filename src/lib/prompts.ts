@@ -155,7 +155,7 @@ export function fallbackOpinion(result: ComparisonResult): AiOpinion {
         : "실측이 비슷해도 소재와 신축성에 따라 착용감은 다를 수 있어요.");
 
   return {
-    headline: low ? `가장 비슷한 사이즈 ${rec.sizeLabel}` : `${rec.sizeLabel} 사이즈 유사도 ${rec.similarity}%`,
+    headline: low ? `가장 비슷한 사이즈 ${rec.sizeLabel}` : `${rec.sizeLabel} 사이즈 유사도 ${rec.similarity}% · ${similarityGrade(rec.similarity)}`,
     opinion: lead + closeText + body + unknownText,
     recommendedSize: rec.sizeLabel,
     caution,

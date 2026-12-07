@@ -11,6 +11,7 @@ import DiffList from "@/components/DiffList";
 import FitOverlay from "@/components/FitOverlay";
 import FitVerdict from "@/components/FitVerdict";
 import CloseSizesNote from "@/components/CloseSizesNote";
+import { simLabel } from "@/components/SimilarityBadge";
 import OpinionCard from "@/components/OpinionCard";
 import CompareGate from "@/components/CompareGate";
 
@@ -74,7 +75,7 @@ export default function CompareView({ product, review: published }: { product: P
                     className={`rounded-full border px-3 py-1.5 text-sm ${s.sizeLabel === shownLabel ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}
                   >
                     {s.sizeLabel}
-                    {s.similarity !== null ? <span className="ml-1 text-xs opacity-70">{s.similarity}%</span> : null}
+                    {s.similarity !== null ? <span className="ml-1 text-xs opacity-70">{simLabel(s.similarity)}</span> : null}
                     {s.sizeLabel === result.recommendedSize ? <span className="ml-1 text-xs text-emerald-500">추천</span> : null}
                   </button>
                 ))}
