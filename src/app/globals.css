@@ -59,7 +59,7 @@ html[data-splash="seen"] .fm-splash {
   mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 .fm-marquee-track {
-  animation: fm-marquee 30s linear infinite;
+  animation: fm-marquee 36s linear infinite;
 }
 .fm-marquee:hover .fm-marquee-track,
 .fm-marquee:active .fm-marquee-track {
@@ -68,7 +68,15 @@ html[data-splash="seen"] .fm-splash {
 @keyframes fm-marquee {
   to { transform: translateX(-50%); }
 }
+/* 프로모션 띠 광고 칸의 '진행 중' 점 깜빡임 */
+.fm-blink {
+  animation: fm-blink 1.2s ease-in-out infinite;
+}
+@keyframes fm-blink {
+  50% { opacity: 0.2; }
+}
 @media (prefers-reduced-motion: reduce) {
   .fm-marquee-track { animation: none; }
   .fm-marquee { overflow-x: auto; }
+  .fm-blink { animation: none; }
 }
