@@ -22,7 +22,7 @@ export default function Logo({ size = 40, withWord = true, className = "" }: { s
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={size} />
-      {withWord ? <span className="font-black tracking-widest" style={{ fontSize: size * 0.48 }}>FIT MAP</span> : null}
+      {withWord ? <span className="fm-wordmark" style={{ fontSize: size * 0.54 }}>FIT MAP</span> : null}
     </span>
   );
 }

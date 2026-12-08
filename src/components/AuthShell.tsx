@@ -7,7 +7,7 @@ export default function AuthShell({ title, children, footer }: { title?: string;
     <main className="flex flex-1 flex-col px-6 pb-8 pt-10">
       <div className="flex flex-col items-center text-center">
         <LogoMark size={64} />
-        <h1 className="mt-4 text-xl font-black tracking-[0.25em]">FIT MAP</h1>
+        <h1 className="fm-wordmark mt-4 text-[22px]">FIT MAP</h1>
         <p className="mt-2 text-sm text-neutral-500">
           {title ?? (
             <>

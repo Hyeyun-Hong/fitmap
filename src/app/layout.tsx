@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import AppHeader from "@/components/AppHeader";
 import Splash from "@/components/Splash";
@@ -12,13 +13,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// 로고 글자 폰트: Archivo Expanded Black(OFL, src/app/fonts/Archivo-OFL.txt). 로고에 쓰는 대문자만 남겨 2KB로 줄였다
+const wordmark = localFont({ src: "./fonts/archivo-expanded-black-caps.woff2", variable: "--font-wordmark", weight: "900", display: "swap" });
+
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 const drawerBrands = brands.map((b) => ({ id: b.id, name: b.name, nameEn: b.nameEn }));
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="ko" className={`h-full antialiased ${wordmark.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

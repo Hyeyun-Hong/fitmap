@@ -52,7 +52,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function TopBar({ right }: { right?: React.ReactNode }) {
   return (
     <div className="flex h-12 shrink-0 items-center justify-between px-5">
-      <span className="text-[17px] font-black tracking-tight">FIT MAP</span>
+      <span className="fm-wordmark text-[15px]">FIT MAP</span>
       {right}
     </div>
   );
