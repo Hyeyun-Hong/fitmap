@@ -1,3 +1,5 @@
+"use client";
+import { useEffect, useRef } from "react";
 import { LogoMark } from "@/components/Logo";
 
 // 발표용 예시 프로모션. Deokjin Kim은 팀이 만든 가상 브랜드. 실제 제휴 확정 시 교체
@@ -97,8 +99,30 @@ function Strip({ hidden }: { hidden?: boolean }) {
 }
 
 export default function PromoMarquee() {
+  // 띠가 화면에 절반 이상 보일 때 data-inview를 붙여 흐르기 시작한다(globals.css).
+  // 시작 뒤 2초(animation-delay)는 맨 앞 칸에 멈춰 있어서 처음 칸을 읽을 수 있다.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      el.dataset.inview = "";
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.inview = "";
+        io.disconnect(); // 한 번 시작하면 계속 흐른다
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="fm-marquee overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <div ref={ref} className="fm-marquee overflow-hidden rounded-2xl border border-neutral-200 bg-white">
       <div className="fm-marquee-track flex w-max">
         <Strip />
         <Strip hidden />

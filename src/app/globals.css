@@ -58,9 +58,15 @@ html[data-splash="seen"] .fm-splash {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
+/* 화면에 보이기 전에는 멈춰 있다가(data-inview, PromoMarquee.tsx) 2초 뒤 흐르기 시작한다. 지연은 첫 바퀴에만 적용돼 루프 이음새에는 영향이 없다 */
 .fm-marquee-track {
-  animation: fm-marquee 36s linear infinite;
+  animation: fm-marquee 36s linear 2s infinite;
+  animation-play-state: paused;
 }
+.fm-marquee[data-inview] .fm-marquee-track {
+  animation-play-state: running;
+}
+/* 누르거나 올려 두면 멈춤. 위 규칙과 우선순위가 같아서 뒤에 둔다 */
 .fm-marquee:hover .fm-marquee-track,
 .fm-marquee:active .fm-marquee-track {
   animation-play-state: paused;
