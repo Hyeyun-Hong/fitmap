@@ -90,7 +90,7 @@ function Strip({ hidden }: { hidden?: boolean }) {
       <li className={SEG}>
         <LogoMark size={34} />
         <div>
-          <p className="text-[15px] font-black tracking-[0.24em]">FIT MAP</p>
+          <p className="fm-wordmark text-[15px]">FIT MAP</p>
           <p className="mt-0.5 text-[11px] text-neutral-500">내가 만족한 옷으로 찾는 핏</p>
         </div>
       </li>

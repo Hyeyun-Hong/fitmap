@@ -5,6 +5,14 @@ body {
   word-break: keep-all;
 }
 
+/* 로고 글자(FIT MAP): layout.tsx의 Archivo Expanded Black. 대문자만 들어 있어 로고 말고는 쓰지 않는다 */
+.fm-wordmark {
+  font-family: var(--font-wordmark), system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
 /* 스플래시: 이번 세션에 이미 봤으면 그리기 전에 숨긴다(layout.tsx 인라인 스크립트) */
 html[data-splash="seen"] .fm-splash {
   display: none;

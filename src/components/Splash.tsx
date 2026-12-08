@@ -30,7 +30,7 @@ export default function Splash() {
     <div className="fm-splash fixed inset-0 z-50 flex flex-col items-center justify-center bg-white" aria-hidden>
       <div className="fm-splash-in flex flex-col items-center">
         <LogoMark size={84} />
-        <p className="mt-4 text-2xl font-black tracking-[0.3em]">FIT MAP</p>
+        <p className="fm-wordmark mt-4 text-[28px]">FIT MAP</p>
         <p className="mt-2 text-sm text-neutral-500">내가 만족한 옷으로 찾는 핏</p>
       </div>
     </div>
