@@ -100,7 +100,7 @@ function Strip({ hidden }: { hidden?: boolean }) {
 
 export default function PromoMarquee() {
   // 띠가 화면에 절반 이상 보일 때 data-inview를 붙여 흐르기 시작한다(globals.css).
-  // 시작 뒤 2초(animation-delay)는 맨 앞 칸에 멈춰 있어서 처음 칸을 읽을 수 있다.
+  // 시작 뒤 1초(animation-delay)는 맨 앞 칸에 멈춰 있어서 처음 칸을 읽을 수 있다.
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
