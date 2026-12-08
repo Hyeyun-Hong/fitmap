@@ -171,6 +171,7 @@
     "name": "코드그라피",
     "nameEn": "CODEGRAPHY",
     "initials": "CG",
+    "logo": "/brands/codegraphy-logo.png",
     "categories": [
       "top",
       "bottom"
@@ -182,6 +183,7 @@
     "name": "탄산마그네슘",
     "nameEn": "TANSAN MAGNESIUM",
     "initials": "TM",
+    "logo": "/brands/tansanmagnesium-logo.png",
     "categories": [
       "top",
       "bottom"
