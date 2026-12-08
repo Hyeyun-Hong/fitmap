@@ -52,27 +52,11 @@ html[data-splash="seen"] .fm-splash {
   .fm-trace-in, .fm-diff-in { animation: none; }
 }
 
-/* 홈 프로모션 흐르는 띠(PromoMarquee): 같은 띠 두 개를 이어 붙인 트랙을 -50%만큼 옮겨 끊김 없이 돌고, 누르거나 올려 두면 멈춘다 */
+/* 홈 프로모션 흐르는 띠(PromoMarquee): 자동으로 흐르고 손으로 좌우로 넘길 수 있다. 흐름·멈춤·이어 붙이기는 PromoMarquee.tsx가 스크롤 위치로 처리한다 */
 .fm-marquee {
   /* 양 끝을 살짝 흐리게 해서 띠가 안에서 흘러나오는 느낌 */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
-}
-/* 화면에 보이기 전에는 멈춰 있다가(data-inview, PromoMarquee.tsx) 1초 뒤 흐르기 시작한다. 지연은 첫 바퀴에만 적용돼 루프 이음새에는 영향이 없다 */
-.fm-marquee-track {
-  animation: fm-marquee 36s linear 1s infinite;
-  animation-play-state: paused;
-}
-.fm-marquee[data-inview] .fm-marquee-track {
-  animation-play-state: running;
-}
-/* 누르거나 올려 두면 멈춤. 위 규칙과 우선순위가 같아서 뒤에 둔다 */
-.fm-marquee:hover .fm-marquee-track,
-.fm-marquee:active .fm-marquee-track {
-  animation-play-state: paused;
-}
-@keyframes fm-marquee {
-  to { transform: translateX(-50%); }
 }
 /* 프로모션 띠 광고 칸의 '진행 중' 점 깜빡임 */
 .fm-blink {
@@ -82,8 +66,6 @@ html[data-splash="seen"] .fm-splash {
   50% { opacity: 0.2; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fm-marquee-track { animation: none; }
-  .fm-marquee { overflow-x: auto; }
   .fm-blink { animation: none; }
 }
 
