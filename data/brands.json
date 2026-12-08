@@ -97,18 +97,6 @@
     "officialUrl": "https://partimento.com/"
   },
   {
-    "id": "partimento-woman",
-    "name": "파르티멘토 우먼",
-    "nameEn": "PARTIMENTO WOMEN",
-    "initials": "PW",
-    "logo": "/brands/partimento-woman-logo.png",
-    "categories": [
-      "top",
-      "bottom"
-    ],
-    "officialUrl": "https://partimento.com/category/women/97/"
-  },
-  {
     "id": "leire",
     "name": "르아르",
     "nameEn": "LEIRE",
