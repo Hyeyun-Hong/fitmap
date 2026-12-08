@@ -13,6 +13,19 @@
     "officialUrl": "https://www.musinsa.com/brand/musinsastandard"
   },
   {
+    "id": "musinsa-standard-woman",
+    "name": "무신사 스탠다드 우먼",
+    "nameEn": "MUSINSA STANDARD WOMAN",
+    "initials": "MW",
+    "logo": "/brands/musinsa-standard-woman-logo.png",
+    "logoBg": "#2a2a2a",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://www.musinsa.com/brand/musinsastandardwoman"
+  },
+  {
     "id": "insilence",
     "name": "인사일런스",
     "nameEn": "INSILENCE",
@@ -84,6 +97,18 @@
     "officialUrl": "https://partimento.com/"
   },
   {
+    "id": "partimento-woman",
+    "name": "파르티멘토 우먼",
+    "nameEn": "PARTIMENTO WOMEN",
+    "initials": "PW",
+    "logo": "/brands/partimento-woman-logo.png",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://partimento.com/category/women/97/"
+  },
+  {
     "id": "leire",
     "name": "르아르",
     "nameEn": "LEIRE",
@@ -140,5 +165,29 @@
       "bottom"
     ],
     "officialUrl": "https://wkndrs.com/"
+  },
+  {
+    "id": "codegraphy",
+    "name": "코드그라피",
+    "nameEn": "CODEGRAPHY",
+    "initials": "CG",
+    "logo": "/brands/codegraphy-logo.png",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://code-graphy.com/"
+  },
+  {
+    "id": "tansanmagnesium",
+    "name": "탄산마그네슘",
+    "nameEn": "TANSAN MAGNESIUM",
+    "initials": "TM",
+    "logo": "/brands/tansanmagnesium-logo.png",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://tansanmagnesium.kr/"
   }
 ]
