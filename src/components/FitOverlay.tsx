@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import type { Basis, Category, OverlayPhoto, Part, PartDiff, SubCategory } from "@/types/fitmap";
 import { eunNeun } from "@/lib/prompts";
+import { PARAMS } from "@/lib/fit";
 import { BottomDetails, bottomGeo, FabricPattern, PALETTE, TopDetails, topGeo, type BottomGeo, type Dims, type TopGeo } from "./GarmentDrawing";
 
 /**
@@ -376,8 +377,10 @@ export default function FitOverlay({
         }
       : dims0;
   const comparable = diffs.filter((d) => d.status !== "missing" && d.status !== "basis_mismatch");
-  // 그림에는 1cm 넘게 차이 나는 부위만 표시하고, 거의 같은 부위는 아래에 모은다
+  // 그림에는 측정 오차보다 크게 차이 나는 부위만 표시하고, 거의 같은 부위는 아래에 모은다
   const changed = comparable.filter((d) => d.status !== "same" && dims[d.part]);
+  // 크게 보기는 1cm 넘게 차이 나는 부위를 모두 보여준다(오차 범위 안의 1~2cm 차이 포함)
+  const zoomParts = comparable.filter((d) => Math.abs(d.diff as number) > 1 && dims[d.part]);
   const sameParts = comparable.filter((d) => d.status === "same").map((d) => SHORT[d.part]);
 
 
@@ -428,14 +431,14 @@ export default function FitOverlay({
     return [c[0] - size / 2, c[1] - size / 2, size, size];
   };
   // 차이 나는 곳 크게 보기: 부위마다 '내 옷' 막대와 '상품' 막대 끝부분을 나란히 그려 차이를 크게 보여준다
-  const zooms = changed.slice(0, 4).map((d) => {
+  const zooms = zoomParts.slice(0, 4).map((d) => {
     const v = d.diff as number;
     const [bigWord, smallWord] = WORD[d.part] ?? ["커요", "작아요"];
     const both = d.part === "shoulder" || d.part === "chest" || d.part === "waist";
     return {
       d,
       text: `${SHORT[d.part]} ${Math.abs(v)}cm ${v > 0 ? bigWord : smallWord}`,
-      sub: both ? `한쪽에 ${Math.abs(v) / 2}cm씩` : "",
+      sub: [both ? `한쪽에 ${Math.abs(v) / 2}cm씩` : "", d.status === "same" ? `측정 오차(${PARAMS.errorMargin}cm) 안` : ""].filter(Boolean).join(" · "),
       meaning: MEANING[category === "top" && d.part === "length" ? "topLength" : d.part]?.[v > 0 ? 0 : 1] ?? "",
       box: cropOf(d),
     };
@@ -639,6 +642,11 @@ export default function FitOverlay({
           </span>
         </div>
       ) : null}
+      {showZooms && labels && !zooms.length && comparable.length ? (
+        <p className="mt-3 rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+          <span className="font-semibold text-neutral-700">차이 나는 곳 크게 보기</span> · 비교한 부위가 모두 1cm 이내라 크게 볼 곳이 없어요.
+        </p>
+      ) : null}
       {showZooms && labels && zooms.length ? (
         <div className="mt-3">
           <p className="text-xs font-semibold text-neutral-700">차이 나는 곳 크게 보기</p>
@@ -669,10 +677,10 @@ export default function FitOverlay({
       ) : null}
       {labels ? (
         <p className="mt-1.5 text-xs text-neutral-700">
-          {changed.length ? null : <span className="font-semibold">비교한 부위가 모두 1cm 이내로 비슷해요. </span>}
+          {changed.length ? null : <span className="font-semibold">비교한 부위가 모두 측정 오차({PARAMS.errorMargin}cm) 안이라 비슷해요. </span>}
           {sameParts.length ? (
             <>
-              <span className="text-emerald-700">거의 같은 곳(1cm 이내)</span>: {sameParts.join(", ")}
+              <span className="text-emerald-700">거의 같은 곳({PARAMS.errorMargin}cm 이내)</span>: {sameParts.join(", ")}
             </>
           ) : null}
         </p>
