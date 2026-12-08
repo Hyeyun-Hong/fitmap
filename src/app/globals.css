@@ -51,3 +51,24 @@ html[data-splash="seen"] .fm-splash {
 @media (prefers-reduced-motion: reduce) {
   .fm-trace-in, .fm-diff-in { animation: none; }
 }
+
+/* 홈 프로모션 흐르는 띠(PromoMarquee): 같은 띠 두 개를 이어 붙인 트랙을 -50%만큼 옮겨 끊김 없이 돌고, 누르거나 올려 두면 멈춘다 */
+.fm-marquee {
+  /* 양 끝을 살짝 흐리게 해서 띠가 안에서 흘러나오는 느낌 */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.fm-marquee-track {
+  animation: fm-marquee 30s linear infinite;
+}
+.fm-marquee:hover .fm-marquee-track,
+.fm-marquee:active .fm-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes fm-marquee {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-marquee-track { animation: none; }
+  .fm-marquee { overflow-x: auto; }
+}

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { compareKey, formatLimit, isCompared, remainingCompares, tierFor } from "@/lib/grade";
 import { startCompare, useCompareUsage, useTier } from "@/lib/storage";
 import { useAccount } from "@/lib/auth";
+import { similarityGrade } from "@/lib/fit";
 import { simText } from "./SimilarityBadge";
 
 /**
@@ -43,6 +44,7 @@ export default function CompareGate({
         <div>
           <p className="text-xs text-neutral-500">핏 유사도</p>
           <p className={`text-3xl font-bold ${simText(similarity)}`}>{similarity === null ? "-" : `${similarity}%`}</p>
+          {similarityGrade(similarity) ? <p className={`text-xs font-semibold ${simText(similarity)}`}>{similarityGrade(similarity)}</p> : null}
         </div>
         <p className="text-right text-xs text-neutral-500">
           이번 달 남은 핏 비교
