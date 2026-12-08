@@ -15,6 +15,12 @@ export default function SignupView() {
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
 
+  // 온보딩에서 온 경우(?next=/register)를 로그인에도 이어 준다
+  const toLogin = (e: React.MouseEvent) => {
+    e.preventDefault();
+    router.push(`/login${window.location.search}`);
+  };
+
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const pwOk = passwordOk(password);
   const hint = /\s/.test(password) ? "비밀번호에는 띄어쓰기를 넣을 수 없어요." : confirm && confirm !== password ? "비밀번호가 서로 달라요." : "";
@@ -30,7 +36,7 @@ export default function SignupView() {
             메일의 링크를 누른 뒤 로그인해 주세요.
           </p>
           <p className="text-xs text-neutral-400">메일이 안 보이면 스팸함도 확인해 주세요.</p>
-          <Link href="/login" className={`block ${primaryButton}`}>
+          <Link href="/login" onClick={toLogin} className={`block ${primaryButton}`}>
             로그인하러 가기
           </Link>
         </div>
@@ -78,7 +84,7 @@ export default function SignupView() {
       </form>
       <p className="mt-4 text-center text-sm text-neutral-500">
         이미 회원이신가요?{" "}
-        <Link href="/login" className="font-semibold text-neutral-900 underline">
+        <Link href="/login" onClick={toLogin} className="font-semibold text-neutral-900 underline">
           로그인
         </Link>
       </p>
