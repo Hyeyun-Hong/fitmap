@@ -25,7 +25,7 @@ export interface Plan {
 
 export const PLANS: Record<PlanId, Plan> = {
   beginner: { id: "beginner", name: "비기너", price: 0, billing: "free", refLimit: 1, compares: 3, validMonths: null, audience: "신규·체험 고객" },
-  pass: { id: "pass", name: "핏 패스", price: 1900, billing: "one_time", refLimit: 5, compares: 10, validMonths: 6, audience: "비정기 이용 고객" },
+  pass: { id: "pass", name: "핏 패스", price: 990, billing: "one_time", refLimit: 5, compares: 10, validMonths: 6, audience: "비정기 이용 고객" },
   premium: { id: "premium", name: "프리미엄", price: 2900, billing: "monthly", refLimit: null, compares: null, validMonths: null, audience: "고빈도 이용 고객" },
 };
 
@@ -38,7 +38,7 @@ export const GUEST = { refLimit: 1, compares: 1 } as const;
 
 export const formatWon = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
-/** 가격: "무료", "1,900원 / 10회권", "2,900원 / 월" */
+/** 가격: "무료", "990원 / 10회권", "2,900원 / 월" */
 export function priceLabel(p: Plan): string {
   if (p.billing === "free") return "무료";
   if (p.billing === "one_time") return `${formatWon(p.price)} / ${p.compares}회권`;
