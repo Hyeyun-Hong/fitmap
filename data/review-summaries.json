@@ -3560,5 +3560,241 @@
    "description": "공식몰 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
    "collectedAt": "2026-12-07"
   }
+ },
+ {
+  "productId": "P238",
+  "reviewCount": null,
+  "oneLine": "옆으로 퍼지는 커브드 핏이라 체형 보완에 좋고 허리가 편하다는 후기예요. 대부분 정사이즈였고, 28을 산 160cm 구매자는 조금 크다고 했어요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "허리",
+     "note": "편하게 맞음"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "원단이 좋고 색 빠짐이 적음"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P239",
+  "reviewCount": null,
+  "oneLine": "대부분 정사이즈이고 팔 길이가 넉넉하게 맞았다는 후기예요. 소재가 까슬해서 피부가 예민하면 따끔할 수 있어요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "소매",
+     "note": "팔 길이가 넉넉함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "시원하고 가벼움"
+   ],
+   "cons": [
+    "피부가 예민하면 까슬할 수 있음"
+   ]
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P240",
+  "reviewCount": null,
+  "oneLine": "길이감이 적당하고 대부분 정사이즈였어요. 넉넉하게 입으려고 한 치수 크게 산 후기도 있고, 건조기에 돌리면 길이가 줄어든대요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "적당함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "원단이 탄탄함"
+   ],
+   "cons": []
+  },
+  "cautions": [
+   "건조기에 돌리면 길이가 줄어든다는 후기가 있음"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P241",
+  "reviewCount": null,
+  "oneLine": "볼륨이 커서 체구가 작으면 부해 보인다는 후기가 있어요. 기장은 적당하지만 모자와 목 부분이 끼는 편이고, 보온성은 아쉽다는 의견이 있어요.",
+  "sizeFit": {
+   "overall": "언급 없음",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "적당함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "리버시블이라 양면으로 입을 수 있음"
+   ],
+   "cons": [
+    "보온성이 아쉽다는 의견"
+   ]
+  },
+  "cautions": [
+   "모자와 목 부분이 끼는 편이라는 후기가 있음"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P242",
+  "reviewCount": null,
+  "oneLine": "전체적으로 크게 느꼈다는 후기가 많고, 허리가 커서 끈을 묶어 입어야 한대요. 신축성이 좋아 편하다는 평이에요.",
+  "sizeFit": {
+   "overall": "크게 느껴짐",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "허리",
+     "note": "커서 끈으로 조여야 함"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "신축성이 좋고 편함"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P243",
+  "reviewCount": null,
+  "oneLine": "정사이즈이고 7부 소매가 적당히 짧아 귀여운 핏이라는 후기예요. 리뷰가 1개뿐이라 참고로만 봐 주세요.",
+  "sizeFit": {
+   "overall": "정사이즈",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "소매",
+     "note": "7부로 짧은 편"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [],
+   "cons": []
+  },
+  "cautions": [
+   "리뷰가 1개뿐임"
+  ],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
+ },
+ {
+  "productId": "P244",
+  "reviewCount": null,
+  "oneLine": "기장과 소매가 길어 주름을 잡아 입는 슬림핏이에요. 정사이즈라는 후기와 작게 느꼈다는 후기, 조금 크다는 후기가 섞여 있어요.",
+  "sizeFit": {
+   "overall": "의견 갈림",
+   "ratio": {
+    "small": 0,
+    "true": 0,
+    "large": 0
+   },
+   "byPart": [
+    {
+     "part": "기장",
+     "note": "긴 편"
+    },
+    {
+     "part": "소매",
+     "note": "긴 편"
+    }
+   ],
+   "stretch": "언급 없음"
+  },
+  "materialQuality": {
+   "pros": [
+    "부드러운 소재"
+   ],
+   "cons": []
+  },
+  "cautions": [],
+  "confidence": "낮음",
+  "source": {
+   "description": "무신사 상품 리뷰 일부를 팀 시트에 모은 것을 바탕으로 정리한 내용",
+   "collectedAt": "2026-12-08"
+  }
  }
 ]
