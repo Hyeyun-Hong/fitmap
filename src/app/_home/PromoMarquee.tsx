@@ -16,9 +16,9 @@ const PROMOS: Promo[] = [
 const AD = { brand: "Deokjin Kim", sub: "전 상품 블랙프라이데이 · ~ 12.18", note: "최대", big: "70", unit: "%" };
 
 /** 로고와 같은 트레이싱지 모양: 실선 옷(상품) 위에 점선 옷(기준 옷) */
-function TraceIcon({ d, fill = "#171717", stroke = "#10b981" }: { d: string; fill?: string; stroke?: string }) {
+function TraceIcon({ d, fill = "#171717", stroke = "#10b981", size = 38 }: { d: string; fill?: string; stroke?: string; size?: number }) {
   return (
-    <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
       <path d={d} transform="translate(-2 -1)" fill={fill} />
       <path d={d} transform="translate(3 2.5)" fill="none" stroke={stroke} strokeWidth="1.6" strokeDasharray="3 2.2" strokeLinejoin="round" />
     </svg>
@@ -30,11 +30,12 @@ const SEG = "flex h-24 shrink-0 items-center gap-3.5 border-r border-neutral-100
 function Strip({ hidden }: { hidden?: boolean }) {
   return (
     <ul className="flex shrink-0" aria-hidden={hidden || undefined}>
-      {/* 1. 브랜드 광고: Deokjin Kim 블랙프라이데이 */}
-      <li className="flex h-24 shrink-0 items-center gap-3.5 bg-[#0a0a0a] px-5 text-white">
+      {/* 1. 브랜드 광고: Deokjin Kim 블랙프라이데이
+          처음 열었을 때 '70%'가 띠 오른쪽 흐림 영역에 걸리지 않도록 다른 칸보다 여백·아이콘을 조금 줄였다 */}
+      <li className="flex h-24 shrink-0 items-center gap-2.5 bg-[#0a0a0a] pl-5 pr-4 text-white">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold tracking-[0.14em]">BLACK FRIDAY</span>
+            <span className="text-[11px] font-bold tracking-[0.08em]">BLACK FRIDAY</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-emerald-950">
               <span className="fm-blink size-[5px] rounded-full bg-emerald-950" />
               진행 중
@@ -44,10 +45,10 @@ function Strip({ hidden }: { hidden?: boolean }) {
           <p className="mt-1.5 whitespace-nowrap font-serif text-base font-semibold tracking-wide">{AD.brand}</p>
           <p className="mt-0.5 whitespace-nowrap text-xs text-neutral-400">{AD.sub}</p>
         </div>
-        <div className="flex size-[52px] shrink-0 items-center justify-center rounded-xl bg-neutral-900">
-          <TraceIcon d={OUTER} fill="#fafafa" stroke="#34d399" />
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-neutral-900">
+          <TraceIcon d={OUTER} fill="#fafafa" stroke="#34d399" size={32} />
         </div>
-        <div className="shrink-0 border-l border-neutral-800 pl-3">
+        <div className="shrink-0 border-l border-neutral-800 pl-2.5">
           <p className="text-[11px] text-neutral-400">{AD.note}</p>
           <p className="text-[28px] font-black leading-tight tracking-tighter">
             {AD.big}
