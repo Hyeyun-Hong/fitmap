@@ -72,6 +72,16 @@ export async function getAccount(): Promise<Auth | null> {
 
 // ---------- 가입 · 로그인 · 로그아웃 ----------
 
+/** 회원가입 비밀번호 조건. 기존 계정 로그인에는 적용하지 않는다. */
+export const PASSWORD_RULES = [
+  { label: "8자 이상", test: (pw: string) => pw.length >= 8 },
+  { label: "영어 소문자", test: (pw: string) => /[a-z]/.test(pw) },
+  { label: "영어 대문자", test: (pw: string) => /[A-Z]/.test(pw) },
+  { label: "특수기호", test: (pw: string) => /[^A-Za-z0-9\s]/.test(pw) },
+] as const;
+export const PASSWORD_HINT = "비밀번호는 8자 이상, 영어 소문자·대문자·특수기호를 모두 넣어 주세요.";
+export const passwordOk = (pw: string) => !/\s/.test(pw) && PASSWORD_RULES.every((r) => r.test(pw));
+
 type Result = { ok: true; needsConfirm?: boolean } | { ok: false; message: string };
 
 function message(e: AuthError): string {
@@ -80,7 +90,7 @@ function message(e: AuthError): string {
   if (code === "invalid_credentials" || m.includes("invalid login credentials")) return "이메일이나 비밀번호가 맞지 않아요.";
   if (code === "email_not_confirmed" || m.includes("not confirmed")) return "메일함에서 가입 인증 링크를 먼저 눌러 주세요.";
   if (code === "user_already_exists" || code === "email_exists" || m.includes("already registered")) return "이미 가입된 이메일이에요. 로그인해 주세요.";
-  if (code === "weak_password" || m.includes("password should")) return "비밀번호는 6자 이상으로 정해 주세요.";
+  if (code === "weak_password" || m.includes("password should")) return PASSWORD_HINT;
   if (code === "email_address_invalid" || m.includes("invalid format")) return "이메일 주소를 다시 확인해 주세요.";
   if (code.includes("rate_limit") || m.includes("rate limit")) return "요청이 많아요. 잠시 뒤 다시 시도해 주세요.";
   return "잠시 문제가 생겼어요. 다시 시도해 주세요.";

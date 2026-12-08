@@ -35,7 +35,7 @@ export default function LoginView() {
         }}
       >
         <input type="email" inputMode="email" autoComplete="username" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-        <input type="password" autoComplete="current-password" placeholder="비밀번호(6자 이상)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        <input type="password" autoComplete="current-password" placeholder="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         {error ? <p className="text-sm text-rose-600">{error}</p> : null}
         <button disabled={!valid || busy} className={primaryButton}>
           {busy ? "로그인하는 중이에요…" : "로그인"}
