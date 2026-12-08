@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AppHeader from "@/components/AppHeader";
 import Splash from "@/components/Splash";
+import PageTransition from "@/components/PageTransition";
 import { brands } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Splash />
         <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white pb-10 shadow-sm">
           <AppHeader brands={drawerBrands} />
-          {children}
+          <PageTransition>{children}</PageTransition>
         </div>
       </body>
     </html>
