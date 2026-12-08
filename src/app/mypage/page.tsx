@@ -4,20 +4,16 @@ import Header from "@/components/Header";
 import LikedBrandsRow from "./LikedBrandsRow";
 import LikedProductsRow from "./LikedProductsRow";
 import ReferenceSlider from "./ReferenceSlider";
-import { useBrandLikes, useCompareUsage, useLikes, useMinSimilarity, useRecent, useReferences, useTier } from "@/lib/storage";
+import { useBrandLikes, useLikes, useMinSimilarity, useRecent, useReferences } from "@/lib/storage";
+import PlanCard from "./PlanCard";
 import { useAccount } from "@/lib/auth";
-import { countRefs, formatPrice, formatUsage, tierFor, GUEST_MONTHLY_COMPARE_LIMIT } from "@/lib/grade";
 import { CATEGORY_LABEL, getBrand, getProduct } from "@/lib/data";
 import type { Brand, Category, Product } from "@/types/fitmap";
 
 export default function MyPage() {
   const refs = useReferences();
-  const savedTier = useTier();
   const auth = useAccount();
-  // 비회원은 등급과 상관없이 월 핏 비교 5회
   const guest = auth !== undefined && auth?.mode !== "member";
-  const tier = savedTier && tierFor(savedTier, !guest);
-  const usage = useCompareUsage();
   const likes = useLikes();
   const brandLikes = useBrandLikes();
   // 데이터에서 빠진 상품·브랜드 ID는 보여줄 수 없으므로 뺀다
@@ -44,39 +40,7 @@ export default function MyPage() {
           </Link>
         )}
         <section>
-          <div className="rounded-2xl bg-neutral-900 p-5 text-white">
-            <p className="text-xs text-neutral-400">내 등급</p>
-            {tier === null || refs === null || usage === null ? (
-              <div className="h-[156px]" />
-            ) : (
-              <>
-                <div className="mt-1 flex items-end justify-between">
-                  <p className="text-2xl font-bold">{tier.name}</p>
-                  <p className="text-sm text-neutral-300">월 {formatPrice(tier.monthlyPrice)}</p>
-                </div>
-                <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  {[
-                    { label: "상의", value: formatUsage(countRefs(refs, "top"), tier.topLimit, "벌") },
-                    { label: "하의", value: formatUsage(countRefs(refs, "bottom"), tier.bottomLimit, "벌") },
-                    { label: "이번 달 핏 비교", value: tier.monthlyCompareLimit === null ? "무제한" : formatUsage(usage.productIds.length, tier.monthlyCompareLimit, "회") },
-                  ].map((it) => (
-                    <div key={it.label} className="rounded-xl bg-neutral-800 px-1 py-2">
-                      <dt className="text-[11px] text-neutral-400">{it.label}</dt>
-                      <dd className="mt-0.5 text-sm font-bold">{it.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {guest ? (
-                  <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
-                    비회원은 핏 비교가 한 달 {GUEST_MONTHLY_COMPARE_LIMIT}회예요. 로그인하면 등급 한도({savedTier?.monthlyCompareLimit === null ? "무제한" : `${savedTier?.monthlyCompareLimit}회`})까지 쓸 수 있어요.
-                  </p>
-                ) : null}
-                <Link href="/mypage/grade" className="mt-4 inline-block rounded-full border border-neutral-600 px-3 py-1.5 text-xs text-neutral-200">
-                  등급 기준 조회 및 변경 ›
-                </Link>
-              </>
-            )}
-          </div>
+          <PlanCard />
         </section>
 
         <section>

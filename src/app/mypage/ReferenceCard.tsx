@@ -4,6 +4,7 @@ import { removeReference, setPrimary } from "@/lib/storage";
 import { SUB_LABEL } from "@/lib/data";
 import { PART_LABEL } from "@/types/fitmap";
 import { partsOf } from "@/lib/fit";
+import { useRefsReadOnly } from "@/lib/usePlan";
 import type { ReferenceGarment } from "@/types/fitmap";
 
 /**
@@ -11,6 +12,8 @@ import type { ReferenceGarment } from "@/types/fitmap";
  * canSetPrimary: 대표가 아닌 옷에 "대표로" 버튼을 보여줄지(슬라이드·전체 화면)
  */
 export default function ReferenceCard({ r, canSetPrimary = false }: { r: ReferenceGarment; canSetPrimary?: boolean }) {
+  // 남은 핏 비교가 없거나(비기너 무료 소진, 핏 패스 소진·만료) 한도보다 많이 등록돼 있으면 조회만 가능(수정·삭제 숨김). 옷은 지우지 않는다
+  const readOnly = useRefsReadOnly();
   return (
     <li className={`rounded-xl border p-4 ${r.isPrimary ? "border-neutral-900" : "border-neutral-200"}`}>
       <div className="flex items-start justify-between gap-2">
@@ -37,12 +40,18 @@ export default function ReferenceCard({ r, canSetPrimary = false }: { r: Referen
           .join(" · ")}
       </p>
       <div className="mt-3 flex gap-2">
-        <Link href={`/register?edit=${encodeURIComponent(r.id)}`} className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold">
-          수정
-        </Link>
-        <button onClick={() => removeReference(r.id)} className="rounded-full px-3 py-1 text-xs text-neutral-400 underline">
-          삭제
-        </button>
+        {readOnly ? (
+          <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-500">읽기 전용 · 조회만 가능</span>
+        ) : (
+          <>
+            <Link href={`/register?edit=${encodeURIComponent(r.id)}`} className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold">
+              수정
+            </Link>
+            <button onClick={() => removeReference(r.id)} className="rounded-full px-3 py-1 text-xs text-neutral-400 underline">
+              삭제
+            </button>
+          </>
+        )}
       </div>
     </li>
   );

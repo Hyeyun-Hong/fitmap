@@ -3,8 +3,9 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
-import { addReference, getTier, updateReference, useReferences, useTier } from "@/lib/storage";
-import { canAddRef, countRefs, refLimitOf } from "@/lib/grade";
+import { addReference, getLimits, getReferences, updateReference, useReferences } from "@/lib/storage";
+import { usePlan } from "@/lib/usePlan";
+import { PLANS, canAddRef, refsReadOnly } from "@/lib/grade";
 import { getProduct, hasMeasurements, CATEGORY_LABEL, SUB_LABEL } from "@/lib/data";
 import { partsOf } from "@/lib/fit";
 import { useAccount } from "@/lib/auth";
@@ -159,11 +160,13 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
   const guest = account !== undefined && account?.mode !== "member";
   const loginHref = `/login?next=${encodeURIComponent(initial ? `/register?edit=${initial.id}` : "/register")}`;
   const [error, setError] = useState("");
-  // 등급별 기준 옷 등록 한도(상의·하의 따로). 수정은 한도와 상관없다
-  const tier = useTier();
+  // 요금제별 기준 의류 등록 한도(상의+하의 합계). 한도보다 많이 등록돼 있으면(핏 패스 만료·소진 등) 수정도 막는다(읽기 전용)
+  const plan = usePlan();
   const refs = useReferences();
-  const limit = tier ? refLimitOf(tier, category) : null;
-  const full = !editing && tier !== null && refs !== null && !canAddRef(tier, refs, category);
+  const limit = plan?.refLimit ?? null;
+  const locked = plan !== null && refs !== null && refsReadOnly(plan.compareLeft, plan.refLimit, refs);
+  const full = !editing && plan !== null && refs !== null && !canAddRef(plan.compareLeft, plan.refLimit, refs);
+  const readOnly = editing && locked;
 
   const pickCandidate = pickedFromUrl ?? (initial?.sourceProductId ? getProduct(initial.sourceProductId) : undefined);
   // 다른 카테고리이거나 실측이 없는 상품은 불러오지 않는다
@@ -209,7 +212,9 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
       const n = Number(values[part]);
       if (values[part] && !Number.isNaN(n) && n > 0) measurements[part] = n;
     }
-    if (!initial && !canAddRef(getTier(), refs ?? [], category)) return setError("현재 등급의 등록 한도에 도달했어요.");
+    const now = getLimits(!guest);
+    if (!initial && !canAddRef(now.compareLeft, now.refLimit, getReferences())) return setError("지금은 기준 옷을 새로 등록할 수 없어요.");
+    if (initial && refsReadOnly(now.compareLeft, now.refLimit, getReferences())) return setError("지금은 읽기 전용이라 수정할 수 없어요.");
     if (!name.trim()) return setError("옷 이름을 적어 주세요.");
     if (guest && method !== "from_product") return setError("비회원은 FIT MAP 상품에서 불러온 옷만 등록할 수 있어요. 위에서 상품을 골라 주세요.");
     if (Object.keys(measurements).length < 2) return setError("실측을 2개 항목 이상 입력해 주세요.");
@@ -262,14 +267,26 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
             ))}
           </div>
           {editing ? <p className="mt-2 text-xs text-neutral-400">수정할 때는 상의/하의를 바꿀 수 없어요. 바꾸려면 새로 등록해 주세요.</p> : null}
-          {full && tier ? (
+          {(full || readOnly) && plan ? (
             <div className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
               <p>
-                현재 등급({tier.name})에서는 {CATEGORY_LABEL[category]} {limit}벌까지 등록할 수 있어요. 지금 {countRefs(refs ?? [], category)}벌 등록돼 있어요.
+                {!plan.member
+                  ? `비회원은 기준 옷을 ${limit}개까지 등록할 수 있어요.`
+                  : plan.compareLeft === 0
+                    ? `남은 핏 비교가 없어 기준 옷은 조회만 할 수 있어요. 등록한 옷은 지워지지 않아요.`
+                    : readOnly
+                      ? `기준 옷이 현재 요금제(${plan.status.plan.name}) 한도 ${limit}개보다 많아 조회만 할 수 있어요.`
+                      : `현재 요금제(${plan.status.plan.name})에서는 기준 옷을 상의·하의 합쳐 ${limit}개까지 등록할 수 있어요. 지금 ${refs?.length ?? 0}개 등록돼 있어요.`}
               </p>
-              <Link href="/mypage/grade" className="mt-1 inline-block font-semibold underline">
-                등급을 올리면 더 등록할 수 있어요 ›
-              </Link>
+              {plan.member ? (
+                <Link href="/mypage/grade" className="mt-1 inline-block font-semibold underline">
+                  {PLANS.pass.name}/{PLANS.premium.name}으로 계속 이용하기 ›
+                </Link>
+              ) : (
+                <Link href={loginHref} className="mt-1 inline-block font-semibold underline">
+                  로그인하고 더 등록하기 ›
+                </Link>
+              )}
             </div>
           ) : null}
         </div>
@@ -430,7 +447,7 @@ function RegisterForm({ initial }: { initial?: ReferenceGarment }) {
         </section>
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <button onClick={save} disabled={full} className="w-full rounded-xl bg-neutral-900 py-4 font-bold text-white disabled:bg-neutral-300">
+        <button onClick={save} disabled={full || readOnly} className="w-full rounded-xl bg-neutral-900 py-4 font-bold text-white disabled:bg-neutral-300">
           {editing ? "수정 완료" : "등록 완료"}
         </button>
       </div>
