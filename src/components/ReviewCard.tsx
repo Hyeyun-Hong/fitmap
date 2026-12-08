@@ -16,6 +16,13 @@ export default function ReviewCard({ review, memberCount = 0 }: { review: Review
   if (!review) return null;
   // 회원 리뷰 개수만 있는 요약은 AI가 만든 문장이 없으니 'AI 생성' 표시를 붙이지 않는다
   const aiMade = review.source.description !== MEMBER_ONLY_SOURCE;
+  const footer = [
+    aiMade ? null : review.source.description,
+    review.source.collectedAt ? `기준일 ${review.source.collectedAt}` : null,
+    aiMade && memberCount > 0 ? `FIT MAP 회원 리뷰 ${memberCount}개의 사이즈 느낌을 더했어요` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const r = review.sizeFit.ratio;
   const total = r.small + r.true + r.large;
   const { pros, cons } = review.materialQuality;
@@ -85,11 +92,8 @@ export default function ReviewCard({ review, memberCount = 0 }: { review: Review
         </div>
       ) : null}
       {review.confidence === "낮음" ? <p className="text-xs text-neutral-400">리뷰가 적어 참고용이에요.</p> : null}
-      <p className="text-[11px] leading-relaxed text-neutral-400">
-        {review.source.description}
-        {review.source.collectedAt ? ` · 정리일 ${review.source.collectedAt}` : ""}
-        {aiMade && memberCount > 0 ? ` · FIT MAP 회원 리뷰 ${memberCount}개의 사이즈 느낌을 더했어요` : ""}
-      </p>
+      {/* 출처 문장은 AI 요약에서는 보여주지 않고(데이터에는 남김) 기준일만 둔다. 회원 리뷰 개수만으로 만든 요약은 그 사실을 적는다 */}
+      {footer ? <p className="text-[11px] leading-relaxed text-neutral-400">{footer}</p> : null}
     </section>
   );
 }
