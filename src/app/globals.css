@@ -86,3 +86,84 @@ html[data-splash="seen"] .fm-splash {
   .fm-marquee { overflow-x: auto; }
   .fm-blink { animation: none; }
 }
+
+/* 눌림 모션(앱처럼): 버튼은 살짝 작아지고, 링크(카드·메뉴)는 살짝 흐려진다. 글자 사이 링크는 transform이 먹지 않아 그대로다 */
+a, button, [role="button"], summary, label {
+  -webkit-tap-highlight-color: transparent;
+}
+button, [role="button"], a[href] {
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+button:not(:disabled):active, [role="button"]:active {
+  transform: scale(0.96);
+}
+a[href]:active {
+  opacity: 0.6;
+}
+
+/* 화면 이동 모션(PageTransition). 링크 이동은 이전 화면(.fm-out)과 새 화면(.fm-in)을 따로 찍어 제자리에서 움직이고,
+   ‹ 버튼 뒤로 가기는 보이는 화면 전체(root)를 찍어 움직인다. 밀리는 폭은 앱 화면 폭(최대 28rem) */
+::view-transition {
+  pointer-events: none;
+}
+html {
+  --fm-w: min(100vw, 28rem);
+  --fm-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-group(.fm-in),
+::view-transition-group(.fm-out) {
+  animation: none;
+}
+::view-transition-old(.fm-out) {
+  animation: 0.2s ease both fm-vt-fade-out;
+}
+::view-transition-new(.fm-in) {
+  animation: 0.2s ease both fm-vt-fade-in;
+}
+html[data-nav="push"]::view-transition-group(.fm-in) {
+  z-index: 2;
+}
+html[data-nav="push"]::view-transition-old(.fm-out) {
+  animation: 0.38s var(--fm-ease) both fm-vt-push-old;
+}
+html[data-nav="push"]::view-transition-new(.fm-in) {
+  animation: 0.38s var(--fm-ease) both fm-vt-push-new;
+  box-shadow: -10px 0 28px rgba(0, 0, 0, 0.1);
+}
+html[data-nav="back"]::view-transition-group(.fm-out) {
+  z-index: 2;
+}
+html[data-nav="back"]::view-transition-old(.fm-out),
+html[data-nav="back"]::view-transition-old(root) {
+  animation: 0.34s var(--fm-ease) both fm-vt-back-old;
+  box-shadow: -10px 0 28px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+html[data-nav="back"]::view-transition-new(.fm-in),
+html[data-nav="back"]::view-transition-new(root) {
+  animation: 0.34s var(--fm-ease) both fm-vt-back-new;
+}
+@keyframes fm-vt-fade-in { from { opacity: 0; } }
+@keyframes fm-vt-fade-out { to { opacity: 0; } }
+@keyframes fm-vt-push-new { from { transform: translateX(var(--fm-w)); } }
+@keyframes fm-vt-push-old { to { transform: translateX(calc(var(--fm-w) * -0.28)); filter: brightness(0.94); } }
+@keyframes fm-vt-back-old { to { transform: translateX(var(--fm-w)); } }
+@keyframes fm-vt-back-new { from { transform: translateX(calc(var(--fm-w) * -0.28)); filter: brightness(0.94); } }
+/* 상단 헤더는 움직이지 않는다 */
+body > div > header {
+  view-transition-name: fm-header;
+}
+::view-transition-group(fm-header),
+::view-transition-new(fm-header) {
+  animation: none;
+}
+::view-transition-old(fm-header) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active, [role="button"]:active { transform: none; }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

@@ -2,6 +2,7 @@
 // 상단 '뒤로'(‹) 버튼. 앱 안에서 이동해 왔으면 직전 화면으로, 바로 들어왔으면(공유 링크·새로고침) fallback 주소로 간다.
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { backWithMotion } from "./PageTransition";
 
 // 앱 안에서 거쳐 온 주소 기록. 새로고침하면 비워진다.
 const visited: string[] = [];
@@ -23,7 +24,12 @@ export default function BackButton({ fallback }: { fallback: string }) {
     <button
       type="button"
       aria-label="뒤로"
-      onClick={() => (visited.length > 1 ? router.back() : router.push(fallback))}
+      onClick={() => {
+        if (visited.length > 1) return backWithMotion(() => router.back());
+        // 바로 들어온 화면에서는 위 단계 주소로 옮기되, 모션은 뒤로 가는 방향으로
+        document.documentElement.dataset.nav = "back";
+        router.push(fallback);
+      }}
       className="-ml-2 px-2 text-xl text-neutral-500"
     >
       ‹
