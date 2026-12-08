@@ -98,32 +98,125 @@ function Strip({ hidden }: { hidden?: boolean }) {
   );
 }
 
+const SPEED_SEC = 36; // 띠 하나가 한 바퀴 도는 시간(초)
+const START_DELAY = 1000; // 화면에 보인 뒤 맨 앞 칸에 멈춰 있는 시간(ms)
+const RESUME_DELAY = 1500; // 손으로 넘긴 뒤 자동으로 다시 흐르기까지(ms)
+
+/**
+ * 흐르는 띠 + 손으로 좌우 넘기기.
+ * 가로 스크롤 영역의 scrollLeft를 매 프레임 조금씩 늘려 자동으로 흐르게 하고, 손으로 끌면 그대로 스크롤된다.
+ * 같은 띠 3개를 이어 붙이고 가운데 띠에서 시작한다. 위치가 띠 반 개 이상 벗어나면 띠 하나 길이만큼 되돌려
+ * 양쪽으로 끝없이 이어진다(내용이 같아서 화면에서는 티가 나지 않는다).
+ */
 export default function PromoMarquee() {
-  // 띠가 화면에 절반 이상 보일 때 data-inview를 붙여 흐르기 시작한다(globals.css).
-  // 시작 뒤 1초(animation-delay)는 맨 앞 칸에 멈춰 있어서 처음 칸을 읽을 수 있다.
   const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      el.dataset.inview = "";
-      return;
+    const strip = el?.querySelector("ul");
+    if (!el || !strip) return;
+
+    const width = () => strip.getBoundingClientRect().width; // 띠 하나 길이
+    let pos = width(); // 가운데 띠의 시작 = 첫 칸(블프)
+    el.scrollLeft = pos;
+
+    let startAt = Infinity; // 화면에 보이면 '지금 + 1초'로 정해진다
+    let userUntil = 0; // 이 시각까지는 손으로 만진 것으로 보고 자동 흐름을 쉰다
+    let touching = false;
+    let hovering = false;
+    let lastSet = pos;
+    let prev = performance.now();
+    let raf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // 띠 반 개 이상 벗어나면 띠 하나 길이만큼 되돌린다
+    const wrap = () => {
+      const w = width();
+      if (pos < w / 2) pos += w;
+      else if (pos > (w * 3) / 2) pos -= w;
+      else return;
+      el.scrollLeft = pos;
+      lastSet = pos;
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - prev, 100);
+      prev = now;
+      if (!reduce && !touching && !hovering && now >= startAt && now >= userUntil) {
+        pos += (width() / (SPEED_SEC * 1000)) * dt;
+        el.scrollLeft = pos;
+        lastSet = pos;
+        wrap();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    // 손으로 넘긴 스크롤(관성 포함)은 위치를 따라가고, 잠시 자동 흐름을 쉰다
+    const onScroll = () => {
+      const x = el.scrollLeft;
+      if (Math.abs(x - lastSet) > 1) {
+        pos = x;
+        userUntil = performance.now() + RESUME_DELAY;
+        if (!touching) wrap();
+      }
+    };
+    const onTouchStart = () => {
+      touching = true;
+      userUntil = performance.now() + RESUME_DELAY;
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      userUntil = performance.now() + RESUME_DELAY;
+      pos = el.scrollLeft;
+      wrap();
+    };
+    // 마우스를 올리면 멈춤(PC). 휴대폰 탭은 가짜 마우스 이벤트가 남을 수 있어 마우스일 때만 본다
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") hovering = true;
+    };
+    const onLeave = () => (hovering = false);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
+    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointerleave", onLeave);
+
+    // 화면에 절반 이상 보이면 1초 뒤 흐르기 시작
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver === "undefined") startAt = performance.now() + START_DELAY;
+    else {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          startAt = performance.now() + START_DELAY;
+          io?.disconnect();
+        },
+        { threshold: 0.5 },
+      );
+      io.observe(el);
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.dataset.inview = "";
-        io.disconnect(); // 한 번 시작하면 계속 흐른다
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+      el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointerleave", onLeave);
+    };
   }, []);
 
   return (
-    <div ref={ref} className="fm-marquee overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-      <div className="fm-marquee-track flex w-max">
+    <div
+      ref={ref}
+      className="fm-marquee overflow-x-auto overscroll-x-contain rounded-2xl border border-neutral-200 bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <div className="flex w-max">
+        <Strip hidden />
         <Strip />
         <Strip hidden />
       </div>
