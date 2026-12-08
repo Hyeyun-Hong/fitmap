@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authEnabled, signUp, nextPathFromUrl } from "@/lib/auth";
+import { authEnabled, signUp, nextPathFromUrl, PASSWORD_RULES, passwordOk } from "@/lib/auth";
 import AuthShell, { inputClass, primaryButton } from "@/components/AuthShell";
 
 export default function SignupView() {
@@ -16,9 +16,9 @@ export default function SignupView() {
   const [sentTo, setSentTo] = useState("");
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const hint =
-    password && password.length < 6 ? "비밀번호는 6자 이상으로 정해 주세요." : confirm && confirm !== password ? "비밀번호가 서로 달라요." : "";
-  const valid = nickname.trim().length >= 1 && nickname.trim().length <= 12 && emailOk && password.length >= 6 && confirm === password;
+  const pwOk = passwordOk(password);
+  const hint = /\s/.test(password) ? "비밀번호에는 띄어쓰기를 넣을 수 없어요." : confirm && confirm !== password ? "비밀번호가 서로 달라요." : "";
+  const valid = nickname.trim().length >= 1 && nickname.trim().length <= 12 && emailOk && pwOk && confirm === password;
 
   if (sentTo) {
     return (
@@ -59,7 +59,17 @@ export default function SignupView() {
       >
         <input autoComplete="nickname" maxLength={12} placeholder="닉네임(12자 이내)" value={nickname} onChange={(e) => setNickname(e.target.value)} className={inputClass} />
         <input type="email" inputMode="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-        <input type="password" autoComplete="new-password" placeholder="비밀번호(6자 이상)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        <input type="password" autoComplete="new-password" placeholder="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} aria-describedby="pw-rules" />
+        <ul id="pw-rules" className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs" aria-label="비밀번호 조건">
+          {PASSWORD_RULES.map((r) => {
+            const met = r.test(password);
+            return (
+              <li key={r.label} className={met ? "font-semibold text-emerald-600" : "text-neutral-400"}>
+                {met ? "✓" : "·"} {r.label}
+              </li>
+            );
+          })}
+        </ul>
         <input type="password" autoComplete="new-password" placeholder="비밀번호 확인" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass} />
         {hint || error ? <p className="text-sm text-rose-600">{error || hint}</p> : null}
         <button disabled={!valid || busy} className={primaryButton}>
