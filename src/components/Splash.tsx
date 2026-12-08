@@ -46,7 +46,7 @@ export default function Splash() {
     // 처음 온 사람은 로고가 덮고 있는 동안 미리 온보딩·로그인으로 옮겨 둔다(로고가 걷힐 때 홈이 잠깐 비치지 않게).
     // 스플래시는 레이아웃에 있어서 화면이 바뀌어도 그대로 떠 있다.
     if (pathname === "/") getAccount().then((a) => a === null && router.replace(hasSeenOnboarding() ? "/login" : "/onboarding"));
-    const t = setTimeout(() => setGone(true), 1950);
+    const t = setTimeout(() => setGone(true), 3050);
     return () => clearTimeout(t);
     // 처음 한 번만
     // eslint-disable-next-line react-hooks/exhaustive-deps

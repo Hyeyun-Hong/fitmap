@@ -10,7 +10,7 @@ html[data-splash="seen"] .fm-splash {
   display: none;
 }
 .fm-splash {
-  animation: fm-splash-out 0.35s ease-in 1.6s forwards;
+  animation: fm-splash-out 0.4s ease-in 2.6s forwards;
 }
 /* 스플래시 무대: 375×740 기준 숫자에 --u(화면 폭/375)를 곱해 배치하고, 키 큰 화면에서는 옷 묶음을 조금 내린다 */
 .fm-sp-stage {
