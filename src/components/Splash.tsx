@@ -43,10 +43,10 @@ export default function Splash() {
     // 이미 본 세션이면 CSS가 숨기고 있으니 아무것도 하지 않는다
     if (document.documentElement.dataset.splash === "seen") return;
     markSplashSeen();
-    const t = setTimeout(() => {
-      setGone(true);
-      if (pathname === "/") getAccount().then((a) => a === null && router.replace(hasSeenOnboarding() ? "/login" : "/onboarding"));
-    }, 1950);
+    // 처음 온 사람은 로고가 덮고 있는 동안 미리 온보딩·로그인으로 옮겨 둔다(로고가 걷힐 때 홈이 잠깐 비치지 않게).
+    // 스플래시는 레이아웃에 있어서 화면이 바뀌어도 그대로 떠 있다.
+    if (pathname === "/") getAccount().then((a) => a === null && router.replace(hasSeenOnboarding() ? "/login" : "/onboarding"));
+    const t = setTimeout(() => setGone(true), 1950);
     return () => clearTimeout(t);
     // 처음 한 번만
     // eslint-disable-next-line react-hooks/exhaustive-deps
