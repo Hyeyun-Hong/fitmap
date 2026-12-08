@@ -2,8 +2,8 @@
 // 기준 옷 저장소 (MVP: 브라우저 localStorage). 다른 파일에서 localStorage를 직접 쓰지 않는다.
 import { useMemo, useSyncExternalStore } from "react";
 import type { Category, ReferenceGarment, ReviewSummary } from "../types/fitmap";
-import { monthKey, takeCompareSlot, tierById, tierFor, usageForMonth } from "./grade";
-import type { CompareUsage, Tier, TierId } from "./grade";
+import { GUEST, buyPass, cancelPremium, guestCompareLeft, parseGuestUsage, parsePlanState, planStatus, subscribePremium, takeGuestCompare, takeMemberCompare } from "./grade";
+import type { GuestUsage, PlanState, PlanStatus } from "./grade";
 
 const KEY = "fitmap.references.v1";
 const EVT = "fitmap-references";
@@ -34,6 +34,9 @@ export function addReference(ref: Omit<ReferenceGarment, "id" | "createdAt" | "i
   write([...list, item]);
   return item;
 }
+
+/** 저장된 기준 옷 전체(훅이 아닌 곳에서 한도 확인용) */
+export const getReferences = (): ReferenceGarment[] => read();
 
 export function getReference(id: string): ReferenceGarment | null {
   return read().find((r) => r.id === id) ?? null;
@@ -293,11 +296,12 @@ export function markOnboardingSeen() {
   } catch {}
 }
 
-// ---------- 구독 등급(목업) · 월 핏 비교 사용량 ----------
-// 결제 없이 고른 등급만 저장한다. 등급 정의와 한도 계산은 grade.ts
+// ---------- 요금제(목업) · 핏 비교 사용량 ----------
+// 결제 없이 구매·구독 상태만 저장한다. 요금제 정의와 계산은 grade.ts
 
-const TIER = "fitmap.tier.v1";
-const USAGE = "fitmap.compareUsage.v1";
+const PLAN = "fitmap.plan.v2";
+// 비회원 사용량. 예전 월 단위 기록(fitmap.compareUsage.v1)은 읽지 않는다
+const USAGE = "fitmap.guestCompare.v2";
 const PLAN_EVT = "fitmap-plan";
 
 function readJson(key: string): unknown {
@@ -314,23 +318,48 @@ function writeJson(key: string, value: unknown) {
   window.dispatchEvent(new Event(PLAN_EVT));
 }
 
-/** 현재 등급. 저장값이 없거나 모르는 값이면 Fit Beginner */
-export const getTier = (): Tier => tierById(readJson(TIER));
+/** 요금제 상태(회원). 저장값이 없거나 깨졌으면 비기너 처음 상태 */
+export const getPlanState = (): PlanState => parsePlanState(readJson(PLAN));
 
-/** 등급 변경(목업). 결제 없이 저장만 한다 */
-export function setTier(id: TierId) {
-  writeJson(TIER, tierById(id).id);
+/** 지금 적용되는 요금제와 남은 횟수 · 등록 한도 */
+export const getPlanStatus = (): PlanStatus => planStatus(getPlanState());
+
+/** 지금 남은 핏 비교(null이면 무제한)와 기준 의류 등록 한도. 회원은 요금제, 비회원은 GUEST */
+export function getLimits(member: boolean): { compareLeft: number | null; refLimit: number | null } {
+  if (!member) return { compareLeft: guestCompareLeft(getCompareUsage()), refLimit: GUEST.refLimit };
+  const s = getPlanStatus();
+  return { compareLeft: s.compareLeft, refLimit: s.refLimit };
 }
 
-/** 이번 달 사용 기록. 지난달 기록이면 0회로 본다 */
-export const getCompareUsage = (): CompareUsage => usageForMonth(readJson(USAGE), monthKey());
+/** 핏 패스 구매(목업). 결제 없이 저장만 한다 */
+export function purchasePass() {
+  writeJson(PLAN, buyPass(getPlanState()));
+}
+
+/** 프리미엄 구독 시작(목업) */
+export function startPremium() {
+  writeJson(PLAN, subscribePremium(getPlanState()));
+}
+
+/** 프리미엄 구독 해지(목업). 핏 패스 잔여가 있으면 핏 패스로, 없으면 비기너로 돌아간다 */
+export function endPremium() {
+  writeJson(PLAN, cancelPremium(getPlanState()));
+}
+
+/** 비회원 핏 비교 사용 기록(평생) */
+export const getCompareUsage = (): GuestUsage => parseGuestUsage(readJson(USAGE));
 
 /**
- * "핏 비교하기"를 눌렀을 때 호출. 이번 달 처음 보는 상품이면 1회 차감하고 true.
- * 이미 비교한 상품이면 차감 없이 true, 한도를 다 썼으면 false. 비회원은 월 5회(grade.ts GUEST_MONTHLY_COMPARE_LIMIT)
+ * "핏 비교하기"를 눌렀을 때 호출. 이미 연 비교면 차감 없이 true, 남은 횟수가 있으면 1회 쓰고 true, 없으면 false.
+ * 회원은 요금제(무료 → 핏 패스 순, 프리미엄 무제한), 비회원은 평생 1회(grade.ts GUEST)
  */
-export function startCompare(productId: string, member: boolean): boolean {
-  const { ok, usage } = takeCompareSlot(tierFor(getTier(), member), getCompareUsage(), productId);
+export function startCompare(key: string, member: boolean): boolean {
+  if (member) {
+    const { ok, state } = takeMemberCompare(getPlanState(), key);
+    if (ok) writeJson(PLAN, state);
+    return ok;
+  }
+  const { ok, usage } = takeGuestCompare(getCompareUsage(), key);
   if (ok) writeJson(USAGE, usage);
   return ok;
 }
@@ -344,14 +373,14 @@ const subscribePlan = (cb: () => void) => {
   };
 };
 
-/** 현재 등급. 서버 렌더링 중에는 null */
-export function useTier(): Tier | null {
-  const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(TIER) ?? "", getServerSnapshot);
-  return useMemo(() => (raw === null ? null : getTier()), [raw]);
+/** 요금제 상태. 서버 렌더링 중에는 null */
+export function usePlanState(): PlanState | null {
+  const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(PLAN) ?? "", getServerSnapshot);
+  return useMemo(() => (raw === null ? null : getPlanState()), [raw]);
 }
 
-/** 이번 달 핏 비교 사용 기록. 서버 렌더링 중에는 null */
-export function useCompareUsage(): CompareUsage | null {
+/** 비회원 핏 비교 사용 기록. 서버 렌더링 중에는 null */
+export function useCompareUsage(): GuestUsage | null {
   const raw = useSyncExternalStore(subscribePlan, () => localStorage.getItem(USAGE) ?? "", getServerSnapshot);
   return useMemo(() => (raw === null ? null : getCompareUsage()), [raw]);
 }

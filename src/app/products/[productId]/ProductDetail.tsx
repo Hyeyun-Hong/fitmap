@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Product, ReviewSummary } from "@/types/fitmap";
 import { PART_LABEL, DEFAULT_BASIS } from "@/types/fitmap";
-import { primaryOf, useCompareUsage, useReferences } from "@/lib/storage";
+import { primaryOf, useReferences } from "@/lib/storage";
+import { usePlan } from "@/lib/usePlan";
 import { useShownReview } from "@/lib/reviewOverrides";
-import { compareKey, isCompared } from "@/lib/grade";
+import { compareKey } from "@/lib/grade";
 import { compareProduct, partsOf } from "@/lib/fit";
 import { CATEGORY_LABEL, SUB_LABEL, won, getOverlayPhoto } from "@/lib/data";
 import ProductImage from "@/components/ProductImage";
@@ -34,9 +35,9 @@ export default function ProductDetail({ product, review: published }: { product:
   const result = useMemo(() => (reference ? compareProduct(reference, product) : null), [reference, product]);
   const best = result?.bySize.find((s) => s.sizeLabel === result.recommendedSize);
   const parts = partsOf(product.category);
-  // "핏 비교하기"를 눌러 이번 달 비교 횟수를 쓴 상품(같은 기준 옷)만 추천 사이즈·차이를 열고, AI 비교 분석은 비교 결과 자세히에서 보여준다
-  const usage = useCompareUsage();
-  const unlocked = usage !== null && isCompared(usage, compareKey(product.id, reference?.id));
+  // "핏 비교하기"를 눌러 비교 횟수를 쓴 상품(같은 기준 옷)만 추천 사이즈·차이를 열고, AI 비교 분석은 비교 결과 자세히에서 보여준다
+  const plan = usePlan();
+  const unlocked = plan !== null && plan.isOpened(compareKey(product.id, reference?.id));
 
   return (
     <div className="space-y-5 px-5 py-5">

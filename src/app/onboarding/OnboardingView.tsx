@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { addReference, getTier, markOnboardingSeen, primaryOf, useReferences } from "@/lib/storage";
+import { addReference, getLimits, markOnboardingSeen, primaryOf, useReferences } from "@/lib/storage";
 import { canAddRef } from "@/lib/grade";
 import { continueAsGuest, getAccount, useAccount } from "@/lib/auth";
 import { products, getBrand, getOverlayPhoto, getReview, hasMeasurements, matchesQuery, normalizeQuery, CATEGORY_LABEL } from "@/lib/data";
@@ -341,8 +341,9 @@ export default function OnboardingView() {
     if (!picked || !size) return;
     const s = picked.sizes.find((x) => x.label === size);
     if (!s) return;
-    if (!canAddRef(getTier(), refs ?? [], picked.category)) {
-      return setError("현재 등급에서 등록할 수 있는 기준 옷을 모두 채웠어요. 마이페이지에서 관리해 주세요.");
+    const limits = getLimits(member);
+    if (!canAddRef(limits.compareLeft, limits.refLimit, refs ?? [])) {
+      return setError("지금은 기준 옷을 새로 등록할 수 없어요. 마이페이지에서 등록한 옷을 확인해 주세요.");
     }
     const measurements: Measurements = {};
     for (const [k, v] of Object.entries(s.measurements)) if (typeof v === "number") measurements[k as keyof Measurements] = v;
