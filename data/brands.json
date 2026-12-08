@@ -13,6 +13,19 @@
     "officialUrl": "https://www.musinsa.com/brand/musinsastandard"
   },
   {
+    "id": "musinsa-standard-woman",
+    "name": "무신사 스탠다드 우먼",
+    "nameEn": "MUSINSA STANDARD WOMAN",
+    "initials": "MW",
+    "logo": "/brands/musinsa-standard-woman-logo.png",
+    "logoBg": "#2a2a2a",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://www.musinsa.com/brand/musinsastandardwoman"
+  },
+  {
     "id": "insilence",
     "name": "인사일런스",
     "nameEn": "INSILENCE",
@@ -82,6 +95,19 @@
       "bottom"
     ],
     "officialUrl": "https://partimento.com/"
+  },
+  {
+    "id": "partimento-woman",
+    "name": "파르티멘토 우먼",
+    "nameEn": "PARTIMENTO WOMEN",
+    "initials": "PW",
+    "logo": "/brands/partimento-woman-logo.png",
+    "logoBg": "#2a2a2a",
+    "categories": [
+      "top",
+      "bottom"
+    ],
+    "officialUrl": "https://partimento.com/category/women/97/"
   },
   {
     "id": "leire",
@@ -162,31 +188,5 @@
       "bottom"
     ],
     "officialUrl": "https://tansanmagnesium.kr/"
-  },
-  {
-    "id": "musinsa-standard-woman",
-    "name": "무신사 스탠다드 우먼",
-    "nameEn": "MUSINSA STANDARD WOMAN",
-    "initials": "MW",
-    "logo": "/brands/musinsa-standard-woman-logo.png",
-    "logoBg": "#2a2a2a",
-    "categories": [
-      "top",
-      "bottom"
-    ],
-    "officialUrl": "https://www.musinsa.com/brand/musinsastandardwoman"
-  },
-  {
-    "id": "partimento-woman",
-    "name": "파르티멘토 우먼",
-    "nameEn": "PARTIMENTO WOMEN",
-    "initials": "PW",
-    "logo": "/brands/partimento-woman-logo.png",
-    "logoBg": "#2a2a2a",
-    "categories": [
-      "top",
-      "bottom"
-    ],
-    "officialUrl": "https://partimento.com/category/women/97/"
   }
 ]
